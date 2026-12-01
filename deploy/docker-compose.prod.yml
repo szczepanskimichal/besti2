@@ -9,7 +9,7 @@ x-logging: &logging
 services:
   # The only container open to the internet: HTTPS with the Cloudflare origin certificate
   caddy:
-    image: caddy:2.10
+    image: caddy:2.11
     restart: unless-stopped
     ports:
       - "80:80"
