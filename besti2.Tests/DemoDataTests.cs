@@ -71,6 +71,22 @@ public class DemoDataTests
         Assert.Equal(6, await db.OpeningHours.CountAsync(h => h.BusinessId == showcase.Id));
     }
 
+    // check if the example page gets its logo and six photos once (they are built into the program)
+    [Fact]
+    public async Task EnsureShowcaseImagesAsync_AddsLogoAndPhotosOnce()
+    {
+        await using var db = await CreateSeededDbAsync();
+        await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow);
+        var images = new BusinessImageService(db, new FakeImageStorage());
+
+        Assert.Equal(7, await DemoData.EnsureShowcaseImagesAsync(db, images));
+        Assert.Equal(0, await DemoData.EnsureShowcaseImagesAsync(db, images));
+
+        var showcase = await db.Businesses.SingleAsync(b => b.IsDemo);
+        Assert.Equal(6, await db.BusinessImages.CountAsync(i => i.BusinessId == showcase.Id && i.Kind == ImageKind.Galleri));
+        Assert.Equal(1, await db.BusinessImages.CountAsync(i => i.BusinessId == showcase.Id && i.Kind == ImageKind.Logo));
+    }
+
     // check if the example page is left out of the search and the city list
     [Fact]
     public async Task Search_LeavesOutTheShowcase()

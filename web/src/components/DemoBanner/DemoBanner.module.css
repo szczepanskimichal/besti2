@@ -55,3 +55,49 @@
         padding: 18px 24px 20px;
     }
 }
+
+.credit {
+    margin: 0;
+    color: var(--color-muted);
+    font: 400 0.8125rem var(--font-small);
+}
+
+/* The bottom bar: dark glass with a lilac top line, centred and never wider than the page */
+.barSpace {
+    height: 84px;
+}
+
+.bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1.5px solid rgba(201, 191, 255, 0.6);
+    background: rgba(8, 10, 26, 0.88);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 -6px 20px rgba(150, 128, 255, 0.18);
+}
+
+.barText {
+    color: #e4ddff;
+    font: 700 1rem var(--font-heading);
+}
+
+.barButton {
+    min-height: 42px;
+    padding: 0 20px;
+    white-space: nowrap;
+}
+
+/* Very narrow phones: only the button */
+@media (max-width: 359px) {
+    .barText {
+        display: none;
+    }
+}

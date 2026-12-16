@@ -8,10 +8,27 @@ export default function DemoBanner() {
         <aside className={styles.banner} aria-label="Eksempelside">
             <p className={styles.title}><CrystalIcon name="stjerne"/>Eksempelside</p>
             <p className={styles.text}>
-                Slik kan siden til bedriften din se ut på BESTI. Se tjenestene, de ansatte og de ledige tidene.
-                Her kan du ikke bestille.
+                Slik kan siden til bedriften din se ut på BESTI: bilder, tjenester, priser, ansatte og ledige tider.
+                Kundene bestiller selv, døgnet rundt. Her kan du ikke bestille.
             </p>
             <NextLink href="/registrer-bedrift" className={styles.button}>Registrer bedriften gratis</NextLink>
+            <p className={styles.credit}>Bildene er fra Unsplash.</p>
         </aside>
+    );
+}
+
+// A bar at the bottom of the example page, so the sign-up button is always one tap away
+export function DemoBar() {
+    return (
+        <>
+            {/* Room for the bar, so it never covers the end of the page */}
+            <div className={styles.barSpace} aria-hidden="true"/>
+            <div className={styles.bar}>
+                <span className={styles.barText}>Vil du ha en slik side?</span>
+                <NextLink href="/registrer-bedrift" className={`${styles.button} ${styles.barButton}`}>
+                    Registrer gratis
+                </NextLink>
+            </div>
+        </>
     );
 }

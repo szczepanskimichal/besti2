@@ -1,3 +1,4 @@
+using besti2.Application.Images;
 using besti2.Domain.Entities;
 using besti2.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -126,6 +127,42 @@ public static class DemoData
         dbContext.Businesses.Add(business);
         await dbContext.SaveChangesAsync(cancellationToken);
         return true;
+    }
+
+    // The logo and gallery photos of the example page, saved like a business's own uploads. Only when the page has
+    // none yet, so it also fills an example page that was made before the photos existed. Returns how many were added
+    public static async Task<int> EnsureShowcaseImagesAsync(AppDbContext dbContext, IBusinessImageService images,
+        CancellationToken cancellationToken = default)
+    {
+        var showcaseId = await dbContext.Businesses.Where(b => b.IsDemo).Select(b => (Guid?)b.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (showcaseId is not Guid id || await dbContext.BusinessImages.AnyAsync(i => i.BusinessId == id, cancellationToken))
+        {
+            return 0;
+        }
+
+        var assembly = typeof(DemoData).Assembly;
+        var added = 0;
+        // The first gallery photo is the big cover picture at the top of the page
+        foreach (var name in new[] { "logo.png", "galleri-1.jpg", "galleri-2.jpg", "galleri-3.jpg", "galleri-4.jpg",
+                     "galleri-5.jpg", "galleri-6.jpg" })
+        {
+            await using var stream = assembly.GetManifestResourceStream($"DemoImages/{name}");
+            if (stream is null)
+            {
+                continue;
+            }
+
+            var error = name == "logo.png"
+                ? await images.SetLogoAsync(id, stream, stream.Length, cancellationToken)
+                : await images.AddGalleryImageAsync(id, stream, stream.Length, cancellationToken);
+            if (error is null)
+            {
+                added++;
+            }
+        }
+
+        return added;
     }
 
     private static Service NewService(string name, string description, int minutes, decimal price) => new()

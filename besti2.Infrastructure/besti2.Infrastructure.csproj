@@ -7,6 +7,11 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <!-- Logo and photos for BESTI's example page (free photos from Unsplash), built into the program -->
+        <EmbeddedResource Include="Persistence\DemoImages\*" LogicalName="DemoImages/%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\besti2.Domain\besti2.Domain.csproj" />
         <ProjectReference Include="..\besti2.Application\besti2.Application.csproj" />
     </ItemGroup>

@@ -1,3 +1,4 @@
+using besti2.Application.Images;
 using besti2.Endpoints;
 using besti2.Endpoints.Admin;
 using besti2.Endpoints.Panel;
@@ -156,7 +157,9 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     await DevUserSeeder.SeedAsync(app.Services);
     using var scope = app.Services.CreateScope();
-    await DemoData.EnsureShowcaseAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), DateTime.UtcNow);
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DemoData.EnsureShowcaseAsync(dbContext, DateTime.UtcNow);
+    await DemoData.EnsureShowcaseImagesAsync(dbContext, scope.ServiceProvider.GetRequiredService<IBusinessImageService>());
 }
 
 // On the server: bring the database up to date, remove the demo businesses (flags in the server settings)
@@ -171,6 +174,7 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
         await DemoData.RemoveAsync(dbContext);
     }
     await DemoData.EnsureShowcaseAsync(dbContext, DateTime.UtcNow);
+    await DemoData.EnsureShowcaseImagesAsync(dbContext, scope.ServiceProvider.GetRequiredService<IBusinessImageService>());
 }
 
 // First: the visitor's real IP for everything after (rate limiting)

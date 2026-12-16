@@ -22,7 +22,15 @@ import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import JsonLd from "@/components/JsonLd/JsonLd";
 import { businessJsonLd } from "@/lib/structuredData";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
-import DemoBanner from "@/components/DemoBanner/DemoBanner";
+import DemoBanner, { DemoBar } from "@/components/DemoBanner/DemoBanner";
+
+// The example page has no real customers, so it shows how reviews look, each one marked "Eksempel"
+const exampleReviews = [
+    { name: "Kari", stars: 5, comment: "Superfornøyd med ny farge! Sara tok seg god tid og forklarte alt underveis.",
+      reply: "Tusen takk, Kari! Velkommen tilbake." },
+    { name: "Ole", stars: 5, comment: "Rask og fin herreklipp. Bestilte på to minutter i lunsjpausen.", reply: null },
+    { name: "Ingrid", stars: 4, comment: "Hyggelig stemning og flinke folk. Litt vanskelig å finne parkering.", reply: null },
+];
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -219,7 +227,29 @@ export default async function BusinessPage({ params, searchParams }: Props) {
 
                     <section id="vurderinger" className={styles.orderReviews}>
                         <h2 className={styles.sectionTitle}>Vurderinger</h2>
-                        {reviews.count === 0 ? (
+                        {reviews.count === 0 && business.isDemo ? (
+                            <>
+                                <p className={styles.muted}>
+                                    Slik ser vurderingene ut. Bare kunder som har vært hos deg, kan gi vurdering.
+                                </p>
+                                <ul className={styles.reviews}>
+                                    {exampleReviews.map((review) => (
+                                        <li key={review.name} className={styles.review}>
+                                            <p className={styles.reviewHead}>
+                                                <Stars value={review.stars}/> <strong>{review.name}</strong>
+                                                <span className={styles.examplePill}>Eksempel</span>
+                                            </p>
+                                            <p>{review.comment}</p>
+                                            {review.reply && (
+                                                <p className={styles.reply}>
+                                                    <strong>Svar fra {business.name}:</strong> {review.reply}
+                                                </p>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
+                        ) : reviews.count === 0 ? (
                             <p className={styles.emptyBox}>
                                 Ingen vurderinger ennå. Bare kunder som har vært her, kan gi vurdering, så alt du leser
                                 på BESTI kommer fra ekte besøk.
@@ -325,6 +355,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                     )}
                 </aside>
             </div>
+            {business.isDemo && <DemoBar/>}
         </main>
     );
 }
