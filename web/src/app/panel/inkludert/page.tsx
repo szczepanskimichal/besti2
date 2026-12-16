@@ -14,6 +14,9 @@ const TOOLS = [
     { icon: "bjelle", title: "«Tid for ny time?»", text: "Kundene får en påminnelse når det er tid for neste besøk." },
     { icon: "stjerne", title: "Stempelkort", text: "Faste kunder samler stempler og kommer tilbake." },
     { icon: "kompass", title: "Hvor kommer kundene fra?", text: "Se om bestillingene kom fra Instagram, Google eller QR-plakaten." },
+    { icon: "del", title: "Story-bilde med ledige tider", text: "Ett trykk, så har du et ferdig Instagram-bilde med dagens ledige tider og QR-kode." },
+    { icon: "tommel", title: "«Kommer du?» dagen før", text: "Kundene bekrefter med ett trykk, og du ser hvem som ikke har svart." },
+    { icon: "kunder", title: "Flytt hit på én kveld", text: "Importer kundelisten og de kommende timene fra systemet dere har i dag." },
     { icon: "gave", title: "Tilbud på e-post", text: "Fyll rolige dager med et tilbud til kundene som har sagt ja." },
     { icon: "krystall", title: "Statistikk for 30 dager, 90 dager og 12 måneder", text: "Se hvordan bedriften vokser over tid." },
 ];

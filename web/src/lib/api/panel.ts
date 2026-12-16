@@ -224,14 +224,16 @@ export async function setCustomerNote(token: string, key: string, note: string):
 }
 
 // "Importer kunder": save = false checks the list and counts, nothing is saved
+// serviceMap / employeeMap: a service or employee name from the file (lower case) matched to the business's own
 export async function importCustomers(token: string, rows: { line: number; name: string; phone: string;
-    email: string; note: string }[], save: boolean, confirmed: boolean):
+    email: string; note: string; date: string; time: string; service: string; employee: string }[], save: boolean,
+    confirmed: boolean, serviceMap: Record<string, string> = {}, employeeMap: Record<string, string> = {}):
     Promise<{ ok: true; result: CustomerImportResult } | { ok: false; message: string }> {
     // Not apiFetch: a list of thousands of customers may take longer than 8 s to save
     const res = await safeFetch(`${API_URL}/api/panel/customers/import`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ rows, save, confirmed }),
+        body: JSON.stringify({ rows, save, confirmed, serviceMap, employeeMap }),
         cache: "no-store",
         signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
     });

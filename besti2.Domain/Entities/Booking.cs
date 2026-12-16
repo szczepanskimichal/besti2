@@ -46,6 +46,12 @@ public class Booking
     // When the "Om 2 timer" notice went to the customer's bell and phone (only once)
     public DateTime? SoonNoticeSentUtc { get; set; }
 
+    // "Bekreft at du kommer": SHA-256 of the one-tap link in the reminder e-mail (set when the reminder goes)
+    public string? AttendanceTokenHash { get; set; }
+
+    // When the customer tapped "Ja, jeg kommer"; null = not answered (yet). A new time after "Flytt" resets it
+    public DateTime? AttendanceConfirmedUtc { get; set; }
+
     // When the business was reminded that this booking still waits for "Bekreft" (only once)
     public DateTime? PendingReminderSentUtc { get; set; }
 

@@ -6,6 +6,7 @@ import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import { cancelBookingAction, confirmBookingAction, confirmGroupAction } from "../actions";
 import { NoShowButtons, NoShowCount } from "../NoShow";
 import GroupSummary from "./GroupSummary";
+import AttendanceNote from "./AttendanceNote";
 import styles from "../page.module.css";
 import calendar from "../calendar.module.css";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
@@ -35,6 +36,7 @@ export default function BookingDetails({ booking, members = [], closeHref, moveH
                     {statusLabels[booking.status] ?? booking.status}
                 </span>
                 <p className={styles.service}><CrystalIcon name="stjerne"/> {booking.serviceName} hos {booking.employeeName}</p>
+                <AttendanceNote booking={booking}/>
                 {booking.group && <GroupSummary group={booking.group} members={members} current={booking.id}/>}
                 {booking.previousStartUtc && (
                     <p className={styles.muted}>

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, useTransition, type ChangeEvent } from "react";
-import type { CustomerImportResult } from "@/lib/types";
+import type { CustomerImportResult, Employee, Service } from "@/lib/types";
 import panel from "../../page.module.css";
 import styles from "../page.module.css";
 import { importCustomersAction } from "./actions";
@@ -16,12 +16,18 @@ type Parsed = { fileName: string; rows: string[][]; fields: ImportField[]; hasHe
 
 const fieldOptions = Object.keys(fieldLabels) as ImportField[];
 
-// 1 choose the file, 2 choose what each column is, 3 BESTI checks the list, 4 import
-export default function ImportCustomers() {
+// A name from the file as the business sees it ("" = rows without an employee)
+const shown = (name: string, empty: string) => name === "" ? empty : name;
+
+// 1 choose the file, 2 choose what each column is, 3 BESTI checks the list (and the coming visits), 4 import
+export default function ImportCustomers({ services, employees }: { services: Service[]; employees: Employee[] }) {
     const [parsed, setParsed] = useState<Parsed | null>(null);
     const [check, setCheck] = useState<CustomerImportResult | null>(null);
     const [done, setDone] = useState<CustomerImportResult | null>(null);
     const [confirmed, setConfirmed] = useState(false);
+    // Service and employee names in the file the business matched to its own ("Flytt til BESTI")
+    const [serviceMap, setServiceMap] = useState<Record<string, string>>({});
+    const [employeeMap, setEmployeeMap] = useState<Record<string, string>>({});
     const [error, setError] = useState("");
     const [isPending, startTransition] = useTransition();
 
@@ -62,6 +68,10 @@ export default function ImportCustomers() {
     const mapped = parsed ? mapRows(parsed.rows, parsed.fields, parsed.hasHeader) : [];
     const hasName = parsed?.fields.some((f) => f === "name" || f === "firstName") ?? false;
     const hasPhone = parsed?.fields.includes("phone") ?? false;
+    const hasVisits = parsed?.fields.includes("date") ?? false;
+    const unknownServices = check?.unknownServices ?? [];
+    const unknownEmployees = check?.unknownEmployees ?? [];
+    const unmatched = unknownServices.some((n) => !serviceMap[n]) || unknownEmployees.some((n) => !employeeMap[n]);
 
     function send(save: boolean) {
         setError("");
@@ -70,7 +80,7 @@ export default function ImportCustomers() {
             return;
         }
         startTransition(async () => {
-            const state = await importCustomersAction(mapped, save, confirmed);
+            const state = await importCustomersAction(mapped, save, confirmed, serviceMap, employeeMap);
             if (state.error || !state.result) {
                 setError(state.error ?? "Noe gikk galt. Prøv igjen.");
             } else if (save) {
@@ -86,20 +96,25 @@ export default function ImportCustomers() {
         setCheck(null);
         setDone(null);
         setConfirmed(false);
+        setServiceMap({});
+        setEmployeeMap({});
         setError("");
     }
 
     if (done) {
         return (
             <section className={panel.card} aria-live="polite">
-                <h2 className={styles.cardTitle}>Vips! {done.added} {done.added === 1 ? "kunde" : "kunder"} importert.</h2>
+                <h2 className={styles.cardTitle}>Ferdig! {done.added} {done.added === 1 ? "kunde" : "kunder"} importert.</h2>
                 <p className={styles.facts}>
+                    {done.appointments > 0 && <span className={styles.next}>{done.appointments} {done.appointments === 1 ? "time" : "timer"} lagt i kalenderen</span>}
                     {done.existing > 0 && <span>{done.existing} fantes fra før</span>}
+                    {done.appointmentsTaken > 0 && <span>{done.appointmentsTaken} {done.appointmentsTaken === 1 ? "time fantes" : "timer fantes"} allerede</span>}
                     {done.notesAdded > 0 && <span>{done.notesAdded} {done.notesAdded === 1 ? "notat" : "notater"} lagt til</span>}
                     {done.skipped > 0 && <span>{done.skipped} hoppet over</span>}
                 </p>
                 <div className={styles.importActions}>
                     <Link href="/panel/kunder" className={styles.saveButton}>Se kundene</Link>
+                    {done.appointments > 0 && <Link href="/panel?visning=plan" className={panel.secondaryButton}>Se kalenderen</Link>}
                     <button type="button" className={panel.secondaryButton} onClick={startOver}>Importer en fil til</button>
                 </div>
             </section>
@@ -158,6 +173,11 @@ export default function ImportCustomers() {
                                     <li key={row.line}>
                                         <strong>{row.name || "(uten navn)"}</strong> · {row.phone || "(uten telefon)"}
                                         {row.email && <> · {row.email}</>}
+                                        {hasVisits && row.date && (
+                                            <span className={styles.columnSample}>
+                                                <CrystalIcon name="pinne"/> {row.date} {row.time} {row.service && `· ${row.service}`} {row.employee && `· ${row.employee}`}
+                                            </span>
+                                        )}
                                         {row.note && <span className={styles.columnSample}><CrystalIcon name="notatblokk"/> {row.note}</span>}
                                     </li>
                                 ))}
@@ -180,7 +200,47 @@ export default function ImportCustomers() {
                         {check.duplicates > 0 && <span>{check.duplicates} dobbelt i filen</span>}
                         {check.skipped > 0 && <span className={styles.noShow}>{check.skipped} hoppes over</span>}
                         {check.notesAdded > 0 && <span>{check.notesAdded} {check.notesAdded === 1 ? "notat" : "notater"}</span>}
+                        {check.appointments > 0 && <span className={styles.next}>{check.appointments} kommende {check.appointments === 1 ? "time" : "timer"}</span>}
+                        {check.appointmentsTaken > 0 && <span>{check.appointmentsTaken} {check.appointmentsTaken === 1 ? "time" : "timer"} finnes allerede</span>}
+                        {check.pastAppointments > 0 && <span>{check.pastAppointments} tidligere {check.pastAppointments === 1 ? "time" : "timer"} hoppes over</span>}
                     </p>
+                    {(unknownServices.length > 0 || unknownEmployees.length > 0) && (
+                        <div className={styles.matchBox}>
+                            <h3 className={styles.previewTitle}>Koble navnene til deres egne</h3>
+                            <p className={panel.muted}>
+                                Noen tjenester eller ansatte heter noe annet i filen. Velg hva de er i BESTI, og trykk
+                                «Sjekk på nytt». Timer som ikke er koblet, blir ikke lagt inn.
+                            </p>
+                            <ul className={styles.columns}>
+                                {unknownServices.map((name) => (
+                                    <li key={`s-${name}`} className={styles.column}>
+                                        <label className={styles.columnLabel} htmlFor={`tjeneste-${name}`}>
+                                            Tjeneste: {shown(name, "(ingen tjeneste i filen)")}
+                                        </label>
+                                        <GlassSelect id={`tjeneste-${name}`} value={serviceMap[name] ?? ""} className={styles.select}
+                                                     onChange={(next) => setServiceMap({ ...serviceMap, [name]: next })}
+                                                     options={[{ value: "", label: "Velg tjeneste" },
+                                                         ...services.map((s) => ({ value: s.id, label: s.name }))]}/>
+                                    </li>
+                                ))}
+                                {unknownEmployees.map((name) => (
+                                    <li key={`a-${name}`} className={styles.column}>
+                                        <label className={styles.columnLabel} htmlFor={`ansatt-${name}`}>
+                                            Ansatt: {shown(name, "(ingen ansatt i filen)")}
+                                        </label>
+                                        <GlassSelect id={`ansatt-${name}`} value={employeeMap[name] ?? ""} className={styles.select}
+                                                     onChange={(next) => setEmployeeMap({ ...employeeMap, [name]: next })}
+                                                     options={[{ value: "", label: "Velg ansatt" },
+                                                         ...employees.map((e) => ({ value: e.id, label: `${e.name} ${e.lastName}`.trim() }))]}/>
+                                    </li>
+                                ))}
+                            </ul>
+                            <button type="button" className={panel.secondaryButton} disabled={isPending || unmatched}
+                                    onClick={() => send(false)}>
+                                {isPending ? "Sjekker …" : "Sjekk på nytt"}
+                            </button>
+                        </div>
+                    )}
                     {check.problems.length > 0 && (
                         <ul className={styles.problems}>
                             {check.problems.map((problem) => (
@@ -188,8 +248,8 @@ export default function ImportCustomers() {
                             ))}
                         </ul>
                     )}
-                    {check.added === 0 && check.notesAdded === 0 ? (
-                        <p className={panel.muted}>Ingen nye kunder i filen. Alle finnes allerede under Kunder.</p>
+                    {check.added === 0 && check.notesAdded === 0 && check.appointments === 0 ? (
+                        <p className={panel.muted}>Ingen nye kunder eller timer i filen. Alt finnes allerede i BESTI.</p>
                     ) : (
                         <>
                             {/* The business is the data controller of its customer list, BESTI only stores it */}
@@ -200,7 +260,8 @@ export default function ImportCustomers() {
                             </label>
                             <button type="button" className={styles.saveButton} disabled={isPending || !confirmed}
                                     onClick={() => send(true)}>
-                                {isPending ? "Importerer …" : `Importer ${check.added} ${check.added === 1 ? "kunde" : "kunder"}`}
+                                {isPending ? "Importerer …" : `Importer ${check.added} ${check.added === 1 ? "kunde" : "kunder"}`
+                                    + (check.appointments > 0 ? ` og ${check.appointments} ${check.appointments === 1 ? "time" : "timer"}` : "")}
                             </button>
                         </>
                     )}

@@ -9,12 +9,13 @@ import type { MappedRow } from "./csv";
 export type ImportState = { result?: CustomerImportResult; error?: string };
 
 // save = false: the check before "Importer" (counts and problems, nothing is saved)
-export async function importCustomersAction(rows: MappedRow[], save: boolean, confirmed: boolean):
-    Promise<ImportState> {
+export async function importCustomersAction(rows: MappedRow[], save: boolean, confirmed: boolean,
+                                            serviceMap: Record<string, string> = {},
+                                            employeeMap: Record<string, string> = {}): Promise<ImportState> {
     const token = await getToken();
     if (!token) {
         redirect("/logg-inn");
     }
-    const result = await importCustomers(token, rows, save, confirmed);
+    const result = await importCustomers(token, rows, save, confirmed, serviceMap, employeeMap);
     return result.ok ? { result: result.result } : { error: result.message };
 }

@@ -18,7 +18,9 @@ public record PanelBookingDto(
     PanelGroupDto? Group = null,
     string? CustomerKey = null, // "Kunder": the customer's card (null = anonymized)
     string? SalonNote = null, // the business's own note about this customer
-    bool CanMessage = false // booked with a customer account: "Meldinger" works
+    bool CanMessage = false, // booked with a customer account: "Meldinger" works
+    string? Attendance = null, // "Bekreft at du kommer": Kommer, Spurt (no answer yet) or null (not asked)
+    int WaitlistCount = 0 // an unanswered visit: customers on the venteliste that day for this business
 );
 
 // BESTI sammen seen by the business: how many places, how many said yes, until when the others can answer.

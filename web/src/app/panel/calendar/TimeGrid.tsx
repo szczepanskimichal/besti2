@@ -4,6 +4,7 @@ import type { OpeningHours } from "@/lib/types";
 import PersonsIcon, { personsFor } from "@/components/PersonsIcon/PersonsIcon";
 import { customerLabel, statusLabels } from "@/lib/bookingStatus";
 import { MiniStamp } from "../PendingBadge";
+import { asksAttendance } from "./AttendanceNote";
 import calendar from "../calendar.module.css";
 import { PX_PER_MINUTE, type Column, type Range, type Href, type BlockHref, blockMinutes, blockLabel, describeBlock, blockHoursOn, hourMarks, halfHours, clock } from "./calendarLayout";
 
@@ -122,11 +123,12 @@ export default function TimeGrid({ columns, range, showEmployee, hrefFor, blockH
                                             width: `calc(${100 / laneCount}% - 6px)`,
                                         } : {}),
                                     }}
-                                    title={`${booking.customerName} – ${booking.serviceName} hos ${booking.employeeName} (${statusLabels[booking.status] ?? booking.status})`}
+                                    title={`${booking.customerName} – ${booking.serviceName} hos ${booking.employeeName} (${statusLabels[booking.status] ?? booking.status}${asksAttendance(booking) ? ", har ikke svart på «Kommer du?»" : ""})`}
                                 >
                                     <span className={calendar.time}>
                                         {formatTime(booking.startUtc)}–{formatTime(booking.endUtc)}
                                         <MiniStamp status={booking.status}/>
+                                        {asksAttendance(booking) && <span className={calendar.notAnswered} aria-label="Har ikke svart på «Kommer du?»">?</span>}
                                     </span>
                                     <span className={calendar.customer}><PersonsIcon persons={personsFor(booking)}/>{customerLabel(booking)}</span>
                                     <span className={calendar.service}>

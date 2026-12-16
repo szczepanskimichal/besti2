@@ -1,7 +1,8 @@
 // "Importer kunder": the CSV file is read in the browser, so the business can choose the columns first.
 // Every system exports a bit differently: ; or , or tab, UTF-8 or the old Windows letters from Excel
 
-export type ImportField = "" | "name" | "firstName" | "lastName" | "phone" | "email" | "note";
+export type ImportField = "" | "name" | "firstName" | "lastName" | "phone" | "email" | "note"
+    | "date" | "time" | "service" | "employee";
 
 export const fieldLabels: Record<ImportField, string> = {
     "": "Ikke bruk",
@@ -11,6 +12,11 @@ export const fieldLabels: Record<ImportField, string> = {
     phone: "Telefon",
     email: "E-post",
     note: "Notat",
+    // A coming visit on the same row ("Flytt til BESTI på én kveld")
+    date: "Dato for timen",
+    time: "Klokkeslett",
+    service: "Tjeneste",
+    employee: "Ansatt",
 };
 
 // Bigger lists are split in more files (the API takes 5000 customers at a time)
@@ -104,6 +110,10 @@ export function guessField(header: string): ImportField {
     if (/telefon|mobil|phone|tlf|mobile/.test(h)) return "phone";
     if (/epost|email|mail/.test(h)) return "email";
     if (/notat|note|merknad|kommentar|comment/.test(h)) return "note";
+    if (/^(dato|date|dag|day|tidspunkt|starttid|start|startdate|appointmentdate|timedato)$/.test(h)) return "date";
+    if (/^(tid|klokkeslett|kl|time|starttime|fra|from)$/.test(h)) return "time";
+    if (/tjeneste|behandling|service|treatment/.test(h)) return "service";
+    if (/ansatt|frisør|frisor|behandler|employee|staff|stylist|ressurs|resource/.test(h)) return "employee";
     return "";
 }
 
@@ -124,7 +134,10 @@ export function looksLikeHeader(row: string[]): boolean {
         && !row.some((cell) => cell.includes("@") || (cell.replace(/\D/g, "").length >= 8));
 }
 
-export type MappedRow = { line: number; name: string; phone: string; email: string; note: string };
+export type MappedRow = {
+    line: number; name: string; phone: string; email: string; note: string;
+    date: string; time: string; service: string; employee: string;
+};
 
 // The cells as customers; line = the line in the file, so the API can say where a problem is
 export function mapRows(rows: string[][], fields: ImportField[], hasHeader: boolean): MappedRow[] {
@@ -138,5 +151,9 @@ export function mapRows(rows: string[][], fields: ImportField[], hasHeader: bool
         phone: cell(row, "phone"),
         email: cell(row, "email"),
         note: cell(row, "note"),
+        date: cell(row, "date"),
+        time: cell(row, "time"),
+        service: cell(row, "service"),
+        employee: cell(row, "employee"),
     }));
 }

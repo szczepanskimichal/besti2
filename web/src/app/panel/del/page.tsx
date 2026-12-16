@@ -137,6 +137,15 @@ export default async function SharePage({ searchParams }: SharePageProps) {
                 </section>
 
                 <section className={`${styles.card} ${styles.wide}`}>
+                    <h2 className={styles.cardTitle}>Ledig i dag: bilde til Instagram Story</h2>
+                    <p className={styles.text}>
+                        Har du ledige tider i dag? BESTI lager et ferdig story-bilde med tidene, navnet og QR-koden.
+                        Del det med ett trykk.
+                    </p>
+                    <Link href="/panel/del/ledig-i-dag" className={styles.saveButton}>Lag story-bilde</Link>
+                </section>
+
+                <section className={`${styles.card} ${styles.wide}`}>
                     <h2 className={styles.cardTitle}>Tilbud på e-post</h2>
                     <p className={styles.text}>
                         Send et tilbud til kundene som har sagt ja da de bestilte. Høyst to i måneden, med lenke for å

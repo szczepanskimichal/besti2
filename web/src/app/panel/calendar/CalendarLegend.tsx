@@ -22,6 +22,7 @@ export default function CalendarLegend({ place }: { place: "top" | "bottom" }) {
                 <li><PersonsIcon persons={1}/>Én person</li>
                 <li><PersonsIcon persons={2}/>To sammen</li>
                 <li><PersonsIcon persons={3}/>Gruppe</li>
+                <li><span className={calendar.notAnswered} aria-hidden="true">?</span>Har ikke svart på «Kommer du?»</li>
             </ul>
         </div>
     );
