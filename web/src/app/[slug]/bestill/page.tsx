@@ -1,7 +1,8 @@
 import NextLink from "next/link";
 import {notFound, redirect} from "next/navigation";
-import {getBusinessBySlug, getFreeDays, getMe, getMyBookings} from "@/lib/api";
+import {getBusinessBySlug, getFreeDays, getMe, getMyBookings, hasOfferConsent} from "@/lib/api";
 import {getToken} from "@/lib/auth";
+import {isBookingSource} from "@/lib/bookingSources";
 import {daysBetween, formatDay, osloDay, formatLength, formatMonth, formatPrice, formatTime, isIsoDate, isIsoMonth, monthGrid, shiftDay, shiftMonth, todayInOslo} from "@/lib/format";
 import GlassSelect from "@/components/GlassSelect/GlassSelect";
 import BookingForm from "./BookingForm";
@@ -25,12 +26,14 @@ const WAITLIST_DAYS = 60;
 
 type Props = {
     params: Promise<{ slug: string }>;
-    searchParams: Promise<{ tjeneste?: string; ansatt?: string; maned?: string; fra?: string; dato?: string; tid?: string; antall?: string; sammen?: string; selv?: string; }>;
+    searchParams: Promise<{ tjeneste?: string; ansatt?: string; maned?: string; fra?: string; dato?: string; tid?: string; antall?: string; sammen?: string; selv?: string; kilde?: string; }>;
 };
 
 export default async function BookingPage({params, searchParams}: Props) {
     const {slug} = await params;
-    const {tjeneste, ansatt, maned, fra, dato, tid, antall, sammen, selv} = await searchParams;
+    const {tjeneste, ansatt, maned, fra, dato, tid, antall, sammen, selv, kilde} = await searchParams;
+    // "Hvor kommer kundene fra?": from the business page's link, kept in every link on this page
+    const source = isBookingSource(kilde) ? kilde : undefined;
 
     const business = await getBusinessBySlug(slug);
     const service = business?.services.find((s) => s.id === tjeneste);
@@ -77,10 +80,12 @@ export default async function BookingPage({params, searchParams}: Props) {
     // Free times for the month and who is booking (null = not logged in), both at the same time
     const token = await getToken();
     // The customer's own visits (any business) are shown in the calendar, so they do not book on top of them
-    const [firstMonth, me, myBookings] = await Promise.all([
+    const [firstMonth, me, myBookings, offersOn] = await Promise.all([
         loadMonth(month),
         token ? getMe(token) : null,
         token ? getMyBookings(token).catch(() => null) : null,
+        // "Tilbud": a customer who already said yes is not asked again
+        token ? hasOfferConsent(token, business.id).catch(() => false) : false,
     ]);
     let {gridStart, gridEnd, days} = firstMonth;
     // Late in the month nothing may be left: without a chosen month or day the calendar opens on the next one
@@ -133,6 +138,9 @@ export default async function BookingPage({params, searchParams}: Props) {
         }
         if (time) {
             query.set("tid", time);
+        }
+        if (source) {
+            query.set("kilde", source);
         }
         return `/${business!.slug}/bestill?${query}`;
     }
@@ -331,7 +339,8 @@ export default async function BookingPage({params, searchParams}: Props) {
                     {me && !me.isBusiness && !together && (
                         <BookingForm businessSlug={business.slug} serviceId={service.id} employeeId={chosen.employeeId}
                                      startUtc={chosen.startUtc} date={selected.date} units={units} fullName={me.fullName}
-                                     email={me.email} phone={me.phone}/>)}
+                                     email={me.email} phone={me.phone} businessName={business.name}
+                                     offersOn={offersOn} source={source}/>)}
                 </section>
             )}
         </main>

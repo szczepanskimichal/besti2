@@ -43,6 +43,51 @@ public static class AdminEndpoints
             return error is null ? Results.NoContent() : Results.BadRequest(new { message = error });
         });
 
+        // "Vi setter opp alt for deg": a hidden page from the salon's price list, taken over by the owner later
+        group.MapPost("/businesses", async (AdminSetupRequest request, ClaimsPrincipal principal,
+            IBusinessSetupService setupService, IAdminService adminService, CancellationToken cancellationToken) =>
+        {
+            var result = await setupService.CreateAsync(request, cancellationToken);
+            if (result.BusinessId is not Guid id)
+            {
+                return Results.BadRequest(new { message = result.Error });
+            }
+
+            await adminService.LogAsync(AdminEmail(principal), $"Satte opp {request.BusinessName.Trim()}", id,
+                cancellationToken);
+            return Results.Ok(new { id });
+        });
+
+        group.MapPost("/businesses/{id:guid}/owner-invite", async (Guid id, AdminOwnerInviteRequest request,
+            ClaimsPrincipal principal, IBusinessSetupService setupService, IAdminService adminService,
+            CancellationToken cancellationToken) =>
+        {
+            var error = await setupService.InviteOwnerAsync(id, request.Email, DateTime.UtcNow, cancellationToken);
+            if (error is null)
+            {
+                await adminService.LogAsync(AdminEmail(principal),
+                    $"Sendte lenken for å ta over siden til {request.Email?.Trim().ToLowerInvariant()}", id,
+                    cancellationToken);
+            }
+
+            return ToResult(error);
+        });
+
+        // Only a page nobody has taken over yet (a typo, or the salon said no)
+        group.MapPost("/businesses/{id:guid}/delete-unclaimed", async (Guid id, ClaimsPrincipal principal,
+            IBusinessRegistrationService registrationService, IAdminService adminService,
+            CancellationToken cancellationToken) =>
+        {
+            var name = (await adminService.GetBusinessAsync(id, DateTime.UtcNow, cancellationToken))?.Business.Name;
+            if (!await registrationService.DeleteUnclaimedByIdAsync(id, cancellationToken))
+            {
+                return Results.BadRequest(new { message = "Bare en side uten eier kan slettes her." });
+            }
+
+            await adminService.LogAsync(AdminEmail(principal), $"Slettet {name} (uten eier)", id, cancellationToken);
+            return Results.NoContent();
+        });
+
         // Same as the one-click link in the e-mail: the owner gets the "godkjent" mail
         group.MapPost("/businesses/{id:guid}/approve", async (Guid id, ClaimsPrincipal principal,
             IBusinessRegistrationService registrationService, IAdminService adminService,

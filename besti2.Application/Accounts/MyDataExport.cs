@@ -16,7 +16,8 @@ public record MyDataExport(
     IReadOnlyList<ExportPushDevice> PushDevices,
     IReadOnlyList<ExportStaffAccess> StaffAccess,
     IReadOnlyList<ExportInviteMessage>? InviteMessages = null,
-    ExportBusiness? Business = null); // only for a business owner
+    ExportBusiness? Business = null, // only for a business owner
+    IReadOnlyList<ExportOfferConsent>? OfferConsents = null);
 
 // A business owner's own business (the customers' data belongs to the business: Kunder → Eksporter CSV)
 public record ExportBusiness(
@@ -60,6 +61,9 @@ public record ExportReview(DateTime CreatedUtc, string Business, int Stars, stri
 public record ExportNotification(DateTime CreatedUtc, string Text, bool IsRead);
 
 public record ExportFavorite(DateTime CreatedUtc, string Business);
+
+// "Tilbud": businesses the customer said yes to offers from, and where
+public record ExportOfferConsent(DateTime CreatedUtc, string Business, string Source);
 
 public record ExportLoyaltyReward(DateTime RedeemedUtc, string Business);
 

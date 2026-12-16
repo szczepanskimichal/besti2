@@ -1,0 +1,20 @@
+.text {
+    color: var(--color-muted);
+    font: 500 1rem/1.55 var(--font-small);
+    text-align: center;
+    margin: 0 0 24px;
+}
+
+.text strong {
+    color: #eafff8;
+}
+
+.text a {
+    color: var(--color-primary-dark);
+    font-weight: 700;
+}
+
+.center {
+    display: flex;
+    justify-content: center;
+}

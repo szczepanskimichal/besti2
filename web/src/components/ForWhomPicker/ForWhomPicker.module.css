@@ -117,16 +117,6 @@
     color: rgba(232, 255, 247, 0.78);
 }
 
-.soon {
-    padding: 1px 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(150, 255, 230, 0.35);
-    font-family: var(--font-small);
-    font-weight: 500;
-    font-size: 0.8125rem;
-    color: var(--color-heading);
-}
-
 /* Besti Team: how many people */
 .teamSize {
     display: flex;

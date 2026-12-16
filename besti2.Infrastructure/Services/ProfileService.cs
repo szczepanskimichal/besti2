@@ -74,6 +74,11 @@ public class ProfileService(
             .OrderBy(f => f.CreatedUtc)
             .Select(f => new ExportFavorite(f.CreatedUtc, f.Business.Name))
             .ToListAsync(cancellationToken);
+        var offers = await dbContext.OfferConsents.AsNoTracking()
+            .Where(c => c.UserId == userId)
+            .OrderBy(c => c.CreatedUtc)
+            .Select(c => new ExportOfferConsent(c.CreatedUtc, c.Business.Name, c.Source))
+            .ToListAsync(cancellationToken);
         var rewards = await dbContext.LoyaltyRedemptions.AsNoTracking()
             .Where(r => r.CustomerUserId == userId)
             .OrderBy(r => r.RedeemedUtc)
@@ -135,7 +140,8 @@ public class ProfileService(
             pushDevices.Select(d => new ExportPushDevice(d.CreatedUtc,
                 Uri.TryCreate(d.Endpoint, UriKind.Absolute, out var uri) ? uri.Host : "")).ToList(),
             staffAccess,
-            inviteMessages);
+            inviteMessages,
+            OfferConsents: offers);
     }
 
     private async Task<MyDataExport?> ExportOwnerAsync(AppUser user, Guid businessId,
@@ -321,6 +327,8 @@ public class ProfileService(
             await dbContext.RebookReminders.Where(r => r.UserId == userId).ToListAsync(cancellationToken));
         dbContext.Favorites.RemoveRange(
             await dbContext.Favorites.Where(f => f.UserId == userId).ToListAsync(cancellationToken));
+        dbContext.OfferConsents.RemoveRange(
+            await dbContext.OfferConsents.Where(c => c.UserId == userId).ToListAsync(cancellationToken));
         dbContext.LoyaltyRedemptions.RemoveRange(
             await dbContext.LoyaltyRedemptions.Where(r => r.CustomerUserId == userId).ToListAsync(cancellationToken));
         dbContext.ReviewHelpfuls.RemoveRange(

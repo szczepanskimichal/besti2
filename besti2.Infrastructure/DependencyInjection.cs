@@ -10,6 +10,7 @@ using besti2.Application.Geocoding;
 using besti2.Application.Images;
 using besti2.Application.Invites;
 using besti2.Application.Notifications;
+using besti2.Application.Offers;
 using besti2.Application.Reviews;
 using besti2.Application.Staff;
 using besti2.Application.Statistics;
@@ -119,6 +120,13 @@ public static class DependencyInjection
             provider.GetRequiredService<ILogger<WeeklyReportService>>(),
             webBaseUrl));
         services.AddScoped<IAdminService, AdminService>();
+        services.AddScoped<IBusinessSetupService>(provider => new BusinessSetupService(
+            provider.GetRequiredService<AppDbContext>(),
+            provider.GetRequiredService<UserManager<AppUser>>(),
+            provider.GetRequiredService<IGeocodingService>(),
+            provider.GetRequiredService<IEmailService>(),
+            webBaseUrl,
+            provider.GetRequiredService<IBusinessRegistry>()));
         services.AddScoped<ICustomerCardService, CustomerCardService>();
         services.AddScoped<ICustomerImportService, CustomerImportService>();
         services.AddScoped<IBookingExportService, BookingExportService>();
@@ -127,6 +135,11 @@ public static class DependencyInjection
             provider.GetRequiredService<IEmailService>(),
             webBaseUrl));
         services.AddScoped<IFavoriteService, FavoriteService>();
+        services.AddScoped<IOfferConsentService, OfferConsentService>();
+        services.AddScoped<IOfferService>(provider => new OfferService(
+            provider.GetRequiredService<AppDbContext>(),
+            provider.GetRequiredService<IEmailService>(),
+            webBaseUrl));
         services.AddScoped<ILoyaltyService, LoyaltyService>();
         services.AddScoped<IMyYearService, MyYearService>();
         services.AddScoped<IBusinessVerifier>(provider => new BusinessVerifier(

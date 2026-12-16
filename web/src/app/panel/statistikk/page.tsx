@@ -7,6 +7,7 @@ import type { StatsNumbers } from "@/lib/types";
 import { todayInOslo } from "@/lib/format";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
+import { bookingSourceLabels } from "@/lib/bookingSources";
 import PanelNav from "../PanelNav";
 import panel from "../page.module.css";
 import BarChart from "./BarChart";
@@ -235,6 +236,35 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
                         );
                     })}
             </div>
+
+            {stats.sources && stats.sources.length > 0 && (() => {
+                const total = stats.sources.reduce((sum, row) => sum + row.bookings, 0);
+                const most = Math.max(1, ...stats.sources.map((row) => row.bookings));
+                return (
+                    <section className={`${styles.ranking} ${styles.sources}`} aria-labelledby="kilder">
+                        <h2 id="kilder" className={styles.tableTitle}>Hvor kommer kundene fra?</h2>
+                        <p className={styles.sourcesNote}>
+                            Bestillinger på nett siste {periodName}. Del lenkene fra{" "}
+                            <Link href="/panel/del">Del og få kunder</Link>, så ser du hva som virker.
+                        </p>
+                        <ol className={styles.rankList}>
+                            {stats.sources.map((row, i) => (
+                                <li key={row.source ?? "ukjent"} className={styles.rankRow}>
+                                    <span className={styles.rankPlace} aria-hidden="true">{i + 1}</span>
+                                    <span className={styles.rankName}>{row.source ? bookingSourceLabels[row.source] ?? row.source : "Direkte eller ukjent"}</span>
+                                    <span className={styles.rankNumbers}>
+                                        <strong>{row.bookings} {row.bookings === 1 ? "bestilling" : "bestillinger"}</strong>
+                                        <small>{Math.round((row.bookings / total) * 100)} %</small>
+                                    </span>
+                                    <span className={styles.rankLine} aria-hidden="true">
+                                        <span style={{ width: `${(row.bookings / most) * 100}%` }}/>
+                                    </span>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+                );
+            })()}
 
             <section className={`${styles.box} ${styles.report}`} aria-labelledby="ukerapport">
                 <div>

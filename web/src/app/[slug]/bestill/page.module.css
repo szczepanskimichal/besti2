@@ -703,3 +703,21 @@
     color: var(--btn-on-text);
     text-shadow: var(--btn-on-text-shadow);
 }
+
+/* "Ja, send meg tilbud": a quiet box under the message, never ticked in advance */
+.offers {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font: 500 0.95rem/1.5 var(--font-small);
+    color: #d8f5ee;
+    cursor: pointer;
+}
+
+.offers input {
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    flex-shrink: 0;
+    accent-color: #72d6bd;
+}

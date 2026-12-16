@@ -224,6 +224,8 @@ app.MapFavoriteEndpoints();
 app.MapMyYearAndLoyaltyEndpoints();
 app.MapCalendarFeedEndpoints();
 app.MapStaffEndpoints();
+app.MapOwnerInviteEndpoints();
+app.MapOfferEndpoints();
 app.MapPanelEndpoints();
 app.MapAdminEndpoints();
 app.MapAuthEndpoints();

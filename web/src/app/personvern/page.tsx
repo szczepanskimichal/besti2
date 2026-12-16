@@ -41,7 +41,9 @@ export default function PrivacyPage() {
                         Google-kontoen din fra Google, men aldri passordet ditt hos Google. Vi lagrer også valgene dine
                         under Varsler (e-post dagen før timen og «Snart tid!» to timer før).</li>
                     <li><strong>Bestillinger:</strong> navn, telefon, e-post, valgt bedrift, tjeneste, ansatt og tidspunkt,
-                        status (venter, bekreftet, avlyst, ny tid, møtte ikke), en melding til bedriften hvis du skriver
+                        status (venter, bekreftet, avlyst, ny tid, møtte ikke), hvor du kom fra hvis det er kjent
+                        (for eksempel bedriftens QR-plakat, Instagram eller Google, slik at bedriften ser hva som virker),
+                        en melding til bedriften hvis du skriver
                         en, og en grunn når du avbestiller, hvis du skriver en (den sendes til bedriften og lagres ikke på
                         timen). Ikke skriv sensitive opplysninger, for
                         eksempel om helse, i meldingsfeltene.</li>
@@ -58,6 +60,9 @@ export default function PrivacyPage() {
                     <li><strong>Favoritter, venteliste og «Tid for ny time?»:</strong> bedrifter du har lagt til som
                         favoritt, dager du står på venteliste for («Si fra hvis det blir ledig») og påminnelser du selv har
                         bedt om. Dette ser bare du.</li>
+                    <li><strong>Tilbud på e-post</strong> (bare hvis du krysser av for det når du bestiller): hvilken
+                        bedrift du har sagt ja til, når og hvor. Bedriften ser at du vil ha tilbud, men får ikke
+                        e-postadressen din til bruk utenfor BESTI.</li>
                     <li><strong>BESTI Duo og Team:</strong> når du inviterer venner, lagrer vi invitasjonen (bedrift, tjeneste,
                         tid, antall personer, telefonnummeret ditt og meldingen din). De som åpner lenken, ser fornavnet
                         ditt, og du ser fornavnene til dem som blir med. I BESTI-chatten i invitasjonen lagrer vi
@@ -102,6 +107,9 @@ export default function PrivacyPage() {
                     <li>Favoritter, venteliste, «Tid for ny time?», «Snart tid!», BESTI Duo og Team, stempelkort og varsler på
                         telefonen: funksjoner du selv velger å bruke (avtale, art. 6 nr. 1 b). Du kan slå dem av når som
                         helst.</li>
+                    <li>Tilbud på e-post fra en bedrift: bare med ditt samtykke (art. 6 nr. 1 a og markedsføringsloven
+                        § 15), aldri krysset av på forhånd, og bare fra den bedriften du sa ja til. Hver e-post har en
+                        lenke for å melde deg av, og du kan trekke samtykket i Min BESTI når som helst.</li>
                     <li>Bedriftens kundekort, notater, ansattes egen kalender og bedriftens kalender i egen app: bedriften
                         er behandlingsansvarlig og bruker dem for å gi deg timen. BESTI er databehandler for bedriften.</li>
                     <li>Å skjule vurderinger som bryter <Link href="/vilkar#vurderinger">vilkårene</Link>, stenge

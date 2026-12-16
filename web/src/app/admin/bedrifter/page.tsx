@@ -14,11 +14,12 @@ const filters = [
     { value: "Venter", label: "Venter" },
     { value: "Synlig", label: "Synlige" },
     { value: "Ubekreftet", label: "Ikke bekreftet" },
+    { value: "UtenEier", label: "Uten eier" },
     { value: "Stengt", label: "Stengt" },
 ];
 
 type BusinessesPageProps = {
-    searchParams: Promise<{ status?: string; q?: string }>;
+    searchParams: Promise<{ status?: string; q?: string; slettet?: string }>;
 };
 
 export default async function AdminBusinessesPage({ searchParams }: BusinessesPageProps) {
@@ -33,7 +34,11 @@ export default async function AdminBusinessesPage({ searchParams }: BusinessesPa
 
     return (
         <>
-            <h1 className={styles.title}>Bedrifter</h1>
+            <div className={styles.topActions}>
+                <h1 className={styles.title}>Bedrifter</h1>
+                <Link href="/admin/bedrifter/ny" className={styles.primaryButton}>Sett opp bedrift</Link>
+            </div>
+            {query.slettet && <p className={styles.notice} role="status">Siden er slettet.</p>}
             <nav className={styles.filters} aria-label="Status">
                 {filters.map((f) => (
                     <Link key={f.value} href={`/admin/bedrifter?${new URLSearchParams({ ...(f.value ? { status: f.value } : {}), ...(q ? { q } : {}) })}`}

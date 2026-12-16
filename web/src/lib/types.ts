@@ -124,6 +124,7 @@ export type CreateBookingInput = {
     marketingConsent: boolean;
     note?: string;
     units?: number; // "Per time" services: how many hours in a row
+    source?: string; // "Hvor kommer kundene fra?" (lib/bookingSources)
 };
 
 export type PanelBooking = {
@@ -370,6 +371,8 @@ export type BusinessStats = {
     tips: StatsTip[];
     weeklyReportOn: boolean;
     proInterest: boolean;
+    // "Hvor kommer kundene fra?": online bookings made in the period; source null = not known
+    sources?: { source: string | null; bookings: number }[] | null;
 };
 
 // "Favoritter" in Min Besti
@@ -401,7 +404,7 @@ export type AdminBusinessRow = {
     slug: string;
     city: string;
     category: string;
-    status: "Venter" | "Synlig" | "Ubekreftet" | "Stengt" | "Skjult";
+    status: "Venter" | "Synlig" | "Ubekreftet" | "Stengt" | "UtenEier" | "Skjult";
     createdUtc: string;
     ownerEmail: string | null;
     phoneNumber: string;
@@ -452,6 +455,9 @@ export type AdminBusinessDetails = {
     suspendedUtc: string | null;
     suspendedReason: string | null;
     log: AdminAction[] | null;
+    // "Vi setter opp alt for deg": where the take-over link went, and until when it works
+    ownerInviteEmail: string | null;
+    ownerInviteExpiresUtc: string | null;
 };
 
 export type AdminReasons = { review: string[]; suspend: string[] };
@@ -546,6 +552,16 @@ export type StaffAccess = { employeeId: string; email: string | null; connected:
 
 export type StaffInviteInfo = { businessName: string; employeeName: string; email: string };
 
+// /overta-bedrift: the page BESTI set up, before the owner takes it over
+export type OwnerInvite = {
+    businessName: string;
+    address: string;
+    postalCode: string;
+    city: string;
+    email: string;
+    services: { name: string; durationMinutes: number; priceNok: number | null; priceType: string }[];
+};
+
 // /ansatt: one place of work with the employee's own visits
 export type StaffPlace = {
     employeeId: string;
@@ -600,4 +616,23 @@ export type MyYear = {
     firstVisitUtc: string | null;
     months: number[];
     years: number[];
+};
+
+// "Tilbud": a business the customer said yes to offers by e-mail from
+export type OfferConsent = {
+    businessId: string;
+    businessName: string;
+    businessSlug: string;
+    city: string;
+    createdUtc: string;
+};
+
+// "Tilbud" in the panel: who can get offers, what was sent, and if "Send" works now
+export type OfferPanel = {
+    subscribers: number;
+    sentThisMonth: number;
+    maxPerMonth: number;
+    canSend: boolean;
+    blocked: string | null;
+    history: { id: string; title: string; text: string; validUntil: string | null; createdUtc: string; recipients: number }[];
 };

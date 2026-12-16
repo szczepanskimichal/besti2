@@ -1,0 +1,144 @@
+/* Panel → Tilbud: the form and the e-mail preview side by side, under each other on a phone */
+.numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin: 0 0 8px;
+    color: #cfeee6;
+    font: 500 1rem var(--font-small);
+}
+
+.numbers p {
+    margin: 0;
+}
+
+.numbers strong {
+    color: #8ff0d6;
+    font: 700 1.25rem var(--font-heading);
+    text-shadow: 0 0 10px rgba(143, 240, 214, 0.45);
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+@media (min-width: 860px) {
+    .layout {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.input,
+.textarea {
+    width: 100%;
+    padding: 10px 16px;
+    border: 1.5px solid rgba(114, 214, 189, 0.6);
+    border-radius: 16px;
+    background: rgba(3, 15, 22, 0.7);
+    color: var(--color-text);
+    font: 500 1rem/1.5 var(--font-small);
+    box-shadow: 0 0 10px rgba(114, 214, 189, 0.2);
+}
+
+.input {
+    min-height: 44px;
+    border-radius: 999px;
+}
+
+.input:focus-visible,
+.textarea:focus-visible {
+    outline: none;
+    border-color: #bff8e8;
+    box-shadow: 0 0 14px rgba(114, 214, 189, 0.45);
+}
+
+/* The e-mail as the customer gets it: a light card like a mail program */
+.preview {
+    padding: 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(201, 191, 255, 0.45);
+    background: rgba(150, 128, 255, 0.08);
+}
+
+.previewLabel {
+    margin: 0 0 8px;
+    color: #d9d2ff;
+    font: 700 0.8125rem var(--font-heading);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.previewSubject {
+    margin: 0 0 12px;
+    color: #eafff8;
+    font: 700 1rem var(--font-heading);
+}
+
+.previewBody {
+    padding: 16px;
+    border-radius: 14px;
+    background: rgba(2, 10, 16, 0.75);
+    color: #eef7f4;
+    font: 400 0.9375rem/1.6 var(--font-small);
+}
+
+.previewBody p {
+    margin: 0 0 12px;
+}
+
+.previewTitle {
+    font: 700 1.125rem var(--font-heading);
+    color: #bff8e8;
+}
+
+.previewText {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.previewButton {
+    display: inline-block;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: var(--btn-main-bg);
+    color: var(--color-on-primary);
+    font: 700 0.9375rem var(--font-heading);
+}
+
+.previewSmall {
+    color: #a9bdb8;
+    font-size: 0.8125rem;
+}
+
+.history {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.history li {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(166, 242, 221, 0.15);
+}
+
+.history li:last-child {
+    border-bottom: none;
+}
+
+.history p {
+    margin: 0;
+}
+
+.historyTitle {
+    color: #eafff8;
+    font: 700 1rem var(--font-heading);
+}

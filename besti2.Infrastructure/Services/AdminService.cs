@@ -148,7 +148,9 @@ public class AdminService(AppDbContext dbContext, IEmailService? emailService = 
                 .OrderByDescending(a => a.CreatedUtc)
                 .Take(20)
                 .Select(a => new AdminActionDto(a.CreatedUtc, a.AdminEmail, a.Text, a.BusinessId))
-                .ToListAsync(cancellationToken));
+                .ToListAsync(cancellationToken),
+            OwnerInviteEmail: business.OwnerInviteEmail,
+            OwnerInviteExpiresUtc: business.OwnerInviteExpiresUtc);
     }
 
     public async Task<string?> SetNoteAsync(Guid id, string? note, CancellationToken cancellationToken = default)
@@ -544,7 +546,7 @@ public class AdminService(AppDbContext dbContext, IEmailService? emailService = 
             .Select(b => new
             {
                 b.Id, b.Name, b.Slug, b.City, b.Category, b.IsHidden, b.ApprovedUtc, b.ApprovalTokenHash, b.CreatedUtc,
-                b.PhoneNumber, b.VerifiedUtc, b.ProInterestUtc, b.AdminNote, b.SuspendedUtc
+                b.PhoneNumber, b.VerifiedUtc, b.ProInterestUtc, b.AdminNote, b.SuspendedUtc, b.IsDemo
             })
             .ToListAsync(cancellationToken);
         var ids = list.Select(b => b.Id).ToList();
@@ -570,15 +572,17 @@ public class AdminService(AppDbContext dbContext, IEmailService? emailService = 
         return list.Select(b =>
         {
             var steps = Steps(setup[b.Id]);
+            var ownerEmail = owners.FirstOrDefault(o => o.BusinessId == b.Id)?.Email;
             return new AdminBusinessRow(
                 b.Id, b.Name, b.Slug, b.City, b.Category.ToString(),
                 Status: b.SuspendedUtc != null ? "Stengt"
                     : !b.IsHidden ? "Synlig"
                     : b.ApprovalTokenHash != null ? "Venter"
                     : b.ApprovedUtc == null ? "Ubekreftet"
+                    : ownerEmail == null && !b.IsDemo ? "UtenEier"
                     : "Skjult",
                 b.CreatedUtc,
-                owners.FirstOrDefault(o => o.BusinessId == b.Id)?.Email,
+                ownerEmail,
                 b.PhoneNumber,
                 Verified: b.VerifiedUtc != null,
                 SetupDone: steps.Count(s => s.Done),

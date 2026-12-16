@@ -19,7 +19,8 @@ export async function createBookingAction(_previous: FormState, formData: FormDa
     const token = await getToken();
     if (!token) {
         // Come back to the same time after logging in
-        const back = `/${businessSlug}/bestill?${new URLSearchParams({ tjeneste: serviceId, ansatt: employeeId, dato: date, tid: startUtc, antall: String(units) })}`;
+        const source = String(formData.get("source") ?? "");
+        const back = `/${businessSlug}/bestill?${new URLSearchParams({ tjeneste: serviceId, ansatt: employeeId, dato: date, tid: startUtc, antall: String(units), ...(source ? { kilde: source } : {}) })}`;
         redirect(`/logg-inn?neste=${encodeURIComponent(back)}`);
     }
     // Name and email come from the account in the API
@@ -30,10 +31,11 @@ export async function createBookingAction(_previous: FormState, formData: FormDa
         customerName: "",
         customerPhone: String(formData.get("customerPhone") ?? ""),
         customerEmail: "",
-        // No newsletter yet: nobody sends one, so nobody is asked (see Personvern)
-        marketingConsent: false,
+        // "Ja, send meg tilbud": the box is never ticked in advance (markedsføringsloven § 15)
+        marketingConsent: formData.get("offers") === "on",
         note: String(formData.get("note") ?? ""),
         units,
+        source: String(formData.get("source") ?? "") || undefined,
     }, token);
     const basePath = `/${businessSlug}/bestill`;
 
@@ -43,6 +45,7 @@ export async function createBookingAction(_previous: FormState, formData: FormDa
             values: {
                 customerPhone: String(formData.get("customerPhone") ?? ""),
                 note: String(formData.get("note") ?? ""),
+                offers: formData.get("offers") === "on" ? "on" : "",
             },
         };
     }

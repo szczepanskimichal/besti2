@@ -60,6 +60,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<ImportedCustomer> ImportedCustomers { get; set; } = null!;
     public DbSet<ReviewHelpful> ReviewHelpfuls { get; set; } = null!;
     public DbSet<AdminAction> AdminActions { get; set; } = null!;
+    public DbSet<OfferConsent> OfferConsents { get; set; } = null!;
+    public DbSet<OfferCampaign> OfferCampaigns { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -83,6 +85,9 @@ public class AppDbContext : IdentityDbContext<AppUser>
             e.Property(x => x.Description).HasMaxLength(1000);
             e.Property(x => x.ApprovalTokenHash).HasMaxLength(64);
             e.HasIndex(x => x.ApprovalTokenHash);
+            e.Property(x => x.OwnerInviteEmail).HasMaxLength(250);
+            e.Property(x => x.OwnerInviteTokenHash).HasMaxLength(64);
+            e.HasIndex(x => x.OwnerInviteTokenHash);
             e.Property(x => x.CalendarFeedToken).HasMaxLength(64);
             e.HasIndex(x => x.CalendarFeedToken).IsUnique();
             e.Property(x => x.AdminNote).HasMaxLength(2000);
@@ -236,6 +241,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         modelBuilder.Entity<Booking>(e =>
         {
+            e.Property(x => x.Source).HasMaxLength(20);
             // One active booking per employee and start time; cancelled ones do not count
             // EndUtc is stored in the index too: the free-times search then never has to open the booking rows
             e.HasIndex(x => new { x.EmployeeId, x.StartUtc })
@@ -486,6 +492,29 @@ public class AppDbContext : IdentityDbContext<AppUser>
                 .HasForeignKey(x => x.ServiceId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+        modelBuilder.Entity<OfferCampaign>(e =>
+        {
+            e.Property(x => x.Title).IsRequired().HasMaxLength(80);
+            e.Property(x => x.Text).IsRequired().HasMaxLength(1000);
+            e.HasIndex(x => new { x.BusinessId, x.CreatedUtc });
+            e.HasOne(x => x.Business).WithMany()
+                .HasForeignKey(x => x.BusinessId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<OfferConsent>(e =>
+        {
+            e.Property(x => x.UserId).IsRequired().HasMaxLength(450);
+            e.Property(x => x.Source).IsRequired().HasMaxLength(20);
+            e.Property(x => x.UnsubscribeToken).IsRequired().HasMaxLength(64);
+            // One yes per customer and business
+            e.HasIndex(x => new { x.UserId, x.BusinessId }).IsUnique();
+            e.HasIndex(x => x.UnsubscribeToken).IsUnique();
+            e.HasOne(x => x.Business).WithMany()
+                .HasForeignKey(x => x.BusinessId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<Favorite>(e =>
         {
             e.Property(x => x.UserId).IsRequired().HasMaxLength(450);

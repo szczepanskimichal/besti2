@@ -13,14 +13,14 @@ const TOOLS = [
     { icon: "kalender", title: "Venteliste og «Ledig i dag»", text: "Blir en time ledig, får kundene på ventelisten beskjed med en gang." },
     { icon: "bjelle", title: "«Tid for ny time?»", text: "Kundene får en påminnelse når det er tid for neste besøk." },
     { icon: "stjerne", title: "Stempelkort", text: "Faste kunder samler stempler og kommer tilbake." },
+    { icon: "kompass", title: "Hvor kommer kundene fra?", text: "Se om bestillingene kom fra Instagram, Google eller QR-plakaten." },
+    { icon: "gave", title: "Tilbud på e-post", text: "Fyll rolige dager med et tilbud til kundene som har sagt ja." },
     { icon: "krystall", title: "Statistikk for 30 dager, 90 dager og 12 måneder", text: "Se hvordan bedriften vokser over tid." },
 ];
 
 // Not built yet, shown with a lilac lock and "Kommer"
 const COMING = [
     { title: "SMS til faste kunder", text: "Send meldinger som SMS rett fra BESTI." },
-    { title: "Hvor kommer kundene fra?", text: "Se om kundene kom fra Instagram, Google eller QR-plakaten." },
-    { title: "Tilbud for rolige timer", text: "Fyll de rolige dagene med tilbud og fremhev populære tjenester." },
     { title: "Flere avdelinger", text: "Alle avdelinger og ansatte samlet i ett panel." },
 ];
 
