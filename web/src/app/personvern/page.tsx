@@ -15,7 +15,7 @@ export default function PrivacyPage() {
     return (
         <main className={styles.main}>
             <h1>Personvernerklæring</h1>
-            <p className={styles.updated}>Sist oppdatert: 31. oktober 2026</p>
+            <p className={styles.updated}>Sist oppdatert: 16. desember 2026</p>
 
             <p className={styles.intro}>
                 Her forklarer vi hvilke personopplysninger BESTI behandler, hvorfor, hvor lenge og hvilke rettigheter
@@ -47,6 +47,10 @@ export default function PrivacyPage() {
                         en, og en grunn når du avbestiller, hvis du skriver en (den sendes til bedriften og lagres ikke på
                         timen). Ikke skriv sensitive opplysninger, for
                         eksempel om helse, i meldingsfeltene.</li>
+                    <li><strong>Meldinger om en time:</strong> det du og bedriften skriver til hverandre om en
+                        bestilling, og bilder dere sender (for eksempel et inspirasjonsbilde), med tidspunkt og om
+                        meldingen er lest. Bare du og bedriften ser dem. Er en melding ikke lest etter 15 minutter,
+                        sender vi en kort e-post med teksten. Ikke skriv sensitive opplysninger, for eksempel om helse.</li>
                     <li><strong>«Møtte ikke»:</strong> bedriften kan registrere at du ikke kom til timen. Bare den
                         bedriften ser hvor mange ganger du ikke har møtt hos dem. Andre bedrifter ser det aldri, og
                         BESTI bruker det ikke til noe annet.</li>
@@ -169,6 +173,9 @@ export default function PrivacyPage() {
                     <li><strong>Bestillinger:</strong> i 3 år etter timen, slik at bedriften har historikk og timen kan
                         dokumenteres ved en eventuell uenighet (den vanlige foreldelsesfristen er 3 år). Deretter
                         anonymiseres de automatisk (navn, telefon, e-post og melding fjernes).</li>
+                    <li><strong>Meldinger om en time:</strong> kan skrives fra bestillingen til 7 dager etter timen,
+                        og leses etterpå. De slettes med bildene 3 år etter timen, eller med en gang når du sletter
+                        kontoen.</li>
                     <li><strong>Vurderinger:</strong> 3 år etter timen fjernes navnet ditt, og vurderingen vises som
                         «Tidligere kunde». Stjernene og teksten blir stående, slik at bedriftens snitt forblir riktig.</li>
                     <li><strong>Varsler:</strong> til du sletter dem, men aldri lenger enn 7 dager for kunder og 14 dager

@@ -12,8 +12,10 @@ import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 
 // The details window for one visit: customer, contact, note and Bekreft / Avlys
 // members = all visits of the same BESTI sammen group (same time, other employees), each with its link
-export default function BookingDetails({ booking, members = [], closeHref, moveHref }: {
-    booking: PanelBooking; members?: { booking: PanelBooking; href: string }[]; closeHref: string; moveHref: string
+// unread = messages from the customer nobody has read yet ("Meldinger")
+export default function BookingDetails({ booking, members = [], closeHref, moveHref, unread = 0 }: {
+    booking: PanelBooking; members?: { booking: PanelBooking; href: string }[]; closeHref: string; moveHref: string;
+    unread?: number;
 }) {
     const { started, canConfirm, canCancel, canMove } = allowedActions(booking);
     // BESTI sammen: everyone in the group still waiting (this visit included), confirmed with one click
@@ -49,6 +51,13 @@ export default function BookingDetails({ booking, members = [], closeHref, moveH
                         </>
                     )}
                 </p>
+                {booking.canMessage && (
+                    <p>
+                        <Link href={`/panel/meldinger/${booking.id}`} className={`${unread ? styles.primaryButton : styles.secondaryButton} ${calendar.messagesButton}`}>
+                            <CrystalIcon name="snakkeboble"/> Meldinger{unread ? ` (${unread} ny${unread > 1 ? "e" : ""})` : ""}
+                        </Link>
+                    </p>
+                )}
                 <NoShowCount count={booking.noShowCount}/>
                 {booking.salonNote && (
                     <p className={styles.salonNote}><CrystalIcon name="notatblokk"/> {booking.salonNote}</p>

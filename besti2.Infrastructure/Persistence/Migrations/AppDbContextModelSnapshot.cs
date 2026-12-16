@@ -397,6 +397,46 @@ namespace besti2.Infrastructure.Persistence.Migrations
                     b.ToTable("BookingInvites");
                 });
 
+            modelBuilder.Entity("besti2.Domain.Entities.BookingMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EmailedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("FromBusiness")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PhotoFileName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("ReadUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedUtc")
+                        .HasFilter("[ReadUtc] IS NULL AND [EmailedUtc] IS NULL");
+
+                    b.HasIndex("BookingId", "CreatedUtc");
+
+                    b.ToTable("BookingMessages");
+                });
+
             modelBuilder.Entity("besti2.Domain.Entities.Business", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1791,6 +1831,17 @@ namespace besti2.Infrastructure.Persistence.Migrations
                     b.Navigation("Business");
 
                     b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("besti2.Domain.Entities.BookingMessage", b =>
+                {
+                    b.HasOne("besti2.Domain.Entities.Booking", "Booking")
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
                 });
 
             modelBuilder.Entity("besti2.Domain.Entities.BusinessImage", b =>

@@ -145,6 +145,7 @@ export type PanelBooking = {
     group: PanelGroup | null;
     customerKey: string | null; // "Kunder": the customer's card (null = anonymized)
     salonNote: string | null; // the business's own note about this customer
+    canMessage: boolean; // booked with a customer account: "Meldinger" works
 };
 
 // BESTI sammen seen by the business: places, how many said yes, until when; open = more may still join
@@ -636,3 +637,31 @@ export type OfferPanel = {
     blocked: string | null;
     history: { id: string; title: string; text: string; validUntil: string | null; createdUtc: string; recipients: number }[];
 };
+
+// "Meldinger" on a visit: mine = written by the viewer's side (customer or business)
+export type BookingMessage = {
+    id: string;
+    mine: boolean;
+    text: string;
+    photoUrl: string | null;
+    createdUtc: string;
+    read: boolean;
+};
+
+export type BookingChat = {
+    bookingId: string;
+    businessName: string;
+    businessSlug: string;
+    customerName: string;
+    serviceName: string;
+    employeeName: string;
+    startUtc: string;
+    status: string;
+    open: boolean;
+    closedReason: "avlyst" | "utlopt" | null;
+    quickReplies: string[];
+    messages: BookingMessage[];
+};
+
+// Unread messages per visit (the badge on the visit card)
+export type UnreadMessages = { bookingId: string; count: number };

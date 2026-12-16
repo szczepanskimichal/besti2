@@ -17,7 +17,8 @@ public record PanelBookingDto(
     Guid? InviteId = null, // BESTI sammen: all visits of one group share it (👯 in the calendar)
     PanelGroupDto? Group = null,
     string? CustomerKey = null, // "Kunder": the customer's card (null = anonymized)
-    string? SalonNote = null // the business's own note about this customer
+    string? SalonNote = null, // the business's own note about this customer
+    bool CanMessage = false // booked with a customer account: "Meldinger" works
 );
 
 // BESTI sammen seen by the business: how many places, how many said yes, until when the others can answer.

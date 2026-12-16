@@ -59,6 +59,29 @@ public class BookingAnonymizer(AppDbContext dbContext, IImageStorage? storage = 
             count += oldBookings.Count;
         }
 
+        // "Meldinger" on those visits go completely, with their photos
+        while (true)
+        {
+            var oldMessages = await dbContext.BookingMessages
+                .Where(m => m.Booking.EndUtc < cutoff)
+                .Take(BatchSize)
+                .ToListAsync(cancellationToken);
+            if (oldMessages.Count == 0)
+            {
+                break;
+            }
+
+            dbContext.BookingMessages.RemoveRange(oldMessages);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            foreach (var photo in oldMessages.Where(m => m.PhotoFileName is not null))
+            {
+                await (storage?.DeleteAsync(photo.PhotoFileName!, cancellationToken) ?? Task.CompletedTask);
+            }
+
+            dbContext.ChangeTracker.Clear();
+            count += oldMessages.Count;
+        }
+
         // Reviews of those visits keep stars and text (the rating stays fair), but not the name
         while (true)
         {

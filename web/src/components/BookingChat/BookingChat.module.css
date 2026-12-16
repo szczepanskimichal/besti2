@@ -1,0 +1,186 @@
+/* "Meldinger": the same bubbles as the BESTI-chat. Own messages aurora green on the right,
+   the other side BESTI blue on the left */
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 14px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-input-bg);
+}
+
+.empty,
+.closed {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+}
+
+.lines {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 60vh;
+    margin: 0;
+    padding: 0 0 4px;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: flex-start;
+    max-width: 88%;
+}
+
+.rowMine {
+    align-items: flex-end;
+    align-self: flex-end;
+}
+
+.bubble {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 12px;
+    border: 1px solid rgba(95, 170, 255, 0.6);
+    border-radius: 16px 16px 16px 4px;
+    background: linear-gradient(160deg, rgba(63, 143, 214, 0.34), rgba(20, 50, 120, 0.3));
+    box-shadow: 0 0 10px rgba(63, 143, 214, 0.22);
+}
+
+.mine {
+    border-color: rgba(70, 230, 140, 0.7);
+    border-radius: 16px 16px 4px 16px;
+    background: linear-gradient(160deg, rgba(60, 220, 130, 0.3), rgba(20, 140, 110, 0.22));
+    box-shadow: 0 0 12px rgba(70, 230, 140, 0.25);
+}
+
+.name {
+    color: #8cc8ff;
+    font: 700 0.9375rem var(--font-heading);
+}
+
+.text {
+    color: #ffffff;
+    font-size: 1rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.photo {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    border-radius: 12px;
+}
+
+.time {
+    align-self: flex-end;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Ready lines: one tap sends them */
+.quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    padding: 7px 12px;
+    border: 1px solid rgba(150, 255, 230, 0.35);
+    border-radius: 999px;
+    background: var(--color-card-base);
+    color: var(--color-heading);
+    font: 500 0.875rem var(--font-small);
+    cursor: pointer;
+}
+
+.chip:hover:not(:disabled) {
+    border-color: rgba(150, 255, 230, 0.7);
+}
+
+.input {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.input textarea {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 11px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 22px;
+    background: rgba(3, 14, 20, 0.6);
+    color: var(--color-text);
+    font: inherit;
+    resize: vertical;
+}
+
+.photoButton,
+.send {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.photoButton {
+    position: relative;
+    border: 1px solid var(--color-border);
+    color: var(--color-heading);
+}
+
+.photoButton:focus-within {
+    outline: 2px solid var(--color-heading);
+}
+
+.fileInput {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.send {
+    border: 0;
+    background: linear-gradient(135deg, #a8f0dc, #5cc9ad);
+    color: #04101a;
+}
+
+.send:disabled,
+.chip:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.fileName {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+}
+
+.error {
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--color-danger);
+    border-radius: 8px;
+    background: linear-gradient(rgba(255, 155, 133, 0.12), rgba(255, 155, 133, 0.12)), var(--color-card-base);
+    color: var(--color-danger);
+}

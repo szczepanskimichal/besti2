@@ -14,3 +14,4 @@ export * from "./loyalty";
 export * from "./staff";
 export * from "./ownerInvites";
 export * from "./offers";
+export * from "./messages";

@@ -2319,3 +2319,9 @@ a.breakTime,
     color: var(--btn-text);
     box-shadow: var(--btn-glow);
 }
+
+/* "Meldinger" in the details window: a button, not an underlined link */
+.messagesButton {
+    gap: 6px;
+    text-decoration: none;
+}

@@ -62,6 +62,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<AdminAction> AdminActions { get; set; } = null!;
     public DbSet<OfferConsent> OfferConsents { get; set; } = null!;
     public DbSet<OfferCampaign> OfferCampaigns { get; set; } = null!;
+    public DbSet<BookingMessage> BookingMessages { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -301,6 +302,21 @@ public class AppDbContext : IdentityDbContext<AppUser>
             e.HasIndex(x => x.InviteId).HasFilter("[InviteId] IS NOT NULL");
         });
         // BESTI-chat: goes with the invitation (also when the inviter deletes the account)
+        modelBuilder.Entity<BookingMessage>(e =>
+        {
+            // The messages go with the visit (a business deleted with its bookings)
+            e.HasOne(x => x.Booking).WithMany()
+                .HasForeignKey(x => x.BookingId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.BookingId, x.CreatedUtc });
+            // The e-mail job looks for unread, not yet mailed messages
+            e.HasIndex(x => x.CreatedUtc).HasFilter("[ReadUtc] IS NULL AND [EmailedUtc] IS NULL");
+            e.Property(x => x.Text).IsRequired().HasMaxLength(500);
+            e.Property(x => x.PhotoFileName).HasMaxLength(100);
+            e.Property(x => x.CreatedUtc)
+                .HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+        });
+
         modelBuilder.Entity<InviteMessage>(e =>
         {
             e.HasOne(x => x.Invite).WithMany()
