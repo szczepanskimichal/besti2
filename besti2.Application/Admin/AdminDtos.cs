@@ -20,7 +20,7 @@ public record AdminOverviewDto(
 public record AdminWeekDto(DateOnly WeekStart, int NewBusinesses, int NewCustomers, int Bookings);
 
 // Status: "Venter" (waits for approval), "Synlig", "Ubekreftet" (the owner never confirmed the e-mail),
-// "Stengt" (closed by BESTI), "Skjult".
+// "Stengt" (closed by BESTI), "UtenEier" (set up by BESTI, waits for the owner to take it over), "Skjult".
 // SetupDone of SetupTotal: the "Kom i gang" steps the business has done
 public record AdminBusinessRow(
     Guid Id,
@@ -59,7 +59,10 @@ public record AdminBusinessDetailsDto(
     IReadOnlyList<AdminSetupStep> Setup,
     DateTime? SuspendedUtc = null,
     string? SuspendedReason = null,
-    IReadOnlyList<AdminActionDto>? Log = null);
+    IReadOnlyList<AdminActionDto>? Log = null,
+    // "Vi setter opp alt for deg": where the take-over link went, and until when it works
+    string? OwnerInviteEmail = null,
+    DateTime? OwnerInviteExpiresUtc = null);
 
 public record AdminReviewDto(
     Guid Id,

@@ -20,6 +20,9 @@ public interface IBusinessRegistrationService
 
     Task<bool> RejectByIdAsync(Guid businessId, CancellationToken cancellationToken = default);
 
+    // "Slett" in /admin for a page BESTI set up that nobody has taken over yet (a typo, or the salon said no)
+    Task<bool> DeleteUnclaimedByIdAsync(Guid businessId, CancellationToken cancellationToken = default);
+
     // "Slett bedrift": the owner deletes the business with all its data; null = deleted, otherwise the error
     Task<string?> DeleteOwnBusinessAsync(string userId, string? password, CancellationToken cancellationToken = default);
 }

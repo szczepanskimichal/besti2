@@ -140,9 +140,17 @@ public class BusinessRegistrationService(
         // using this org number or e-mail) must not block a new one: it is removed first
         await RemoveUnconfirmedRegistrationsAsync(request.OrgNumber, email, cancellationToken);
 
-        if (await dbContext.Businesses.AnyAsync(b => b.OrgNumber == request.OrgNumber, cancellationToken))
+        var existing = await dbContext.Businesses.Where(b => b.OrgNumber == request.OrgNumber)
+            .Select(b => new { b.Id })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (existing is not null)
         {
-            return new RegisterBusinessResult(false, "Denne bedriften er allerede registrert.");
+            // BESTI already set the page up for them: the owner takes it over with the link instead
+            var waitsForOwner = !await dbContext.Users.AnyAsync(u => u.BusinessId == existing.Id, cancellationToken);
+            return new RegisterBusinessResult(false, waitsForOwner
+                ? "BESTI har allerede satt opp denne bedriften for dere. Se etter e-posten fra BESTI, " +
+                  "eller skriv til post@bestiapp.no, så sender vi lenken på nytt."
+                : "Denne bedriften er allerede registrert.");
         }
 
         if (await userManager.FindByEmailAsync(email) is not null)
@@ -164,7 +172,7 @@ public class BusinessRegistrationService(
         {
             Id = Guid.NewGuid(),
             Name = request.BusinessName.Trim(),
-            Slug = await NewSlugAsync(request.BusinessName, request.City, cancellationToken),
+            Slug = await BusinessSlugs.NewAsync(dbContext, request.BusinessName, request.City, cancellationToken),
             OrgNumber = request.OrgNumber,
             Category = category,
             Email = contactEmail,
@@ -321,6 +329,19 @@ public class BusinessRegistrationService(
         return true;
     }
 
+    public async Task<bool> DeleteUnclaimedByIdAsync(Guid businessId, CancellationToken cancellationToken = default)
+    {
+        var business = await dbContext.Businesses.FirstOrDefaultAsync(b => b.Id == businessId && !b.IsDemo,
+            cancellationToken);
+        if (business is null || await dbContext.Users.AnyAsync(u => u.BusinessId == businessId, cancellationToken))
+        {
+            return false;
+        }
+
+        await DeleteBusinessAsync(business, cancellationToken);
+        return true;
+    }
+
     public async Task<bool> RejectByIdAsync(Guid businessId, CancellationToken cancellationToken = default)
     {
         var business = await FindWaitingAsync(businessId, cancellationToken);
@@ -420,21 +441,6 @@ public class BusinessRegistrationService(
         return null;
     }
 
-    // "klipp-og-stil-frisor-gjovik", or "klipp-og-stil-frisor-gjovik-2" when that address is taken
-    private async Task<string> NewSlugAsync(string name, string city, CancellationToken cancellationToken)
-    {
-        var start = BusinessSlug.From(name, city);
-        var slug = start;
-        for (var number = 2; BusinessSlug.IsReserved(slug)
-                             || await dbContext.Businesses.AnyAsync(b => b.Slug == slug, cancellationToken); number++)
-        {
-            var suffix = $"-{number}";
-            slug = start[..Math.Min(start.Length, BusinessSlug.MaxLength - suffix.Length)].TrimEnd('-') + suffix;
-        }
-
-        return slug;
-    }
-
     // "Verifisert bedrift" from the day of approval: Brønnøysund is asked again (weeks may have passed since
     // sign-up). When the register does not answer, the badge stays as it was and the weekly check tries again
     private async Task RecheckRegistryAsync(Business business, CancellationToken cancellationToken)
@@ -531,7 +537,8 @@ public class BusinessRegistrationService(
         CancellationToken cancellationToken)
     {
         var businessIds = await dbContext.Businesses
-            .Where(b => b.IsHidden && b.OrgNumber == orgNumber)
+            // ApprovedUtc: a page BESTI set up waits for its owner and is never removed by a sign-up
+            .Where(b => b.IsHidden && b.OrgNumber == orgNumber && b.ApprovedUtc == null)
             .Select(b => b.Id)
             .ToListAsync(cancellationToken);
         if (await userManager.FindByEmailAsync(email) is { EmailConfirmed: false, BusinessId: Guid ownBusinessId })
@@ -542,7 +549,7 @@ public class BusinessRegistrationService(
         foreach (var businessId in businessIds.Distinct())
         {
             var business = await dbContext.Businesses.FindAsync([businessId], cancellationToken);
-            if (business is not { IsHidden: true }
+            if (business is not { IsHidden: true, ApprovedUtc: null }
                 || await dbContext.Users.AnyAsync(u => u.BusinessId == businessId && u.EmailConfirmed,
                     cancellationToken))
             {

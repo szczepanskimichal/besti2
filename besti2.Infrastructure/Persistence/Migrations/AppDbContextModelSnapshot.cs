@@ -17,7 +17,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -481,6 +481,17 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .HasMaxLength(9)
                         .HasColumnType("nvarchar(9)");
 
+                    b.Property<string>("OwnerInviteEmail")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime?>("OwnerInviteExpiresUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OwnerInviteTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -533,6 +544,8 @@ namespace besti2.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("OrgNumber")
                         .IsUnique();
+
+                    b.HasIndex("OwnerInviteTokenHash");
 
                     b.HasIndex("Slug")
                         .IsUnique();

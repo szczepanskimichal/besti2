@@ -83,3 +83,24 @@ export function getAdminHealth(token: string): Promise<AdminHealth | null> {
 export function getAdminLog(token: string): Promise<AdminAction[] | null> {
     return adminGet("/api/admin/log", token);
 }
+
+// "Vi setter opp alt for deg": a hidden page from the salon's price list; the new id, or the error
+export async function createAdminBusiness(token: string, input: Record<string, string>): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
+    const res = await apiFetch("/api/admin/businesses", { method: "POST", token, body: input });
+    const body = await res.json().catch(() => null);
+    return res.ok && body?.id
+        ? { ok: true, id: body.id }
+        : { ok: false, message: body?.message ?? "Kunne ikke sette opp bedriften. Prøv igjen." };
+}
+
+// Sends the take-over link to the owner (a new link replaces the old one)
+export async function inviteBusinessOwner(token: string, id: string, email: string): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/admin/businesses/${encodeURIComponent(id)}/owner-invite`,
+        { method: "POST", token, body: { email } }));
+}
+
+// Only a page nobody has taken over yet
+export async function deleteUnclaimedBusiness(token: string, id: string): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/admin/businesses/${encodeURIComponent(id)}/delete-unclaimed`,
+        { method: "POST", token }));
+}

@@ -10,6 +10,7 @@ const statusLabels: Record<AdminBusinessRow["status"], string> = {
     Synlig: "Synlig",
     Ubekreftet: "E-post ikke bekreftet",
     Stengt: "Stengt av BESTI",
+    UtenEier: "Venter på eier",
     Skjult: "Skjult",
 };
 

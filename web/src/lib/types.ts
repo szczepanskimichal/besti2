@@ -401,7 +401,7 @@ export type AdminBusinessRow = {
     slug: string;
     city: string;
     category: string;
-    status: "Venter" | "Synlig" | "Ubekreftet" | "Stengt" | "Skjult";
+    status: "Venter" | "Synlig" | "Ubekreftet" | "Stengt" | "UtenEier" | "Skjult";
     createdUtc: string;
     ownerEmail: string | null;
     phoneNumber: string;
@@ -452,6 +452,9 @@ export type AdminBusinessDetails = {
     suspendedUtc: string | null;
     suspendedReason: string | null;
     log: AdminAction[] | null;
+    // "Vi setter opp alt for deg": where the take-over link went, and until when it works
+    ownerInviteEmail: string | null;
+    ownerInviteExpiresUtc: string | null;
 };
 
 export type AdminReasons = { review: string[]; suspend: string[] };
@@ -545,6 +548,16 @@ export type CustomerCard = {
 export type StaffAccess = { employeeId: string; email: string | null; connected: boolean; inviteExpiresUtc: string | null };
 
 export type StaffInviteInfo = { businessName: string; employeeName: string; email: string };
+
+// /overta-bedrift: the page BESTI set up, before the owner takes it over
+export type OwnerInvite = {
+    businessName: string;
+    address: string;
+    postalCode: string;
+    city: string;
+    email: string;
+    services: { name: string; durationMinutes: number; priceNok: number | null; priceType: string }[];
+};
 
 // /ansatt: one place of work with the employee's own visits
 export type StaffPlace = {

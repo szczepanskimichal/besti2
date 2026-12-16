@@ -93,6 +93,12 @@ public class Business
     // never in the search or the sitemap, and nobody can book there
     public bool IsDemo { get; set; }
 
+    // "Vi setter opp alt for deg": BESTI made the page from the price list, and the owner takes it over with
+    // the link sent to this e-mail (only the hash of the link is stored). All three are cleared once taken over
+    public string? OwnerInviteEmail { get; set; }
+    public string? OwnerInviteTokenHash { get; set; }
+    public DateTime? OwnerInviteExpiresUtc { get; set; }
+
     public List<Employee> Employees { get; set; } = new();
     public List<Service> Services { get; set; } = new();
     public List<OpeningHours> OpeningHours { get; set; } = new();

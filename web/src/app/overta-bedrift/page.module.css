@@ -1,0 +1,65 @@
+/* /overta-bedrift: the same look as /registrer-bedrift, with the services BESTI set up above the form */
+.text {
+    color: var(--color-muted);
+    font: 500 1rem/1.55 var(--font-small);
+    text-align: center;
+    margin: 0 0 20px;
+}
+
+.text a {
+    color: var(--color-primary-dark);
+    font-weight: 700;
+}
+
+.card {
+    padding: 18px 16px;
+    margin: 0 0 20px;
+    background: rgba(4, 18, 26, 0.84);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid rgba(166, 242, 221, 0.3);
+    border-radius: 22px;
+}
+
+.cardTitle {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    color: #bff8e8;
+    margin: 0 0 10px;
+}
+
+.services {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+}
+
+.services li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(166, 242, 221, 0.15);
+}
+
+.services li:last-child {
+    border-bottom: none;
+}
+
+.serviceName {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: #eafff8;
+}
+
+.serviceFacts {
+    color: var(--color-muted);
+    font: 500 0.95rem/1.4 var(--font-small);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.muted {
+    color: var(--color-muted);
+    font: 500 0.9rem/1.5 var(--font-small);
+    margin: 0;
+}

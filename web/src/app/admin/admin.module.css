@@ -203,6 +203,12 @@
     color: var(--color-warning);
 }
 
+/* Set up by BESTI, waiting for the owner: lilac like everything else that waits */
+.UtenEier {
+    background: linear-gradient(rgba(150, 128, 255, 0.16), rgba(150, 128, 255, 0.16)), var(--color-card-base);
+    color: #d9d2ff;
+}
+
 .Synlig {
     background: linear-gradient(rgba(143, 214, 160, 0.14), rgba(143, 214, 160, 0.14)), var(--color-card-base);
     color: var(--color-success);
@@ -438,4 +444,36 @@
     color: var(--btn-on-text);
     box-shadow: var(--btn-on-glow);
     text-shadow: var(--btn-on-text-shadow);
+}
+
+/* /admin/bedrifter/ny: the sign-up form's glass card, a bit wider for the price list */
+.setupForm {
+    max-width: 640px;
+}
+
+.setupForm textarea {
+    font-family: var(--font-small);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* "Sett opp bedrift" next to the filters */
+.topActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 12px;
+}
+
+.inviteForm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.inviteForm input[type="email"] {
+    flex: 1 1 240px;
 }
