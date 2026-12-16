@@ -8,7 +8,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import RegistryName from "@/components/RegistryName/RegistryName";
-import { decideAction, noteAction, suspendAction } from "../../actions";
+import { decideAction, deleteUnclaimedAction, inviteOwnerAction, noteAction, suspendAction } from "../../actions";
 import NoteForm from "./NoteForm";
 import styles from "../../admin.module.css";
 import GlassSelect from "@/components/GlassSelect/GlassSelect";
@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Bedrift" };
 
 type AdminBusinessPageProps = {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ avvis?: string; lagret?: string; godkjent?: string; feil?: string; endret?: string; steng?: string }>;
+    searchParams: Promise<{ avvis?: string; lagret?: string; godkjent?: string; feil?: string; endret?: string; steng?: string; "satt-opp"?: string; sendt?: string; slett?: string }>;
 };
 
 // One business: contact details for a call, what is missing in "Kom i gang", and BESTI's own note
@@ -33,6 +33,7 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
     }
     const business = details.business;
     const waiting = business.status === "Venter";
+    const unclaimed = business.status === "UtenEier";
 
     return (
         <>
@@ -41,11 +42,13 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
             <p className={styles.muted}>
                 {getCategoryLabel(business.category)} · {business.city} · {business.status === "Synlig"
                     ? <Link href={`/${business.slug}`}>bestiapp.no/{business.slug}</Link>
-                    : business.status}
+                    : unclaimed ? "Venter på eier" : business.status}
             </p>
             {query.lagret && <p className={styles.notice} role="status">Notatet er lagret.</p>}
             {query.godkjent && <p className={styles.notice} role="status">Godkjent! Eieren har fått e-post.</p>}
             {query.endret && <p className={styles.notice} role="status">Lagret. Eieren har fått beskjed.</p>}
+            {query["satt-opp"] && <p className={styles.notice} role="status">Bedriften er satt opp. Send lenken til eieren når dere har snakket sammen.</p>}
+            {query.sendt && <p className={styles.notice} role="status">Lenken er sendt til eieren.</p>}
             {query.feil && <p className={styles.error} role="alert">{query.feil}</p>}
             {details.suspendedUtc && (
                 <p className={styles.error} role="status">
@@ -80,6 +83,47 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
                             </form>
                             <Link href={`/admin/bedrifter/${business.id}?avvis=1`} className={styles.dangerButton}>Avvis …</Link>
                         </div>
+                    )}
+                </section>
+            )}
+
+            {unclaimed && (
+                <section className={styles.card}>
+                    <h2 className={styles.cardTitle}>Eier</h2>
+                    <p>
+                        {details.ownerInviteEmail && details.ownerInviteExpiresUtc
+                            ? <>Lenken er sendt til <strong>{details.ownerInviteEmail}</strong> og virker til {formatDate(details.ownerInviteExpiresUtc)}. Send en ny lenke om den er borte.</>
+                            : "Ingen eier ennå. Siden er skjult til eieren har valgt passord."}
+                    </p>
+                    <p className={styles.muted}>
+                        Eieren får e-post med lenken, ser tjenestene, velger passord og godtar vilkårene. Da blir siden synlig.
+                        Bruk en e-post som ikke har en BESTI-konto fra før.
+                    </p>
+                    <form action={inviteOwnerAction} className={styles.inviteForm}>
+                        <input type="hidden" name="id" value={business.id}/>
+                        <label className={styles.srOnly} htmlFor="eier-epost">Eierens e-post</label>
+                        <input id="eier-epost" name="email" type="email" required maxLength={250}
+                               defaultValue={details.ownerInviteEmail ?? ""} placeholder="eier@salong.no"
+                               className={styles.searchInput}/>
+                        <SubmitButton className={styles.primaryButton} pendingText="Sender …">
+                            {details.ownerInviteEmail ? "Send ny lenke" : "Send lenken"}
+                        </SubmitButton>
+                    </form>
+                    <h3 className={`${styles.cardTitle} ${styles.sectionGap}`}>Slett siden</h3>
+                    {query.slett ? (
+                        <div className={styles.actions}>
+                            <p>Siden og tjenestene slettes. Det kan ikke angres.</p>
+                            <form action={deleteUnclaimedAction}>
+                                <input type="hidden" name="id" value={business.id}/>
+                                <SubmitButton className={styles.dangerButton} pendingText="Sletter …">Ja, slett siden</SubmitButton>
+                            </form>
+                            <Link href={`/admin/bedrifter/${business.id}`} className={styles.secondaryButton}>Avbryt</Link>
+                        </div>
+                    ) : (
+                        <p className={styles.muted}>
+                            Feil i oppsettet, eller salongen vil ikke likevel?{" "}
+                            <Link href={`/admin/bedrifter/${business.id}?slett=1`}>Slett siden …</Link>
+                        </p>
                     )}
                 </section>
             )}

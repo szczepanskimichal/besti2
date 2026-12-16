@@ -119,6 +119,13 @@ public static class DependencyInjection
             provider.GetRequiredService<ILogger<WeeklyReportService>>(),
             webBaseUrl));
         services.AddScoped<IAdminService, AdminService>();
+        services.AddScoped<IBusinessSetupService>(provider => new BusinessSetupService(
+            provider.GetRequiredService<AppDbContext>(),
+            provider.GetRequiredService<UserManager<AppUser>>(),
+            provider.GetRequiredService<IGeocodingService>(),
+            provider.GetRequiredService<IEmailService>(),
+            webBaseUrl,
+            provider.GetRequiredService<IBusinessRegistry>()));
         services.AddScoped<ICustomerCardService, CustomerCardService>();
         services.AddScoped<ICustomerImportService, CustomerImportService>();
         services.AddScoped<IBookingExportService, BookingExportService>();

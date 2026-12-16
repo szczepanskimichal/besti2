@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { decideBusiness, hideReview, reopenBusiness, resendConfirmation, setAdminNote, showReview, suspendBusiness } from "@/lib/api";
+import { createAdminBusiness, decideBusiness, deleteUnclaimedBusiness, hideReview, inviteBusinessOwner, reopenBusiness, resendConfirmation, setAdminNote, showReview, suspendBusiness } from "@/lib/api";
+import type { FormState } from "@/lib/formState";
 import { getToken } from "@/lib/auth";
 
 async function adminToken() {
@@ -60,4 +61,36 @@ export async function resendAction(formData: FormData) {
     const q = String(formData.get("q") ?? "");
     const result = await resendConfirmation(token, String(formData.get("id") ?? ""));
     redirect(`/admin/kunder?q=${encodeURIComponent(q)}&${result.ok ? "sendt=1" : `feil=${encodeURIComponent(result.message)}`}`);
+}
+
+const SETUP_FIELDS = ["businessName", "orgNumber", "category", "phone", "address", "postalCode", "city", "contactEmail", "priceList", "referralSource"];
+
+// "Sett opp bedriften": on an error every field stays filled in
+export async function setupBusinessAction(_previous: FormState, formData: FormData): Promise<FormState> {
+    const token = await adminToken();
+    const input: Record<string, string> = {};
+    for (const field of SETUP_FIELDS) {
+        input[field] = String(formData.get(field) ?? "");
+    }
+    const result = await createAdminBusiness(token, input);
+    if (!result.ok) {
+        return { error: result.message, values: input };
+    }
+    redirect(`/admin/bedrifter/${encodeURIComponent(result.id)}?satt-opp=1`);
+}
+
+// "Send lenken": the owner gets the e-mail to take the page over
+export async function inviteOwnerAction(formData: FormData) {
+    const token = await adminToken();
+    const id = String(formData.get("id") ?? "");
+    const result = await inviteBusinessOwner(token, id, String(formData.get("email") ?? ""));
+    redirect(`/admin/bedrifter/${encodeURIComponent(id)}?${result.ok ? "sendt=1" : `feil=${encodeURIComponent(result.message)}`}`);
+}
+
+// "Slett siden" (after the confirm step) for a page nobody has taken over
+export async function deleteUnclaimedAction(formData: FormData) {
+    const token = await adminToken();
+    const id = String(formData.get("id") ?? "");
+    const result = await deleteUnclaimedBusiness(token, id);
+    redirect(result.ok ? "/admin/bedrifter?slettet=1" : `/admin/bedrifter/${encodeURIComponent(id)}?feil=${encodeURIComponent(result.message)}`);
 }
