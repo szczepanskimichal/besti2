@@ -1,5 +1,6 @@
 using besti2.Application.Email;
 using besti2.Infrastructure.Services.Email;
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
@@ -36,7 +37,7 @@ public class SmtpEmailService(IConfiguration configuration, ILogger<SmtpEmailSer
                 await client.AuthenticateAsync(username, configuration["Smtp:Password"] ?? "", CancellationToken.None);
             }
 
-            await client.SendAsync(message, CancellationToken.None);
+            await client.SendAsync(new SendRequest(message), CancellationToken.None);
             await client.DisconnectAsync(true, CancellationToken.None);
         }
         catch (Exception ex)
