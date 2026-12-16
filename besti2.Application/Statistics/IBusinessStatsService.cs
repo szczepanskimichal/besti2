@@ -14,7 +14,7 @@ public interface IBusinessStatsService
     // "Ukerapport på e-post" on or off
     Task<bool> SetWeeklyReportAsync(Guid businessId, bool on, CancellationToken cancellationToken = default);
 
-    // "Jeg er interessert" in BESTI Pro (pressing it again changes nothing)
+    // "Jeg vil være med" under SMS (was BESTI Pro; pressing it again changes nothing)
     Task<bool> SetProInterestAsync(Guid businessId, DateTime nowUtc, CancellationToken cancellationToken = default);
 }
 

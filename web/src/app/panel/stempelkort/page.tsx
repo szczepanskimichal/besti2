@@ -4,13 +4,12 @@ import { redirect } from "next/navigation";
 import { getPanelLoyalty } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
-import ProBadge from "@/components/ProBadge/ProBadge";
 import StampCard from "@/components/StampCard/StampCard";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import PanelNav from "../PanelNav";
 import panel from "../page.module.css";
 import LoyaltyForm from "./LoyaltyForm";
-import { proInterestAction, redeemLoyaltyAction } from "./actions";
+import { redeemLoyaltyAction } from "./actions";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Stempelkort" };
@@ -21,7 +20,7 @@ function customerHref(customerUserId: string) {
 }
 
 type LoyaltyPageProps = {
-    searchParams: Promise<{ lagret?: string; av?: string; gitt?: string; feil?: string; pro?: string }>;
+    searchParams: Promise<{ lagret?: string; av?: string; gitt?: string; feil?: string }>;
 };
 
 // "Stempelkort": a digital loyalty card, in the dark glass look of the other panel pages. Stamps come by themselves from visits booked on BESTI
@@ -73,19 +72,6 @@ export default async function LoyaltyPage({ searchParams }: LoyaltyPageProps) {
                     Kortet teller besøk fra dagen du slår det på. Timer du legger inn selv (telefon, drop-in) teller ikke,
                     og heller ikke «Møtte ikke».
                 </p>
-                <div className={styles.pro}>
-                    <ProBadge/>
-                    <p className={styles.proText}>Blir en del av BESTI Pro når betaling starter.</p>
-                    {query.pro ? (
-                        <p className={styles.proThanks} role="status">Takk! Vi sier fra når Pro er klar.</p>
-                    ) : (
-                        <form action={proInterestAction}>
-                            <SubmitButton className={styles.proButton} pendingText="Sender …">
-                                Jeg vil være med i Pro
-                            </SubmitButton>
-                        </form>
-                    )}
-                </div>
             </section>
 
             <section className={styles.section}>

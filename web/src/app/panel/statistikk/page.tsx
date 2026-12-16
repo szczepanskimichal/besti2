@@ -5,7 +5,6 @@ import { getPanelStats } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import type { StatsNumbers } from "@/lib/types";
 import { todayInOslo } from "@/lib/format";
-import ProBadge from "@/components/ProBadge/ProBadge";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import PanelNav from "../PanelNav";
@@ -16,12 +15,12 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Statistikk" };
 
-// 30 days, 90 days and 12 months become part of BESTI Pro when payments start (free in the beta)
+// Every period is included for every business
 const periods = [
-    { days: 7, label: "7 dager", pro: false },
-    { days: 30, label: "30 dager", pro: true },
-    { days: 90, label: "90 dager", pro: true },
-    { days: 365, label: "12 måneder", pro: true },
+    { days: 7, label: "7 dager" },
+    { days: 30, label: "30 dager" },
+    { days: 90, label: "90 dager" },
+    { days: 365, label: "12 måneder" },
 ];
 
 const weekdayShort = ["man", "tir", "ons", "tor", "fre", "lør", "søn"];
@@ -62,7 +61,7 @@ function share(part: number, whole: number) {
 }
 
 type StatsPageProps = {
-    searchParams: Promise<{ dager?: string; lagret?: string; pro?: string; feil?: string }>;
+    searchParams: Promise<{ dager?: string; lagret?: string; feil?: string }>;
 };
 
 // "Statistikk": what the business earned and how many came, what changed, and tips to get more bookings
@@ -102,15 +101,9 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
                           className={`${styles.period} ${p.days === days ? styles.periodActive : ""}`}
                           aria-current={p.days === days ? "page" : undefined}>
                         {p.label}
-                        {p.pro && p.days !== days && <span className={styles.proMark}><ProBadge short/></span>}
                     </Link>
                 ))}
             </nav>
-            {days > 30 && (
-                <p className={styles.proNote}>
-                    <ProBadge/> Statistikk for mer enn 7 dager blir en del av BESTI Pro når betaling starter.
-                </p>
-            )}
 
             <section className={styles.tiles} aria-label={`Siste ${periodName}`}>
                 <div className={`${styles.tile} ${styles.tileMint}`}>
@@ -282,11 +275,11 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
                 </form>
             </section>
 
-            {/* Everything about Pro lives on the Pro page, here only one sentence and a small rainbow crystal link to it */}
-            <p className={styles.proMore}>Flere funksjoner for statistikk kommer i <span className={styles.noWrap}>BESTI Pro.</span></p>
-            <p className={styles.proLinkRow}>
-                <Link href="/panel/pro" className={styles.proLink}>
-                    Se alt om BESTI Pro <ProBadge short/>
+            {/* What is coming lives on the "Alt inkludert" page, here only one sentence and a small rainbow crystal link to it */}
+            <p className={styles.moreNote}>Flere funksjoner for statistikk <span className={styles.noWrap}>kommer snart.</span></p>
+            <p className={styles.moreLinkRow}>
+                <Link href="/panel/inkludert" className={styles.moreLink}>
+                    Se alt som er inkludert
                 </Link>
             </p>
 

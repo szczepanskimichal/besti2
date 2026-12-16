@@ -32,7 +32,7 @@ export default function BusinessRows({ rows }: { rows: AdminBusinessRow[] }) {
                         <span>{row.upcoming} kommende</span>
                         {row.averageStars !== null && <span>{row.averageStars.toString().replace(".", ",")} <CrystalIcon name="stjerne"/></span>}
                         {row.verified && <span>Verifisert</span>}
-                        {row.proInterest && <span className={styles.highlight}>Interessert i Pro</span>}
+                        {row.proInterest && <span className={styles.highlight}>Vil ha SMS</span>}
                         {row.hasNote && <span><CrystalIcon name="notatblokk"/> Notat</span>}
                     </p>
                 </li>

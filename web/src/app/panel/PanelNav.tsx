@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import ProBadge from "@/components/ProBadge/ProBadge";
 import styles from "./page.module.css";
 
 // One thin line icon per page, so the long row is easy to scan with a thumb
@@ -16,11 +15,11 @@ const ICONS: Record<string, string> = {
     vurderinger: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
     stempelkort: "M3 7h18v10H3zM7 12h.01M12 12h.01M17 12h.01",
     apningstider: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2",
-    pro: "M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z",
+    inkludert: "M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z",
     del: "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6M8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
 };
 
-const PAGES: { href: string; label: string; icon: string; pro?: boolean }[] = [
+const PAGES: { href: string; label: string; icon: string }[] = [
     { href: "/panel", label: "Kalender", icon: "kalender" },
     { href: "/panel/liste", label: "Liste", icon: "liste" },
     { href: "/panel/kunder", label: "Kunder", icon: "kunder" },
@@ -33,8 +32,8 @@ const PAGES: { href: string; label: string; icon: string; pro?: boolean }[] = [
     { href: "/panel/stempelkort", label: "Stempelkort", icon: "stempelkort" },
     { href: "/panel/profil", label: "Profil", icon: "profil" },
     { href: "/panel/del", label: "Del og få kunder", icon: "del" },
-    // Last, across the whole row: what Pro is, what it will cost and what is always free
-    { href: "/panel/pro", label: "BESTI Pro", icon: "pro", pro: true },
+    // Last, across the whole row: everything every business gets, what is coming and the price
+    { href: "/panel/inkludert", label: "Alt inkludert", icon: "inkludert" },
 ];
 
 // "Lørdag 31.10.2026": the owner sees which day it is today, on every panel page
@@ -63,13 +62,12 @@ export default function PanelNav({ title, active }: { title: ReactNode; active?:
             <nav className={styles.topActions} aria-label="Panel">
                 {PAGES.map((p) => (
                     <Link key={p.href} href={p.href} aria-current={p.label === current ? "page" : undefined}
-                          className={p.icon === "pro" ? `${styles.navTab} ${styles.navProTab}` : styles.navTab}>
+                          className={p.icon === "inkludert" ? `${styles.navTab} ${styles.navIncludedTab}` : styles.navTab}>
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7"
                              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d={ICONS[p.icon]}/>
                         </svg>
                         <span>{p.label}</span>
-                        {p.pro && p.icon !== "pro" && <span className={styles.navPro}><ProBadge short/></span>}
                     </Link>
                 ))}
             </nav>

@@ -123,39 +123,6 @@
     color: #e6f7f2;
     font: 500 1rem/1.5 var(--font-small);
 }
-/* Phone: the Pro stamp first, the sentence under it. Computer: side by side */
-.pro {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-}
-.proText {
-    margin: 0;
-    color: #e4ddff;
-    font: 400 0.9375rem var(--font-small);
-}
-/* Small lilac neon pill like the Pro stamp ring: tells us the business wants Pro */
-.proButton {
-    min-height: 36px;
-    padding: 6px 16px;
-    border: 1.5px solid #c9bfff;
-    border-radius: 999px;
-    background: rgba(150, 128, 255, 0.14);
-    color: #e4ddff;
-    font: 700 0.9375rem var(--font-heading);
-    box-shadow: 0 0 8px rgba(201, 191, 255, 0.4);
-    cursor: pointer;
-}
-.proButton:hover {
-    background: rgba(150, 128, 255, 0.24);
-}
-.proThanks {
-    margin: 0;
-    color: #8ff0d6;
-    font: 700 0.9375rem var(--font-heading);
-}
-
 /* Form */
 .form {
     display: flex;
@@ -472,12 +439,6 @@ a.name:hover {
 }
 
 @media (min-width: 700px) {
-    .pro {
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 14px;
-    }
     .hero {
         padding: 20px 24px;
     }

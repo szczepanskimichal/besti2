@@ -14,11 +14,13 @@ const nextConfig: NextConfig = {
         serverActions: {bodySizeLimit: "4mb"},
 
     },
-    // The customer page moved from /mine-bestillinger to /min-besti
+    // Old addresses that moved: the customer page (/mine-bestillinger) and BESTI Pro (/panel/pro)
     async redirects() {
         return [
             {source: "/mine-bestillinger", destination: "/min-besti", permanent: true},
             {source: "/mine-bestillinger/:path*", destination: "/min-besti/:path*", permanent: true},
+            // BESTI Pro became "Alt inkludert" (every tool for every business)
+            {source: "/panel/pro", destination: "/panel/inkludert", permanent: true},
         ];
     },
     // Security headers on every page
