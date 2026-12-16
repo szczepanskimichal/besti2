@@ -32,6 +32,26 @@ export async function createManualBooking(token: string, input: object): Promise
 }
 
 // "Flytt": another time and/or employee; date and time in Oslo
+// "Fast time": every N weeks; the API answers with the new visits and the times that were taken
+export async function makeBookingSeries(token: string, bookingId: string, weeks: number):
+    Promise<{ ok: true; created: string[]; conflicts: string[] } | { ok: false; message: string }> {
+    const res = await apiFetch(`/api/panel/bookings/${encodeURIComponent(bookingId)}/fast-time`,
+        { method: "POST", token, body: { weeks } });
+    if (res.ok) {
+        const body = await res.json();
+        return { ok: true, created: body.created, conflicts: body.conflicts };
+    }
+    const result = await toResult(res);
+    return { ok: false, message: result.ok ? "Noe gikk galt." : result.message };
+}
+
+// "Avslutt fast time": null = something went wrong
+export async function stopBookingSeries(token: string, bookingId: string): Promise<number | null> {
+    const res = await apiFetch(`/api/panel/bookings/${encodeURIComponent(bookingId)}/fast-time/avslutt`,
+        { method: "POST", token });
+    return res.ok ? (await res.json()).cancelled : null;
+}
+
 export async function moveBooking(token: string, bookingId: string, input: object): Promise<ApiResult> {
     return toResult(await apiFetch(`/api/panel/bookings/${bookingId}/flytt`, { method: "POST", token, body: input }));
 }
@@ -126,6 +146,25 @@ export async function updateProfile(token: string, input: object): Promise<ApiRe
 
 export async function updateOpeningHours(token: string, input: object): Promise<ApiResult> {
     return toResult(await apiFetch("/api/panel/opening-hours", { method: "PUT", token, body: input }));
+}
+
+// "Gi oss tilbakemelding": text, the panel page it came from and an optional screenshot
+export async function sendFeedback(token: string, text: string, page: string, file: File | null): Promise<ApiResult> {
+    const body = new FormData();
+    body.append("text", text);
+    body.append("page", page);
+    if (file && file.size > 0) {
+        body.append("file", file);
+    }
+    // Not apiFetch: FormData sets its own Content-Type (with the file boundary)
+    const res = await safeFetch(`${API_URL}/api/panel/tilbakemelding`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body,
+        cache: "no-store",
+        signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+    });
+    return toResult(res);
 }
 
 export async function uploadLogo(token: string, file: File): Promise<ApiResult> {

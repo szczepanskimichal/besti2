@@ -265,6 +265,12 @@ namespace besti2.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("ReminderSentUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("ReviewAskSentUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("SeriesId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("ServiceId")
                         .HasColumnType("uniqueidentifier");
 
@@ -297,6 +303,8 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .HasFilter("[InviteId] IS NOT NULL");
 
                     b.HasIndex("NewTimeTokenHash");
+
+                    b.HasIndex("SeriesId");
 
                     b.HasIndex("StartUtc")
                         .HasDatabaseName("IX_Bookings_ReminderDue")
@@ -446,6 +454,28 @@ namespace besti2.Infrastructure.Persistence.Migrations
                     b.ToTable("BookingMessages");
                 });
 
+            modelBuilder.Entity("besti2.Domain.Entities.BookingSeries", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("WeeksBetween")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusinessId");
+
+                    b.ToTable("BookingSeries");
+                });
+
             modelBuilder.Entity("besti2.Domain.Entities.Business", b =>
                 {
                     b.Property<Guid>("Id")
@@ -501,6 +531,10 @@ namespace besti2.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("FreeCancelHours")
                         .HasColumnType("int");
+
+                    b.Property<string>("GoogleReviewUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<bool>("IsDemo")
                         .HasColumnType("bit");
@@ -870,6 +904,82 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Favorites");
+                });
+
+            modelBuilder.Entity("besti2.Domain.Entities.Feedback", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FromEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime?>("HandledUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Page")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("Screenshot")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusinessId", "CreatedUtc");
+
+                    b.ToTable("Feedbacks");
+                });
+
+            modelBuilder.Entity("besti2.Domain.Entities.FriendTip", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("FriendBookingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FriendUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ReferrerUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FriendBookingId");
+
+                    b.HasIndex("ReferrerUserId");
+
+                    b.HasIndex("BusinessId", "FriendUserId")
+                        .IsUnique();
+
+                    b.ToTable("FriendTips");
                 });
 
             modelBuilder.Entity("besti2.Domain.Entities.ImportedCustomer", b =>
@@ -1746,6 +1856,10 @@ namespace besti2.Infrastructure.Persistence.Migrations
                     b.Property<bool>("SoonNoticeOff")
                         .HasColumnType("bit");
 
+                    b.Property<string>("TipsCode")
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
 
@@ -1762,6 +1876,10 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.HasIndex("TipsCode")
+                        .IsUnique()
+                        .HasFilter("[TipsCode] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -1825,6 +1943,11 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("besti2.Domain.Entities.BookingSeries", "Series")
+                        .WithMany()
+                        .HasForeignKey("SeriesId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("besti2.Domain.Entities.Service", "Service")
                         .WithMany()
                         .HasForeignKey("ServiceId")
@@ -1832,6 +1955,8 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Employee");
+
+                    b.Navigation("Series");
 
                     b.Navigation("Service");
                 });
@@ -1864,6 +1989,17 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Booking");
+                });
+
+            modelBuilder.Entity("besti2.Domain.Entities.BookingSeries", b =>
+                {
+                    b.HasOne("besti2.Domain.Entities.Business", "Business")
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Business");
                 });
 
             modelBuilder.Entity("besti2.Domain.Entities.BusinessImage", b =>
@@ -1908,6 +2044,36 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Business");
+                });
+
+            modelBuilder.Entity("besti2.Domain.Entities.Feedback", b =>
+                {
+                    b.HasOne("besti2.Domain.Entities.Business", "Business")
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Business");
+                });
+
+            modelBuilder.Entity("besti2.Domain.Entities.FriendTip", b =>
+                {
+                    b.HasOne("besti2.Domain.Entities.Business", "Business")
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("besti2.Domain.Entities.Booking", "FriendBooking")
+                        .WithMany()
+                        .HasForeignKey("FriendBookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Business");
+
+                    b.Navigation("FriendBooking");
                 });
 
             modelBuilder.Entity("besti2.Domain.Entities.ImportedCustomer", b =>

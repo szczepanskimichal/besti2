@@ -20,7 +20,8 @@ export async function createBookingAction(_previous: FormState, formData: FormDa
     if (!token) {
         // Come back to the same time after logging in
         const source = String(formData.get("source") ?? "");
-        const back = `/${businessSlug}/bestill?${new URLSearchParams({ tjeneste: serviceId, ansatt: employeeId, dato: date, tid: startUtc, antall: String(units), ...(source ? { kilde: source } : {}) })}`;
+        const tips = String(formData.get("tipsCode") ?? "");
+        const back = `/${businessSlug}/bestill?${new URLSearchParams({ tjeneste: serviceId, ansatt: employeeId, dato: date, tid: startUtc, antall: String(units), ...(source ? { kilde: source } : {}), ...(tips ? { tips } : {}) })}`;
         redirect(`/logg-inn?neste=${encodeURIComponent(back)}`);
     }
     // Name and email come from the account in the API
@@ -36,6 +37,7 @@ export async function createBookingAction(_previous: FormState, formData: FormDa
         note: String(formData.get("note") ?? ""),
         units,
         source: String(formData.get("source") ?? "") || undefined,
+        tipsCode: String(formData.get("tipsCode") ?? "") || undefined,
     }, token);
     const basePath = `/${businessSlug}/bestill`;
 

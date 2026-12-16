@@ -5,7 +5,7 @@ namespace besti2.Application.Bookings;
 // google, instagram, facebook or besti from the page the customer came from. Nothing is stored in the browser
 public static class BookingSources
 {
-    public static readonly string[] All = ["qr", "google", "instagram", "facebook", "epost", "tilbud", "besti"];
+    public static readonly string[] All = ["qr", "google", "instagram", "facebook", "epost", "tilbud", "besti", "venn"];
 
     // null when empty or unknown
     public static string? Clean(string? value)

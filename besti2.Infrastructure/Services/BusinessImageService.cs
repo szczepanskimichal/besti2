@@ -137,8 +137,8 @@ public class BusinessImageService(AppDbContext dbContext, IImageStorage storage)
         return true;
     }
 
-    // Shared by logo and gallery: checks size and type, then resizes to WebP
-    private static async Task<(byte[]? Webp, string? Error)> ReadAsWebpAsync(
+    // Shared by logo, gallery and feedback screenshots: checks size and type, then resizes to WebP
+    internal static async Task<(byte[]? Webp, string? Error)> ReadAsWebpAsync(
         Stream content, long length, int maxSize, CancellationToken cancellationToken)
     {
         // Check the size before reading, so a huge upload is never loaded into memory

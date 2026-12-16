@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { answerMyNewTime, cancelMyBooking, confirmMyAttendance, createReview, leaveWaitlist, newInviteLink, removeRebookReminder, uploadReviewPhoto } from "@/lib/api";
+import { answerMyNewTime, cancelMyBooking, cancelMySeries, confirmMyAttendance, createReview, leaveWaitlist, newInviteLink, removeRebookReminder, uploadReviewPhoto } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import type { FormState } from "@/lib/formState";
 
@@ -17,6 +17,18 @@ export async function cancelMyBookingAction(_previous: FormState, formData: Form
         return { error: result.message, values: { melding } };
     }
     redirect("/min-besti?avbestilt=1");
+}
+
+// "Avbestill hele den faste timen": how many went, and how many are inside the deadline (call the business)
+export async function cancelMySeriesAction(formData: FormData) {
+    const token = await getToken();
+    if (!token) {
+        redirect("/logg-inn?neste=/min-besti");
+    }
+    const result = await cancelMySeries(token, String(formData.get("bookingId") ?? ""));
+    redirect(result
+        ? `/min-besti?${new URLSearchParams({ avbestilt: "fast", antall: String(result.cancelled), igjen: String(result.tooLate.length) })}`
+        : "/min-besti?feil=fast-time");
 }
 
 // Godta / Passer ikke for a visit the business moved
@@ -65,10 +77,11 @@ export async function createReviewAction(_previous: FormState, formData: FormDat
     if (photo instanceof File && photo.size > 0) {
         const uploaded = await uploadReviewPhoto(token, bookingId, photo);
         if (!uploaded.ok) {
-            redirect("/min-besti/vurderinger?takk=1&bilde=feil");
+            redirect(`/min-besti/vurderinger?takk=1&bilde=feil&b=${encodeURIComponent(bookingId)}`);
         }
     }
-    redirect("/min-besti/vurderinger?takk=1");
+    // b = the visit just reviewed, so the thank-you can offer the business's Google review link
+    redirect(`/min-besti/vurderinger?takk=1&b=${encodeURIComponent(bookingId)}`);
 }
 
 // BESTI sammen "Del igjen": a new link (the old one stops working), then the share page

@@ -36,5 +36,7 @@ public record BusinessDetailsDto(
     // When the business went live on BESTI (approved, or registered for older ones); "Ny på Besti" the first week
     DateTime? JoinedUtc = null,
     // BESTI's example page: the page shows a banner and booking is turned off
-    bool IsDemo = false
+    bool IsDemo = false,
+    // Only in the owner's panel: the Google review link the customers get after a visit
+    string? GoogleReviewUrl = null
 );

@@ -19,5 +19,7 @@ public record CustomerBookingDto(
     int FreeCancelHours,
     DateTime? PreviousStartUtc = null, // set while a moved visit waits for the customer's answer
     Guid? InviteId = null, // BESTI sammen: booked together with a friend
-    string? Attendance = null // "Bekreft at du kommer": Kommer, Spurt (asked, no answer yet) or null
+    string? Attendance = null, // "Bekreft at du kommer": Kommer, Spurt (asked, no answer yet) or null
+    string? GoogleReviewUrl = null, // the business's Google review link, shown after the visit to everyone
+    int? SeriesWeeks = null // "Fast time": every N weeks (null = a single visit)
 );

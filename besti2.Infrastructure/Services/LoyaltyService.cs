@@ -8,7 +8,7 @@ namespace besti2.Infrastructure.Services;
 
 // "Stempelkort": the stamps are not stored, they are the customer's visits that took place since the card
 // started, minus a full card for every reward given. Visits the business adds itself have no customer
-// account and never count
+// account and never count. "Tips en venn" adds one stamp per friend who came (see FriendTips.BonusAsync)
 public class LoyaltyService(AppDbContext dbContext) : ILoyaltyService
 {
     public const int RewardMaxLength = 100;
@@ -32,6 +32,10 @@ public class LoyaltyService(AppDbContext dbContext) : ILoyaltyService
 
         var stamps = await VisitsAsync(dbContext.Bookings.Where(b => b.Service.BusinessId == businessId),
             startUtc, nowUtc, cancellationToken);
+        var bonus = await FriendTips.BonusAsync(dbContext, nowUtc, businessId, null, cancellationToken);
+        stamps = stamps
+            .Select(s => (s.UserId, s.Name, s.Count + bonus.GetValueOrDefault((businessId, s.UserId)), s.LastVisitUtc))
+            .ToList();
         var given = await GivenAsync(dbContext.LoyaltyRedemptions.Where(r => r.BusinessId == businessId), startUtc,
             cancellationToken);
         var customers = stamps
@@ -139,6 +143,11 @@ public class LoyaltyService(AppDbContext dbContext) : ILoyaltyService
             })
             .Select(g => new { g.Key, Count = g.Count() })
             .ToListAsync(cancellationToken);
+        var bonus = await FriendTips.BonusAsync(dbContext, nowUtc, null, userId, cancellationToken);
+        // "Tips en venn": the code for the share links (only made once the customer has a card to share)
+        var tipsCode = visits.Count > 0
+            ? await FriendTips.GetOrMakeCodeAsync(dbContext, userId, cancellationToken)
+            : null;
         var given = await dbContext.LoyaltyRedemptions.AsNoTracking()
             .Where(r => r.CustomerUserId == userId && r.RedeemedUtc >= r.Business.LoyaltyStartUtc)
             .GroupBy(r => r.BusinessId)
@@ -150,9 +159,10 @@ public class LoyaltyService(AppDbContext dbContext) : ILoyaltyService
             {
                 var needed = v.Key.LoyaltyVisits!.Value;
                 var rewards = given.GetValueOrDefault(v.Key.BusinessId);
-                var left = v.Count - rewards * needed;
+                var extra = bonus.GetValueOrDefault((v.Key.BusinessId, userId));
+                var left = v.Count + extra - rewards * needed;
                 return new LoyaltyCardDto(v.Key.BusinessId, v.Key.Name, v.Key.Slug, needed, v.Key.LoyaltyReward ?? "",
-                    Math.Clamp(left, 0, needed), left >= needed, rewards);
+                    Math.Clamp(left, 0, needed), left >= needed, rewards, tipsCode, extra);
             })
             .OrderByDescending(c => c.RewardReady)
             .ThenByDescending(c => c.Stamps)

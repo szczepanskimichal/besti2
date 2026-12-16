@@ -63,10 +63,19 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<OfferConsent> OfferConsents { get; set; } = null!;
     public DbSet<OfferCampaign> OfferCampaigns { get; set; } = null!;
     public DbSet<BookingMessage> BookingMessages { get; set; } = null!;
+    public DbSet<FriendTip> FriendTips { get; set; } = null!;
+    public DbSet<BookingSeries> BookingSeries { get; set; } = null!;
+    public DbSet<Feedback> Feedbacks { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<AppUser>(e =>
+        {
+            e.Property(x => x.TipsCode).HasMaxLength(12);
+            e.HasIndex(x => x.TipsCode).IsUnique().HasFilter("[TipsCode] IS NOT NULL");
+        });
 
         modelBuilder.Entity<Business>(e =>
         {
@@ -85,6 +94,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
             e.Property(x => x.City).IsRequired().HasMaxLength(200);
             e.Property(x => x.Address).IsRequired().HasMaxLength(200);
             e.Property(x => x.Website).HasMaxLength(200);
+            e.Property(x => x.GoogleReviewUrl).HasMaxLength(300);
             e.Property(x => x.ReferralSource).HasMaxLength(50);
             e.Property(x => x.Description).HasMaxLength(1000);
             e.Property(x => x.ApprovalTokenHash).HasMaxLength(64);
@@ -547,6 +557,48 @@ public class AppDbContext : IdentityDbContext<AppUser>
                 .HasForeignKey(x => x.BusinessId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+        modelBuilder.Entity<Feedback>(e =>
+        {
+            e.Property(x => x.FromEmail).IsRequired().HasMaxLength(256);
+            e.Property(x => x.Text).IsRequired().HasMaxLength(2000);
+            e.Property(x => x.Page).HasMaxLength(200);
+            e.HasIndex(x => new { x.BusinessId, x.CreatedUtc });
+            e.HasOne(x => x.Business).WithMany()
+                .HasForeignKey(x => x.BusinessId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<BookingSeries>(e =>
+        {
+            e.HasOne(x => x.Business).WithMany()
+                .HasForeignKey(x => x.BusinessId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Booking>(e =>
+        {
+            e.HasIndex(x => x.SeriesId);
+            e.HasOne(x => x.Series).WithMany()
+                .HasForeignKey(x => x.SeriesId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<FriendTip>(e =>
+        {
+            e.Property(x => x.ReferrerUserId).IsRequired().HasMaxLength(450);
+            e.Property(x => x.FriendUserId).IsRequired().HasMaxLength(450);
+            // A friend counts once per business
+            e.HasIndex(x => new { x.BusinessId, x.FriendUserId }).IsUnique();
+            e.HasIndex(x => x.ReferrerUserId);
+            e.HasIndex(x => x.FriendBookingId);
+            e.HasOne(x => x.Business).WithMany()
+                .HasForeignKey(x => x.BusinessId)
+                .OnDelete(DeleteBehavior.NoAction);
+            e.HasOne(x => x.FriendBooking).WithMany()
+                .HasForeignKey(x => x.FriendBookingId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<LoyaltyRedemption>(e =>
         {
             e.Property(x => x.CustomerUserId).IsRequired().HasMaxLength(450);

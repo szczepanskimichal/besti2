@@ -81,7 +81,8 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
                 b.LoyaltyReward,
                 includeHidden ? b.SuspendedReason : null,
                 b.ApprovedUtc ?? b.CreatedUtc,
-                b.IsDemo))
+                b.IsDemo,
+                includeHidden ? b.GoogleReviewUrl : null))
             .FirstOrDefaultAsync(cancellationToken);
 
         return business is null
@@ -359,6 +360,12 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
             return "Ugyldig nettside. Skriv den f.eks. slik: klippogstil.no";
         }
 
+        var googleReviewUrl = GoogleReviewLink.Clean(request.GoogleReviewUrl);
+        if (googleReviewUrl is { Length: 0 })
+        {
+            return "Lim inn lenken fra Google, f.eks. https://g.page/r/... eller https://search.google.com/local/writereview?placeid=...";
+        }
+
         var business = await dbContext.Businesses.FirstOrDefaultAsync(b => b.Id == businessId, cancellationToken);
         if (business is null)
         {
@@ -382,6 +389,7 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
         business.Email = contactEmail;
         business.FreeCancelHours = request.FreeCancelHours;
         business.Website = website;
+        business.GoogleReviewUrl = googleReviewUrl;
         business.AutoConfirm = request.AutoConfirm;
         // New address, or still no map: look up the map position again (null = no map)
         if (addressChanged || business.Latitude is null)

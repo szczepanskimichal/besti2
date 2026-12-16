@@ -1,0 +1,125 @@
+/* "Fast time": narrow like the Meldinger page, with the same panel cards and buttons */
+.main {
+    max-width: 640px;
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-muted);
+    text-decoration: none;
+}
+
+.about {
+    margin: 0 0 16px;
+    line-height: 1.5;
+}
+
+/* Customer name in mint first, like the visit cards */
+.customer {
+    color: var(--color-heading);
+    font: 700 1.05rem var(--font-heading);
+}
+
+.card {
+    composes: card from "../../page.module.css";
+    margin-top: 16px;
+}
+
+.heading {
+    margin: 0 0 6px;
+    color: var(--color-heading);
+    font: 700 1.15rem var(--font-heading);
+}
+
+.small {
+    margin: 0 0 12px;
+    color: var(--color-text-muted, var(--color-muted));
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+.form {
+    display: grid;
+    gap: 16px;
+}
+
+.legend {
+    margin-bottom: 8px;
+    font: 600 0.9375rem var(--font-heading);
+}
+
+/* The choices as pills that wrap, like the other panel choices */
+.weeks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.week {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 0.9375rem;
+    border: 1.5px solid rgba(114, 214, 189, 0.5);
+    border-radius: 999px;
+    background: rgba(3, 15, 22, 0.6);
+    cursor: pointer;
+}
+
+.week:has(input:checked) {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 10px rgba(114, 214, 189, 0.35);
+}
+
+.week input {
+    accent-color: var(--color-primary);
+}
+
+.primary {
+    composes: primaryButton from "../../page.module.css";
+    justify-self: start;
+}
+
+.danger {
+    composes: dangerButton from "../../page.module.css";
+    display: inline-flex;
+    align-items: center;
+    list-style: none;
+}
+
+.danger::-webkit-details-marker {
+    display: none;
+}
+
+.success {
+    margin: 0 0 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    font-weight: 600;
+}
+
+.error {
+    margin: 0 0 12px;
+    color: var(--color-danger);
+    font-weight: 600;
+}
+
+.conflicts {
+    composes: card from "../../page.module.css";
+    border-color: var(--color-warning);
+}
+
+.conflicts ul {
+    margin: 0;
+    padding-left: 20px;
+    line-height: 1.8;
+}

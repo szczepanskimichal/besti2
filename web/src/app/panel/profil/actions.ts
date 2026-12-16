@@ -19,7 +19,7 @@ export async function updateProfileAction(_previous: FormState, formData: FormDa
     }
 
     const values: Record<string, string> = {};
-    for (const field of ["description", "phone", "contactEmail", "address", "postalCode", "city", "freeCancelHours", "website", "autoConfirm"]) {
+    for (const field of ["description", "phone", "contactEmail", "address", "postalCode", "city", "freeCancelHours", "website", "autoConfirm", "googleReviewUrl"]) {
         values[field] = String(formData.get(field) ?? "");
     }
 
@@ -34,6 +34,7 @@ export async function updateProfileAction(_previous: FormState, formData: FormDa
         freeCancelHours: Number(values.freeCancelHours || 24),
         website: values.website.trim() === "" ? null : values.website,
         autoConfirm: values.autoConfirm === "true",
+        googleReviewUrl: values.googleReviewUrl.trim() === "" ? null : values.googleReviewUrl,
     });
 
     if (!result.ok) {

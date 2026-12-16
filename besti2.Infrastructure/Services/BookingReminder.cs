@@ -138,6 +138,52 @@ public class BookingReminder(
         return sent;
     }
 
+    // "Hvordan var timen?": this long after the visit ends (the business has time to mark "Møtte ikke" first),
+    // and never for visits that ended long ago (e.g. right after this was turned on)
+    public const int ReviewAskHoursAfter = 3;
+    public const int ReviewAskMaxHoursAfter = 48;
+
+    public async Task<int> SendReviewAsksAsync(DateTime nowUtc, CancellationToken cancellationToken = default)
+    {
+        var endedBefore = nowUtc.AddHours(-ReviewAskHoursAfter);
+        var endedAfter = nowUtc.AddHours(-ReviewAskMaxHoursAfter);
+        var bookings = await dbContext.Bookings
+            .Include(b => b.Service).ThenInclude(s => s.Business)
+            .Where(b => b.Status == BookingStatus.Bekreftet
+                        && b.CustomerUserId != null
+                        && b.ReviewAskSentUtc == null
+                        && b.EndUtc <= endedBefore
+                        && b.EndUtc > endedAfter
+                        && !b.Service.Business.IsDemo)
+            .ToListAsync(cancellationToken);
+
+        var sent = 0;
+        foreach (var booking in bookings)
+        {
+            booking.ReviewAskSentUtc = nowUtc;
+            if (await dbContext.Reviews.AnyAsync(r => r.BookingId == booking.Id, cancellationToken))
+            {
+                continue;
+            }
+
+            // The same words for every customer: the Google link on the review page is shown to all, never
+            // only to happy customers (Google forbids asking only those)
+            dbContext.Notifications.Add(new Notification
+            {
+                Id = Guid.NewGuid(),
+                UserId = booking.CustomerUserId,
+                BookingId = booking.Id,
+                Text = $"Hvordan var timen hos {booking.Service.Business.Name}? Gi gjerne en vurdering",
+                Link = $"/min-besti/vurderinger#v-{booking.Id}",
+                CreatedUtc = nowUtc
+            });
+            sent++;
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return sent;
+    }
+
     public async Task<int> SendPendingRemindersAsync(DateTime nowUtc, CancellationToken cancellationToken = default)
     {
         var madeBefore = nowUtc.AddHours(-PendingAfterHours);

@@ -15,6 +15,7 @@ import { toggleFavoriteAction } from "./actions";
 import panel from "../../panel/page.module.css";
 import styles from "./page.module.css";
 import EmptyState from "@/components/EmptyState/EmptyState";
+import TipsShare from "@/components/TipsShare/TipsShare";
 
 export const metadata: Metadata = { title: "Favoritter" };
 
@@ -29,6 +30,10 @@ function StampBox({ card }: { card: LoyaltyCard }) {
                     ? <>Fullt kort! Si fra ved neste besøk, så får du <strong>{card.reward}</strong>.</>
                     : <>{card.visits - card.stamps} besøk igjen til <strong>{card.reward}</strong>.</>}
             </p>
+            {card.tipsCode && (
+                <TipsShare businessSlug={card.businessSlug} businessName={card.businessName} code={card.tipsCode}
+                           friendStamps={card.friendStamps}/>
+            )}
         </div>
     );
 }

@@ -162,6 +162,13 @@ public class BookingService(
             await transaction.CommitAsync(cancellationToken);
         }
 
+        // "Tips en venn": booked through a friend's link (an unusable code is simply ignored)
+        if (request.TipsCode is not null)
+        {
+            await FriendTips.TryAddAsync(dbContext, booking, service.BusinessId, request.TipsCode, DateTime.UtcNow,
+                CancellationToken.None);
+        }
+
         // "Ja, send meg tilbud": the yes is kept per business (the box is never ticked in advance)
         if (request.MarketingConsent && customerUserId is not null)
         {
@@ -356,7 +363,9 @@ public class BookingService(
                 null,
                 b.CustomerUserId != null,
                 b.AttendanceConfirmedUtc != null ? Attendance.Coming
-                : b.AttendanceTokenHash != null ? Attendance.Asked : null))
+                : b.AttendanceTokenHash != null ? Attendance.Asked : null,
+                0,
+                b.Series != null ? b.Series.WeeksBetween : null))
             .ToListAsync(cancellationToken);
         bookings = await AddGroupsAsync(bookings, cancellationToken);
         bookings = await AddWaitlistAsync(businessId, bookings, cancellationToken);
@@ -505,7 +514,9 @@ public class BookingService(
                 b.PreviousStartUtc,
                 b.InviteId,
                 b.AttendanceConfirmedUtc != null ? Attendance.Coming
-                : b.AttendanceTokenHash != null ? Attendance.Asked : null))
+                : b.AttendanceTokenHash != null ? Attendance.Asked : null,
+                b.Service.Business.GoogleReviewUrl,
+                b.Series != null ? b.Series.WeeksBetween : null))
             .ToListAsync(cancellationToken);
     }
 

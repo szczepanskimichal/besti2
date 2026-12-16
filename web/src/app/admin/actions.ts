@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createAdminBusiness, decideBusiness, deleteUnclaimedBusiness, hideReview, inviteBusinessOwner, reopenBusiness, resendConfirmation, setAdminNote, showReview, suspendBusiness } from "@/lib/api";
+import { createAdminBusiness, decideBusiness, deleteUnclaimedBusiness, hideReview, inviteBusinessOwner, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, showReview, suspendBusiness } from "@/lib/api";
 import type { FormState } from "@/lib/formState";
 import { getToken } from "@/lib/auth";
 
@@ -53,6 +53,14 @@ export async function reviewAction(formData: FormData) {
         : await hideReview(token, id, String(formData.get("reason") ?? ""));
     const separator = back.includes("?") ? "&" : "?";
     redirect(`${back}${separator}${result.ok ? "endret=1" : `feil=${encodeURIComponent(result.message)}`}#v-${id}`);
+}
+
+// "Gi oss tilbakemelding": mark one as handled (or open again)
+export async function feedbackHandledAction(formData: FormData) {
+    const token = await adminToken();
+    const id = String(formData.get("id") ?? "");
+    await setFeedbackHandled(token, id, formData.get("angre") !== "1");
+    redirect(`/admin/tilbakemeldinger#t-${id}`);
 }
 
 // "Send ny bekreftelseslenke" to a customer who never got the first e-mail

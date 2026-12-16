@@ -24,6 +24,10 @@ public class Business
     // The business's own website (optional), always starting with http:// or https://
     public string? Website { get; set; }
 
+    // "Skriv en vurdering på Google": the business's own Google review link (optional, see GoogleReviewLink).
+    // Shown to every customer after a visit, never only after good stars (Google forbids picking who is asked)
+    public string? GoogleReviewUrl { get; set; }
+
     // Map position (WGS84), filled from the address; null when not found
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
