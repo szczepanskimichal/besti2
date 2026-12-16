@@ -138,6 +138,7 @@ public class BookingService(
             CustomerEmail = request.CustomerEmail.Trim().ToLowerInvariant(),
             MarketingConsent = request.MarketingConsent,
             MarketingConsentUtc = request.MarketingConsent ? DateTime.UtcNow : null,
+            Source = BookingSources.Clean(request.Source),
             CustomerNote = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim(),
             CustomerUserId = customerUserId,
             Status = autoConfirm ? BookingStatus.Bekreftet : BookingStatus.Venter,

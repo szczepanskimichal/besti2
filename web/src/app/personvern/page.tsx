@@ -41,7 +41,9 @@ export default function PrivacyPage() {
                         Google-kontoen din fra Google, men aldri passordet ditt hos Google. Vi lagrer også valgene dine
                         under Varsler (e-post dagen før timen og «Snart tid!» to timer før).</li>
                     <li><strong>Bestillinger:</strong> navn, telefon, e-post, valgt bedrift, tjeneste, ansatt og tidspunkt,
-                        status (venter, bekreftet, avlyst, ny tid, møtte ikke), en melding til bedriften hvis du skriver
+                        status (venter, bekreftet, avlyst, ny tid, møtte ikke), hvor du kom fra hvis det er kjent
+                        (for eksempel bedriftens QR-plakat, Instagram eller Google, slik at bedriften ser hva som virker),
+                        en melding til bedriften hvis du skriver
                         en, og en grunn når du avbestiller, hvis du skriver en (den sendes til bedriften og lagres ikke på
                         timen). Ikke skriv sensitive opplysninger, for
                         eksempel om helse, i meldingsfeltene.</li>

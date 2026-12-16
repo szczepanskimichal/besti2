@@ -3,11 +3,13 @@ import { Fragment } from "react";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { getBusinessBySlug, getBusinessReviews, getMe, getMyFavoriteIds, getMyLoyalty } from "@/lib/api";
+import { headers } from "next/headers";
 import { getToken } from "@/lib/auth";
+import { bookingSourceFrom } from "@/lib/bookingSources";
 import { getCategoryLabel } from "@/lib/categories";
 import { formatDate, formatPrice } from "@/lib/format";
 import { isNewOnBesti } from "@/lib/newOnBesti";
-import { privatePage } from "@/lib/site";
+import { privatePage, SITE_URL } from "@/lib/site";
 import { weekdays } from "@/lib/weekdays";
 import BusinessLogo from "@/components/BusinessLogo/BusinessLogo";
 import Stars from "@/components/Stars/Stars";
@@ -34,7 +36,7 @@ const exampleReviews = [
 
 type Props = {
     params: Promise<{ slug: string }>;
-    searchParams: Promise<{ vurderinger?: string }>;
+    searchParams: Promise<{ vurderinger?: string; utm_source?: string }>;
 };
 
 // The newest reviews first; "Vis alle" shows up to 500 (a page with thousands would be megabytes on a phone)
@@ -70,13 +72,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function BusinessPage({ params, searchParams }: Props) {
     const { slug } = await params;
-    const allReviews = (await searchParams).vurderinger === "alle";
+    const query = await searchParams;
+    const allReviews = query.vurderinger === "alle";
     const business = await getBusinessBySlug(slug);
     if (!business) {
         notFound();
     }
 
     const token = await getToken();
+    // "Hvor kommer kundene fra?": carried to the booking in the address, never stored in the browser
+    const source = bookingSourceFrom(query.utm_source, (await headers()).get("referer"), SITE_URL, slug);
     const [reviews, me] = await Promise.all([
         // With the login: which reviews the reader already marked "Nyttig"
         getBusinessReviews(business.id, token, allReviews ? 500 : FirstReviews),
@@ -200,7 +205,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                                         <span className={styles.price}>{formatPrice(service.priceNok, service.priceType)}</span>
                                         <span className={styles.duration}>{service.durationMinutes} min</span>
                                         <NextLink
-                                            href={`/${business.slug}/bestill?tjeneste=${service.id}`}
+                                            href={`/${business.slug}/bestill?tjeneste=${service.id}${source ? `&kilde=${source}` : ""}`}
                                             className={styles.bookButton}
                                         >
                                             Bestill

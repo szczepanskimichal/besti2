@@ -91,7 +91,7 @@ public class OfferService(AppDbContext dbContext, IEmailService emailService, st
         $"{title}\n\n" +
         $"{text}\n\n" +
         (validUntil is DateOnly until ? $"Gjelder til og med {until.ToString("d. MMMM yyyy", Norwegian)}.\n\n" : "") +
-        $"Bestill time: {webBaseUrl}/{business.Slug}\n\n" +
+        $"Bestill time: {webBaseUrl}/{business.Slug}?utm_source=tilbud\n\n" +
         $"Hilsen {business.Name}\n{business.Address}, {business.PostalCode} {business.City}\n\n" +
         $"Du får denne e-posten fordi du har sagt ja til tilbud fra {business.Name} på BESTI. " +
         $"Meld deg av her: {webBaseUrl}/tilbud/avmeld?kode={Uri.EscapeDataString(unsubscribeToken)}";

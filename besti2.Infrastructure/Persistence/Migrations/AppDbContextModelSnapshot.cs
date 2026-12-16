@@ -264,6 +264,10 @@ namespace besti2.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("SoonNoticeSentUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Source")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<DateTime>("StartUtc")
                         .HasColumnType("datetime2");
 
