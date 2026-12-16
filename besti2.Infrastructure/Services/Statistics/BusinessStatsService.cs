@@ -125,6 +125,17 @@ public class BusinessStatsService(AppDbContext dbContext) : IBusinessStatsServic
             business.FreeCancelHours,
             business.HasLoyalty);
 
+        // Made by customers on BESTI in the period (also later cancelled: the source brought the booking)
+        var sources = (await dbContext.Bookings.AsNoTracking()
+                .Where(b => b.Service.BusinessId == businessId && b.CustomerUserId != null
+                                                               && b.CreatedUtc >= fromUtc && b.CreatedUtc < toUtc)
+                .GroupBy(b => b.Source)
+                .Select(g => new StatsSource(g.Key, g.Count()))
+                .ToListAsync(cancellationToken))
+            .OrderBy(x => x.Source is null)
+            .ThenByDescending(x => x.Bookings)
+            .ToList();
+
         return new BusinessStatsDto(
             Days: (int)Math.Round(length.TotalDays),
             current,
@@ -142,7 +153,8 @@ public class BusinessStatsService(AppDbContext dbContext) : IBusinessStatsServic
             weeks,
             Tips(current, setup, reviews.Count, weekdays, occupancy, openingHours.Select(o => o.DayOfWeek).ToHashSet()),
             WeeklyReportOn: !business.WeeklyReportOff,
-            ProInterest: business.ProInterestUtc is not null);
+            ProInterest: business.ProInterestUtc is not null,
+            Sources: sources);
     }
 
     public async Task<bool> SetWeeklyReportAsync(Guid businessId, bool on, CancellationToken cancellationToken = default)

@@ -18,9 +18,10 @@ type BookingFormProps = {
     units: number;
     businessName: string;
     offersOn: boolean; // the customer already gets offers from this business
+    source?: string; // "Hvor kommer kundene fra?"
 };
 // The booking form: on an error (e.g. the time was just taken) the phone, note and consent stay
-export default function BookingForm({ businessSlug, serviceId, employeeId, startUtc, date, units, fullName, email, phone, businessName, offersOn }: BookingFormProps) {
+export default function BookingForm({ businessSlug, serviceId, employeeId, startUtc, date, units, fullName, email, phone, businessName, offersOn, source }: BookingFormProps) {
     const [state, formAction] = useActionState<FormState, FormData>(createBookingAction, {});
     const value = (field: string, fallback = "") => state.values?.[field] ?? fallback;
 
@@ -38,6 +39,7 @@ export default function BookingForm({ businessSlug, serviceId, employeeId, start
             <input type="hidden" name="startUtc" value={startUtc}/>
             <input type="hidden" name="date" value={date}/>
             <input type="hidden" name="units" value={units}/>
+            {source && <input type="hidden" name="source" value={source}/>}
             <label className={styles.field}>
                 Telefon
                 <input name="customerPhone" type="tel" inputMode="tel" required maxLength={20}

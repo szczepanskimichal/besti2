@@ -12,6 +12,10 @@ public class Booking
     public string CustomerEmail { get; set; } = null!;
     public bool MarketingConsent { get; set; }
     public DateTime? MarketingConsentUtc { get; set; }
+
+    // "Hvor kommer kundene fra?": where the customer came from before booking online (one of BookingSources),
+    // from the link the business shared (?utm_source=) or the page they came from. null = not known
+    public string? Source { get; set; }
     public string? CustomerNote { get; set; }
 
     public BookingStatus Status { get; set; }

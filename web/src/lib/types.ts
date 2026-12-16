@@ -124,6 +124,7 @@ export type CreateBookingInput = {
     marketingConsent: boolean;
     note?: string;
     units?: number; // "Per time" services: how many hours in a row
+    source?: string; // "Hvor kommer kundene fra?" (lib/bookingSources)
 };
 
 export type PanelBooking = {
@@ -370,6 +371,8 @@ export type BusinessStats = {
     tips: StatsTip[];
     weeklyReportOn: boolean;
     proInterest: boolean;
+    // "Hvor kommer kundene fra?": online bookings made in the period; source null = not known
+    sources?: { source: string | null; bookings: number }[] | null;
 };
 
 // "Favoritter" in Min Besti

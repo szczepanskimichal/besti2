@@ -9,5 +9,6 @@ public record CreateBookingRequest(
     string CustomerEmail,
     bool MarketingConsent,
     string? Note = null,
-    int Units = 1 // "Per time" services: how many hours in a row
+    int Units = 1, // "Per time" services: how many hours in a row
+    string? Source = null // "Hvor kommer kundene fra?" (one of BookingSources)
 );

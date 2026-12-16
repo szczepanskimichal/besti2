@@ -600,3 +600,19 @@
 .glow .barLabel {
     overflow: visible;
 }
+
+/* "Hvor kommer kundene fra?": the same ranking as the tables, full width */
+.sources {
+    margin: 20px 0;
+}
+
+.sourcesNote {
+    margin: 0 0 12px;
+    color: #a9bdb8;
+    font: 400 0.9375rem/1.5 var(--font-small);
+}
+
+.sourcesNote a {
+    color: #8ff0d6;
+    font-weight: 600;
+}

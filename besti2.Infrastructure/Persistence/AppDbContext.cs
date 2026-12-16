@@ -241,6 +241,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         modelBuilder.Entity<Booking>(e =>
         {
+            e.Property(x => x.Source).HasMaxLength(20);
             // One active booking per employee and start time; cancelled ones do not count
             // EndUtc is stored in the index too: the free-times search then never has to open the booking rows
             e.HasIndex(x => new { x.EmployeeId, x.StartUtc })

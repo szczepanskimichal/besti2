@@ -2,6 +2,7 @@ import NextLink from "next/link";
 import {notFound, redirect} from "next/navigation";
 import {getBusinessBySlug, getFreeDays, getMe, getMyBookings, hasOfferConsent} from "@/lib/api";
 import {getToken} from "@/lib/auth";
+import {isBookingSource} from "@/lib/bookingSources";
 import {daysBetween, formatDay, osloDay, formatLength, formatMonth, formatPrice, formatTime, isIsoDate, isIsoMonth, monthGrid, shiftDay, shiftMonth, todayInOslo} from "@/lib/format";
 import GlassSelect from "@/components/GlassSelect/GlassSelect";
 import BookingForm from "./BookingForm";
@@ -25,12 +26,14 @@ const WAITLIST_DAYS = 60;
 
 type Props = {
     params: Promise<{ slug: string }>;
-    searchParams: Promise<{ tjeneste?: string; ansatt?: string; maned?: string; fra?: string; dato?: string; tid?: string; antall?: string; sammen?: string; selv?: string; }>;
+    searchParams: Promise<{ tjeneste?: string; ansatt?: string; maned?: string; fra?: string; dato?: string; tid?: string; antall?: string; sammen?: string; selv?: string; kilde?: string; }>;
 };
 
 export default async function BookingPage({params, searchParams}: Props) {
     const {slug} = await params;
-    const {tjeneste, ansatt, maned, fra, dato, tid, antall, sammen, selv} = await searchParams;
+    const {tjeneste, ansatt, maned, fra, dato, tid, antall, sammen, selv, kilde} = await searchParams;
+    // "Hvor kommer kundene fra?": from the business page's link, kept in every link on this page
+    const source = isBookingSource(kilde) ? kilde : undefined;
 
     const business = await getBusinessBySlug(slug);
     const service = business?.services.find((s) => s.id === tjeneste);
@@ -135,6 +138,9 @@ export default async function BookingPage({params, searchParams}: Props) {
         }
         if (time) {
             query.set("tid", time);
+        }
+        if (source) {
+            query.set("kilde", source);
         }
         return `/${business!.slug}/bestill?${query}`;
     }
@@ -334,7 +340,7 @@ export default async function BookingPage({params, searchParams}: Props) {
                         <BookingForm businessSlug={business.slug} serviceId={service.id} employeeId={chosen.employeeId}
                                      startUtc={chosen.startUtc} date={selected.date} units={units} fullName={me.fullName}
                                      email={me.email} phone={me.phone} businessName={business.name}
-                                     offersOn={offersOn}/>)}
+                                     offersOn={offersOn} source={source}/>)}
                 </section>
             )}
         </main>
