@@ -99,6 +99,11 @@ public class Business
     public string? OwnerInviteTokenHash { get; set; }
     public DateTime? OwnerInviteExpiresUtc { get; set; }
 
+    // "Anbefal BESTI til en kollega": this business's own code in the link /for-bedrifter?verv=CODE (made the first
+    // time the owner opens Del), and the business whose link brought this one (set once, never to itself)
+    public string? ReferralCode { get; set; }
+    public Guid? ReferredByBusinessId { get; set; }
+
     public List<Employee> Employees { get; set; } = new();
     public List<Service> Services { get; set; } = new();
     public List<OpeningHours> OpeningHours { get; set; } = new();

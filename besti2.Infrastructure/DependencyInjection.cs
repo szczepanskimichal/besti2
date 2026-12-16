@@ -53,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<IPushService, PushService>();
         services.AddScoped<IWaitlistService, WaitlistService>();
         services.AddScoped<IAttendanceService, AttendanceService>();
+        services.AddScoped<IReferralService, Referrals>();
         services.AddScoped<IRebookReminderService, RebookReminderService>();
         services.AddScoped<IAvailabilityService, AvailabilityService>();
         services.AddScoped<IBookingService>(provider => new BookingService(

@@ -6,6 +6,7 @@ import { SITE_URL } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const pages: MetadataRoute.Sitemap = [
         { url: SITE_URL, changeFrequency: "daily", priority: 1 },
+        { url: `${SITE_URL}/for-bedrifter`, changeFrequency: "monthly", priority: 0.8 },
         { url: `${SITE_URL}/registrer-bedrift`, changeFrequency: "monthly" },
         { url: `${SITE_URL}/aerlig-booking`, changeFrequency: "monthly" },
         { url: `${SITE_URL}/vilkar`, changeFrequency: "yearly" },

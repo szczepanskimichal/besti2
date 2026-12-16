@@ -1,0 +1,414 @@
+/* "For bedrifter" (Ada's rules): aurora background from the layout, Syne headings, Inter sentences, glass cards,
+   mint main buttons with the neon glow, lavender only for what waits. Mobile first, two columns from 900 px */
+.main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+    overflow-x: clip;
+}
+
+.eyebrow {
+    margin: 0 0 10px;
+    color: #8ff0d6;
+    font: 700 0.875rem var(--font-heading);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.h2 {
+    margin: 0 0 14px;
+    color: #ffffff;
+    font: 700 clamp(1.6rem, 4.5vw, 2.25rem)/1.15 var(--font-heading);
+    letter-spacing: -0.01em;
+}
+
+.sectionLead {
+    max-width: 620px;
+    margin: 0 0 24px;
+    color: var(--color-muted);
+    font: 400 1.0625rem/1.55 var(--font-small);
+}
+
+/* Hero: the promise on the left, two real phone screens on the right */
+.hero {
+    display: grid;
+    gap: 36px;
+    align-items: center;
+    padding: 24px 0 48px;
+}
+.title {
+    margin: 0 0 16px;
+    color: #ffffff;
+    font: 700 clamp(2.1rem, 7vw, 3.5rem)/1.05 var(--font-heading);
+    letter-spacing: -0.02em;
+    text-shadow: 0 0 28px rgba(61, 255, 176, 0.28);
+}
+.lead {
+    max-width: 540px;
+    margin: 0 0 20px;
+    color: #d8eee8;
+    font: 400 1.1875rem/1.5 var(--font-small);
+}
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 26px;
+    padding: 0;
+    list-style: none;
+}
+.chips li {
+    padding: 6px 14px;
+    border: 1.5px solid rgba(166, 242, 221, 0.55);
+    border-radius: 999px;
+    background: rgba(114, 214, 189, 0.1);
+    color: #d9fff2;
+    font: 700 0.9375rem var(--font-heading);
+}
+
+.ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.primary,
+.secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 0 24px;
+    border-radius: 999px;
+    font: 800 1rem var(--font-heading);
+    text-decoration: none;
+    text-align: center;
+}
+.primary {
+    border: 2px solid transparent;
+    background: var(--btn-main-bg);
+    box-shadow: var(--neon-glow);
+    color: #04101a;
+}
+.primary:hover {
+    background: var(--btn-main-hover-bg);
+    box-shadow: var(--neon-glow-hover);
+}
+.secondary {
+    border: 2px solid #a6f2dd;
+    background: rgba(6, 22, 30, 0.72);
+    box-shadow: 0 0 12px rgba(114, 214, 189, 0.45), inset 0 0 8px rgba(114, 214, 189, 0.18);
+    color: #d9fff2;
+}
+.secondary:hover {
+    filter: brightness(1.1);
+}
+.demoLink {
+    margin: 18px 0 0;
+    color: var(--color-muted);
+    font: 400 1rem var(--font-small);
+}
+.demoLink a {
+    color: #9ff5dc;
+    font-weight: 600;
+}
+
+/* Two phones, the booking screen in front, slightly turned like they lie on the counter */
+.phones {
+    position: relative;
+    height: 440px;
+    max-width: 420px;
+    width: 100%;
+    margin: 0 auto;
+}
+.phones img {
+    position: absolute;
+    width: 54%;
+    height: auto;
+    border: 6px solid #0b1e27;
+    border-radius: 30px;
+    box-shadow: 0 0 0 1.5px rgba(166, 242, 221, 0.45), 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(114, 214, 189, 0.22);
+}
+.phoneBack {
+    top: 0;
+    left: 2%;
+    transform: rotate(-6deg);
+}
+.phoneFront {
+    top: 36px;
+    right: 2%;
+    transform: rotate(5deg);
+}
+
+/* "Vi setter opp alt": the strongest offer, in a glowing glass card */
+.setup {
+    margin: 16px 0 56px;
+    padding: 28px 20px;
+    border: 1.5px solid rgba(166, 242, 221, 0.45);
+    border-radius: 24px;
+    background: radial-gradient(90% 120% at 0% 0%, rgba(114, 214, 189, 0.16), transparent 60%), var(--color-surface);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 0 30px rgba(114, 214, 189, 0.18), 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+.steps {
+    display: grid;
+    gap: 14px;
+    margin: 0 0 26px;
+    padding: 0;
+    list-style: none;
+}
+.steps li {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 14px;
+    row-gap: 2px;
+    align-items: start;
+}
+.stepNumber {
+    grid-row: span 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 2px solid #9ff5dc;
+    border-radius: 50%;
+    background: rgba(80, 225, 190, 0.16);
+    box-shadow: 0 0 14px rgba(143, 240, 214, 0.55);
+    color: #ffffff;
+    font: 800 1.25rem var(--font-heading);
+}
+.steps strong {
+    color: #ffffff;
+    font: 700 1.125rem var(--font-heading);
+}
+.steps span:not(.stepNumber) {
+    color: var(--color-muted);
+    font: 400 1rem/1.45 var(--font-small);
+}
+
+/* A benefit: text and a real screenshot side by side, every second one turned around */
+.feature {
+    display: grid;
+    gap: 28px;
+    align-items: center;
+    margin: 0 0 64px;
+}
+.points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 12px;
+}
+.points li {
+    position: relative;
+    padding-left: 30px;
+    color: #d8eee8;
+    font: 400 1.0625rem/1.5 var(--font-small);
+}
+.points li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.3em;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(80, 225, 190, 0.2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238ff0d6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 8.3l2.2 2.2 4.6-5'/%3E%3C/svg%3E") center / 14px no-repeat;
+    box-shadow: 0 0 8px rgba(143, 240, 214, 0.6);
+}
+.shot {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+}
+.phoneShot,
+.screenShot,
+.storyShot {
+    display: block;
+    height: auto;
+    border-radius: 22px;
+    border: 1.5px solid rgba(166, 242, 221, 0.45);
+    box-shadow: 0 0 28px rgba(114, 214, 189, 0.22), 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+.phoneShot {
+    width: min(300px, 80%);
+    border: 6px solid #0b1e27;
+    border-radius: 30px;
+    box-shadow: 0 0 0 1.5px rgba(166, 242, 221, 0.45), 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 36px rgba(114, 214, 189, 0.2);
+}
+.screenShot {
+    width: 100%;
+    max-width: 640px;
+}
+.pair {
+    align-items: center;
+    gap: 16px;
+}
+.pair .screenShot {
+    width: 58%;
+}
+.pair .storyShot {
+    width: 36%;
+}
+
+/* "Alt er inkludert": small glass tiles with the crystal icons */
+.included {
+    margin: 0 0 64px;
+}
+.grid {
+    display: grid;
+    /* Two small tiles side by side on a phone, so the list is not twelve screens long */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+    background: var(--color-surface);
+    backdrop-filter: var(--glass-blur);
+    font-size: 1.5rem;
+}
+.tile strong {
+    color: #ffffff;
+    font: 700 1.0625rem var(--font-heading);
+}
+.tile span {
+    color: var(--color-muted);
+    font: 400 0.9688rem/1.45 var(--font-small);
+}
+
+/* FAQ: plain glass rows that open */
+.faq {
+    max-width: 780px;
+    margin: 0 auto 64px;
+}
+.question {
+    margin: 0 0 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-surface);
+}
+.question summary {
+    position: relative;
+    padding: 16px 48px 16px 18px;
+    color: #ffffff;
+    font: 700 1.0625rem var(--font-heading);
+    cursor: pointer;
+    list-style: none;
+}
+.question summary::-webkit-details-marker {
+    display: none;
+}
+.question summary::after {
+    content: "+";
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8ff0d6;
+    font: 700 1.5rem var(--font-heading);
+}
+.question[open] summary::after {
+    content: "–";
+}
+.question p {
+    margin: 0;
+    padding: 0 18px 18px;
+    color: #d8eee8;
+    font: 400 1rem/1.6 var(--font-small);
+}
+.question a,
+.faq a {
+    color: #9ff5dc;
+}
+
+.final {
+    padding: 32px 20px;
+    border: 1.5px solid rgba(166, 242, 221, 0.45);
+    border-radius: 24px;
+    background: radial-gradient(80% 120% at 50% 0%, rgba(114, 214, 189, 0.18), transparent 65%), var(--color-surface);
+    text-align: center;
+}
+.final .sectionLead {
+    margin-left: auto;
+    margin-right: auto;
+}
+.final .ctas {
+    justify-content: center;
+}
+
+@media (min-width: 600px) {
+    .grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 14px;
+    }
+    .tile {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 599px) {
+    .tile strong {
+        font-size: 0.9688rem;
+    }
+    .tile span {
+        font-size: 0.875rem;
+    }
+}
+
+@media (min-width: 900px) {
+    .main {
+        padding-top: 40px;
+    }
+    .hero {
+        grid-template-columns: 1.1fr 0.9fr;
+        padding-bottom: 72px;
+    }
+    .phones {
+        height: 560px;
+        max-width: 480px;
+    }
+    .setup {
+        padding: 40px 44px;
+    }
+    .steps {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+    }
+    .feature {
+        grid-template-columns: 1fr 1fr;
+        gap: 56px;
+        margin-bottom: 88px;
+    }
+    /* Every second benefit with the picture on the left */
+    .featureWide .featureText {
+        order: 2;
+    }
+    .final {
+        padding: 48px 32px;
+    }
+}
+
+/* Came with a colleague's link: who recommended BESTI, instead of the small "For bedrifter" line */
+.referred {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 8px 16px;
+    border: 1.5px solid rgba(166, 242, 221, 0.6);
+    border-radius: 999px;
+    background: rgba(114, 214, 189, 0.14);
+    box-shadow: 0 0 14px rgba(114, 214, 189, 0.3);
+    color: #e6fff6;
+    font: 700 1rem var(--font-heading);
+}

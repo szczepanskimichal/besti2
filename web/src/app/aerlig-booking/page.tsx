@@ -92,7 +92,7 @@ export default function HonestBookingPage() {
                     <li>Alle bedrifter sjekkes i Brønnøysundregistrene, så kundene vet at de bestiller hos en ekte
                         bedrift.</li>
                 </ul>
-                <p><Link href="/registrer-bedrift">Registrer bedriften din</Link></p>
+                <p><Link href="/for-bedrifter">Se hva bedriften din får</Link> eller <Link href="/registrer-bedrift">registrer bedriften din</Link>.</p>
             </section>
         </main>
     );

@@ -15,6 +15,7 @@ const TOOLS = [
     { icon: "stjerne", title: "Stempelkort", text: "Faste kunder samler stempler og kommer tilbake." },
     { icon: "kompass", title: "Hvor kommer kundene fra?", text: "Se om bestillingene kom fra Instagram, Google eller QR-plakaten." },
     { icon: "del", title: "Story-bilde med ledige tider", text: "Ett trykk, så har du et ferdig Instagram-bilde med dagens ledige tider og QR-kode." },
+    { icon: "hjerte", title: "Anbefal BESTI til en kollega", text: "Del lenken din. Dere får 1 måned gratis per ny bedrift når betaling starter." },
     { icon: "tommel", title: "«Kommer du?» dagen før", text: "Kundene bekrefter med ett trykk, og du ser hvem som ikke har svart." },
     { icon: "kunder", title: "Flytt hit på én kveld", text: "Importer kundelisten og de kommende timene fra systemet dere har i dag." },
     { icon: "gave", title: "Tilbud på e-post", text: "Fyll rolige dager med et tilbud til kundene som har sagt ja." },

@@ -186,7 +186,9 @@ public class BusinessRegistrationService(
             DataProcessingAcceptedUtc = DateTime.UtcNow,
             CreatedUtc = DateTime.UtcNow,
             VerifiedUtc = verifiedUtc,
-            ReferralSource = ReferralSources.Clean(request.ReferralSource)
+            ReferralSource = ReferralSources.Clean(request.ReferralSource),
+            // "Anbefal BESTI": the colleague whose link was used (an unknown code is simply ignored)
+            ReferredByBusinessId = await Referrals.FindAsync(dbContext, request.ReferralCode, cancellationToken)
         };
         dbContext.Businesses.Add(business);
         try
@@ -605,6 +607,12 @@ public class BusinessRegistrationService(
         // The owners' phones stop getting push messages
         dbContext.WebPushSubscriptions.RemoveRange(await dbContext.WebPushSubscriptions
             .Where(s => s.BusinessId == business.Id).ToListAsync(cancellationToken));
+        // Businesses this one recommended no longer point to it
+        foreach (var referred in await dbContext.Businesses.Where(b => b.ReferredByBusinessId == business.Id)
+                     .ToListAsync(cancellationToken))
+        {
+            referred.ReferredByBusinessId = null;
+        }
         await dbContext.SaveChangesAsync(cancellationToken);
 
         foreach (var owner in await dbContext.Users.Where(u => u.BusinessId == business.Id)

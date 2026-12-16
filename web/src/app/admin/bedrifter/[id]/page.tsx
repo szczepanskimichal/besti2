@@ -152,6 +152,14 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
                         <dd><RegistryName orgNumber={details.orgNumber} name={business.name}/></dd>
                         <dt>Hørte om BESTI</dt>
                         <dd>{details.referralSource ?? "Ikke oppgitt"}</dd>
+                        <dt>Anbefalt av</dt>
+                        <dd>
+                            {details.referredById && details.referredByName
+                                ? <Link href={`/admin/bedrifter/${details.referredById}`}>{details.referredByName}</Link>
+                                : "Ingen"}
+                        </dd>
+                        <dt>Har anbefalt</dt>
+                        <dd>{details.referredCount === 1 ? "1 bedrift" : `${details.referredCount} bedrifter`}</dd>
                     </dl>
                 </section>
 

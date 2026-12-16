@@ -62,7 +62,11 @@ public record AdminBusinessDetailsDto(
     IReadOnlyList<AdminActionDto>? Log = null,
     // "Vi setter opp alt for deg": where the take-over link went, and until when it works
     string? OwnerInviteEmail = null,
-    DateTime? OwnerInviteExpiresUtc = null);
+    DateTime? OwnerInviteExpiresUtc = null,
+    // "Anbefal BESTI": who recommended this business, and how many it has recommended itself
+    Guid? ReferredById = null,
+    string? ReferredByName = null,
+    int ReferredCount = 0);
 
 public record AdminReviewDto(
     Guid Id,

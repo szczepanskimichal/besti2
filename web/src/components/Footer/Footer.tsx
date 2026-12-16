@@ -12,7 +12,7 @@ export default function Footer() {
                 <NextLink href="/aerlig-booking" className={styles.bottomLeft}>Ærlig booking</NextLink>
                 <NextLink href="/vilkar" className={styles.middle}>Vilkår</NextLink>
                 <NextLink href="/personvern" className={styles.topRight}>Personvern</NextLink>
-                <NextLink href="/registrer-bedrift" className={styles.bottomRight}>Registrer bedrift</NextLink>
+                <NextLink href="/for-bedrifter" className={styles.bottomRight}>For bedrifter</NextLink>
             </nav>
             <div className={styles.brand}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- small logo, next/image not needed */}
