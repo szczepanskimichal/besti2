@@ -15,4 +15,7 @@ public class AppUser : IdentityUser
     // "Varsler" settings of a customer: no reminder e-mail the day before, no "Om 2 timer" notice
     public bool ReminderEmailOff { get; set; }
     public bool SoonNoticeOff { get; set; }
+
+    // "Tips en venn": the customer's own code in the share link (/{slug}?tips=CODE); made the first time
+    public string? TipsCode { get; set; }
 }

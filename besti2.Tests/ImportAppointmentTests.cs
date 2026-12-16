@@ -107,11 +107,15 @@ public class ImportAppointmentTests
         var (once, _) = await import.ImportAsync(KlippOgStil, new CustomerImportRequest(rows, true, true));
         var (twice, _) = await import.ImportAsync(KlippOgStil, new CustomerImportRequest(rows, true, true));
 
+        // Ola overlaps Kari with the same employee: a real collision, reported with who and when
         Assert.Equal(1, once!.Appointments);
-        Assert.Equal(1, once.AppointmentsTaken);
+        Assert.Equal(0, once.AppointmentsTaken);
+        Assert.Contains(once.Problems, p => p.Line == 3 && p.Message.Contains("Kari Nordmann") && p.Message.Contains("kl. 10:00"));
+        // the second run finds Kari's own visit already there and does not add it again
         Assert.Equal(0, twice!.Appointments);
-        Assert.Equal(2, twice.AppointmentsTaken);
+        Assert.Equal(1, twice.AppointmentsTaken);
         Assert.Equal(1, await db.Bookings.CountAsync(b => b.CustomerName == "Kari Nordmann"));
+        Assert.Equal(0, await db.Bookings.CountAsync(b => b.CustomerName == "Ola Nordmann"));
     }
 
     // check if dates and times are read the way Norwegian systems and Excel write them

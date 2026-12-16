@@ -26,12 +26,14 @@ const WAITLIST_DAYS = 60;
 
 type Props = {
     params: Promise<{ slug: string }>;
-    searchParams: Promise<{ tjeneste?: string; ansatt?: string; maned?: string; fra?: string; dato?: string; tid?: string; antall?: string; sammen?: string; selv?: string; kilde?: string; }>;
+    searchParams: Promise<{ tjeneste?: string; ansatt?: string; maned?: string; fra?: string; dato?: string; tid?: string; antall?: string; sammen?: string; selv?: string; kilde?: string; tips?: string; }>;
 };
 
 export default async function BookingPage({params, searchParams}: Props) {
     const {slug} = await params;
-    const {tjeneste, ansatt, maned, fra, dato, tid, antall, sammen, selv, kilde} = await searchParams;
+    const {tjeneste, ansatt, maned, fra, dato, tid, antall, sammen, selv, kilde, tips} = await searchParams;
+    // "Tips en venn": the friend's code from the share link, kept like kilde (only letters and digits)
+    const tipsCode = tips && /^[A-Za-z0-9]{5,12}$/.test(tips) ? tips.toUpperCase() : undefined;
     // "Hvor kommer kundene fra?": from the business page's link, kept in every link on this page
     const source = isBookingSource(kilde) ? kilde : undefined;
 
@@ -141,6 +143,9 @@ export default async function BookingPage({params, searchParams}: Props) {
         }
         if (source) {
             query.set("kilde", source);
+        }
+        if (tipsCode) {
+            query.set("tips", tipsCode);
         }
         return `/${business!.slug}/bestill?${query}`;
     }
@@ -340,7 +345,7 @@ export default async function BookingPage({params, searchParams}: Props) {
                         <BookingForm businessSlug={business.slug} serviceId={service.id} employeeId={chosen.employeeId}
                                      startUtc={chosen.startUtc} date={selected.date} units={units} fullName={me.fullName}
                                      email={me.email} phone={me.phone} businessName={business.name}
-                                     offersOn={offersOn} source={source}/>)}
+                                     offersOn={offersOn} source={source} tipsCode={tipsCode}/>)}
                 </section>
             )}
         </main>

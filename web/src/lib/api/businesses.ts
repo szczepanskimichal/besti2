@@ -140,6 +140,19 @@ export async function rejectBusiness(token: string): Promise<ApiResult> {
 }
 
 // "Anbefalt av …" on /for-bedrifter?verv=CODE: the name of the colleague, or null for an unknown code
+// "Tips en venn": the first name of the customer behind a share link; null = not a usable tip
+export async function getTipsInvite(code: string, businessId: string): Promise<string | null> {
+    if (!/^[A-Za-z0-9]{5,12}$/.test(code)) {
+        return null;
+    }
+    const res = await apiFetch(`/api/tips/${encodeURIComponent(code)}?business=${encodeURIComponent(businessId)}`,
+        { forwardIp: true }).catch(() => null);
+    if (!res?.ok) {
+        return null;
+    }
+    return (await res.json()).firstName ?? null;
+}
+
 export async function getReferrer(code: string): Promise<string | null> {
     if (!/^[A-Za-z0-9]{4,12}$/.test(code)) {
         return null;

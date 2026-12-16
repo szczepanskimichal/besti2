@@ -74,6 +74,9 @@ export default function PrivacyPage() {
                         hilsen du sender med svaret ditt ser bare den som inviterte. Bedriften ser ingen av delene.</li>
                     <li><strong>Stempelkort og «Mitt BESTI-år»:</strong> regnes ut fra timene du har hatt. Vi lagrer bare
                         når en bedrift har gitt deg belønningen.</li>
+                    <li><strong>Tips en venn:</strong> deler du lenken din og en venn bestiller via den, lagrer vi at
+                        dere hører sammen hos den bedriften, så begge får et stempel. Vennen ser bare fornavnet ditt.
+                        Det slettes med timen eller når en av dere sletter kontoen.</li>
                     <li><strong>Bedriftens kundekort:</strong> bedriften ser en oversikt over dine timer hos den (antall
                         besøk, «møtte ikke», neste time) og kan skrive et eget notat om deg, for eksempel «liker kort på
                         sidene». Notatet ser bare bedriften og de ansatte den har gitt egen innlogging. Bedriften er

@@ -19,5 +19,6 @@ public static class PanelEndpoints
         group.MapPanelCustomerEndpoints();
         group.MapPanelStaffEndpoints();
         group.MapPanelMessageEndpoints();
+        group.MapPanelFeedbackEndpoints();
     }
 }

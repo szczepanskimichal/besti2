@@ -450,3 +450,8 @@
     color: #9ff5dc;
     font-weight: 600;
 }
+
+/* "Avbestill hele den faste timen": its own line under Avbestill, with some air */
+.seriesCancel {
+    margin-top: 12px;
+}

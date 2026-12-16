@@ -7,6 +7,7 @@ export const bookingSourceLabels: Record<string, string> = {
     epost: "E-post og meldinger",
     tilbud: "Tilbud på e-post",
     besti: "Søk på BESTI",
+    venn: "Tips fra en venn",
 };
 
 export function isBookingSource(value: string | undefined | null): value is string {

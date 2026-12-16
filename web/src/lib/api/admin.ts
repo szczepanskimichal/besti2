@@ -26,6 +26,28 @@ export function getAdminBusiness(token: string, id: string): Promise<AdminBusine
     return adminGet(`/api/admin/businesses/${encodeURIComponent(id)}`, token);
 }
 
+// "Gi oss tilbakemelding" from the businesses
+export type AdminFeedback = {
+    id: string;
+    businessId: string;
+    businessName: string;
+    fromEmail: string;
+    text: string;
+    hasScreenshot: boolean;
+    page: string | null;
+    createdUtc: string;
+    handledUtc: string | null;
+};
+
+export function getAdminFeedback(token: string): Promise<AdminFeedback[] | null> {
+    return adminGet("/api/admin/tilbakemeldinger", token);
+}
+
+export async function setFeedbackHandled(token: string, id: string, handled: boolean): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/admin/tilbakemeldinger/${encodeURIComponent(id)}/behandlet${handled ? "" : "?angre=true"}`,
+        { method: "POST", token }));
+}
+
 export function getAdminReviews(token: string): Promise<AdminReview[] | null> {
     return adminGet("/api/admin/reviews", token);
 }

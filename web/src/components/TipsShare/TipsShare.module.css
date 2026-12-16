@@ -1,0 +1,52 @@
+/* "Tips en venn": a small block under the stamp card, same mint pills as the other share buttons */
+.tips {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(114, 214, 189, 0.25);
+}
+
+.title {
+    margin: 0 0 4px;
+    color: #bff8e8;
+    font: 700 1rem var(--font-heading);
+}
+
+.text {
+    margin: 0 0 10px;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1.5px solid rgba(114, 214, 189, 0.7);
+    border-radius: 999px;
+    background: rgba(3, 15, 22, 0.6);
+    color: #e9fffa;
+    font: 600 0.9375rem var(--font-heading);
+    box-shadow: 0 0 10px rgba(114, 214, 189, 0.25);
+    cursor: pointer;
+}
+
+.button img {
+    width: 18px;
+    height: 18px;
+}
+
+.earned {
+    margin: 10px 0 0;
+    color: #9ff5dc;
+    font-weight: 600;
+    font-size: 0.9375rem;
+}

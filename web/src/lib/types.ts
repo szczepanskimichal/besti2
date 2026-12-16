@@ -87,6 +87,7 @@ export type BusinessDetails = {
     suspendedReason?: string | null; // only in the panel: BESTI has closed the page, and why
     joinedUtc: string | null; // when the business went live on BESTI ("Ny på Besti" the first week)
     isDemo?: boolean; // BESTI's example page: a banner, and booking is turned off
+    googleReviewUrl?: string | null; // only in the panel: the Google review link customers get after a visit
 };
 
 // "Forslag for din bransje" in the panel: a ready service the owner can add with one click
@@ -125,6 +126,7 @@ export type CreateBookingInput = {
     note?: string;
     units?: number; // "Per time" services: how many hours in a row
     source?: string; // "Hvor kommer kundene fra?" (lib/bookingSources)
+    tipsCode?: string; // "Tips en venn": the code from a friend's share link
 };
 
 export type PanelBooking = {
@@ -148,6 +150,7 @@ export type PanelBooking = {
     canMessage: boolean; // booked with a customer account: "Meldinger" works
     attendance: Attendance; // "Bekreft at du kommer"
     waitlistCount: number; // not answered yet: customers on the venteliste that day
+    seriesWeeks: number | null; // "Fast time": every N weeks (null = a single visit)
 };
 
 // BESTI sammen seen by the business: places, how many said yes, until when; open = more may still join
@@ -192,6 +195,8 @@ export type CustomerBooking = {
     previousStartUtc: string | null; // set while the business waits for the customer to accept a new time
     inviteId: string | null; // BESTI sammen: booked together with friends
     attendance: Attendance; // "Bekreft at du kommer"
+    googleReviewUrl: string | null; // the business's Google review link, shown after the visit
+    seriesWeeks: number | null; // "Fast time": every N weeks (null = a single visit)
 };
 
 // "Bekreft at du kommer": Kommer = the customer said yes, Spurt = asked with the reminder, no answer yet,
@@ -610,6 +615,8 @@ export type LoyaltyCard = {
     stamps: number;
     rewardReady: boolean;
     rewardsGiven: number;
+    tipsCode: string | null; // "Tips en venn": the customer's code for /{businessSlug}?tips={tipsCode}
+    friendStamps: number; // extra stamps from friends who came
 };
 
 export type PanelLoyalty = {

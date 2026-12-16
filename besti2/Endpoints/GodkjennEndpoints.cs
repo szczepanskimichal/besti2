@@ -1,3 +1,4 @@
+using besti2.Application.Loyalty;
 using besti2.Application.Businesses;
 
 namespace besti2.Endpoints;
@@ -28,6 +29,14 @@ public static class GodkjennEndpoints
         {
             var referrer = await referrals.GetReferrerAsync(code, cancellationToken);
             return referrer is null ? Results.NotFound() : Results.Ok(referrer);
+        }).RequireRateLimiting("search");
+
+        // "Tips en venn": the first name of the customer who shared the business page with a friend
+        app.MapGet("/api/tips/{code}", async (string code, Guid business, IFriendTipService tips,
+            CancellationToken cancellationToken) =>
+        {
+            var invite = await tips.GetInviteAsync(code, business, DateTime.UtcNow, cancellationToken);
+            return invite is null ? Results.NotFound() : Results.Ok(invite);
         }).RequireRateLimiting("search");
 
         group.MapPost("/avvis", async (ApproveBusinessRequest request, IBusinessRegistrationService registrationService,
