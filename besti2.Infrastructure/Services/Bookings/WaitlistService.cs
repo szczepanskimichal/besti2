@@ -29,6 +29,10 @@ public class WaitlistService(AppDbContext dbContext, IAvailabilityService availa
         {
             return "Fant ikke tjenesten.";
         }
+        if (await DemoData.IsDemoAsync(dbContext, service.BusinessId, cancellationToken))
+        {
+            return DemoData.NoBookingMessage;
+        }
         if (request.EmployeeId is Guid employeeId
             && !await dbContext.Employees.AnyAsync(e => e.Id == employeeId && e.BusinessId == service.BusinessId,
                 cancellationToken))

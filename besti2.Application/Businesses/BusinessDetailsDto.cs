@@ -34,5 +34,7 @@ public record BusinessDetailsDto(
     // Only in the owner's panel: BESTI has closed the page, and why
     string? SuspendedReason = null,
     // When the business went live on BESTI (approved, or registered for older ones); "Ny på Besti" the first week
-    DateTime? JoinedUtc = null
+    DateTime? JoinedUtc = null,
+    // BESTI's example page: the page shows a banner and booking is turned off
+    bool IsDemo = false
 );

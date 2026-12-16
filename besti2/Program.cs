@@ -155,9 +155,12 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     await DevUserSeeder.SeedAsync(app.Services);
+    using var scope = app.Services.CreateScope();
+    await DemoData.EnsureShowcaseAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), DateTime.UtcNow);
 }
 
-// On the server: bring the database up to date and remove the demo businesses (flags in the server settings)
+// On the server: bring the database up to date, remove the demo businesses (flags in the server settings)
+// and make sure BESTI's example page for businesses exists
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     using var scope = app.Services.CreateScope();
@@ -167,6 +170,7 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     {
         await DemoData.RemoveAsync(dbContext);
     }
+    await DemoData.EnsureShowcaseAsync(dbContext, DateTime.UtcNow);
 }
 
 // First: the visitor's real IP for everything after (rate limiting)

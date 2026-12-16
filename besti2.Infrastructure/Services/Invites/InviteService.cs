@@ -84,6 +84,11 @@ public partial class InviteService(
             return new InviteResult(InviteOutcome.NotFound);
         }
 
+        if (await DemoData.IsDemoAsync(dbContext, service.BusinessId, cancellationToken))
+        {
+            return Invalid(DemoData.NoBookingMessage);
+        }
+
         if (AvailabilityService.VisitMinutes(service, request.Units) is not int minutes)
         {
             return Invalid("Velg en gyldig varighet.");

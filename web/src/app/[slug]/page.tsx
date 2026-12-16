@@ -7,6 +7,7 @@ import { getToken } from "@/lib/auth";
 import { getCategoryLabel } from "@/lib/categories";
 import { formatDate, formatPrice } from "@/lib/format";
 import { isNewOnBesti } from "@/lib/newOnBesti";
+import { privatePage } from "@/lib/site";
 import { weekdays } from "@/lib/weekdays";
 import BusinessLogo from "@/components/BusinessLogo/BusinessLogo";
 import Stars from "@/components/Stars/Stars";
@@ -21,6 +22,7 @@ import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import JsonLd from "@/components/JsonLd/JsonLd";
 import { businessJsonLd } from "@/lib/structuredData";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
+import DemoBanner from "@/components/DemoBanner/DemoBanner";
 
 type Props = {
     params: Promise<{ slug: string }>;
@@ -48,6 +50,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title,
         description,
         alternates: { canonical: `/${business.slug}` },
+        // BESTI's example page is for businesses we send the link to, not for Google
+        ...(business.isDemo ? { robots: privatePage } : {}),
         openGraph: {
             title,
             description,
@@ -113,8 +117,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
 
     return (
         <main className={styles.main}>
-            <JsonLd data={businessJsonLd(business, reviews)}/>
+            {!business.isDemo && <JsonLd data={businessJsonLd(business, reviews)}/>}
             <NextLink href="/" className={styles.back}>← Tilbake til alle bedrifter</NextLink>
+            {business.isDemo && <DemoBanner/>}
 
             <header className={[styles.hero, isNew && styles.heroNew, cover && styles.heroPhoto].filter(Boolean).join(" ")}
                     style={cover ? { backgroundImage: `url("${cover}")` } : undefined}>
@@ -122,7 +127,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                 {isNew && <span className={styles.stamp}>Ny på<br/>BESTI</span>}
                 <div className={styles.top}>
                     <BusinessLogo name={business.name} category={business.category} logoUrl={business.logoUrl} size="large" />
-                    {!me?.isBusiness && <FavoriteButton businessId={business.id} slug={business.slug} saved={saved}/>}
+                    {!me?.isBusiness && !business.isDemo && <FavoriteButton businessId={business.id} slug={business.slug} saved={saved}/>}
                     <ShareButton path={`/${business.slug}`} title={business.name} className={styles.share}
                                  text={`${business.name} i ${business.city} – bestill time på BESTI`}/>
                 </div>
@@ -262,14 +267,19 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                         <h2 className={styles.cardTitle}>Kontakt</h2>
                         <address className={styles.contact}>
                             <span>{business.address}, {business.postalCode} {business.city}</span>
-                            <a
-                                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${business.address}, ${business.postalCode} ${business.city}`)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                Vis vei <CrystalIcon name="kompass"/>
-                            </a>
-                            <a href={`tel:${business.phoneNumber}`}>{business.phoneNumber}</a>
+                            {/* The example page has a made-up address and phone: no directions and no call link */}
+                            {!business.isDemo && (
+                                <>
+                                    <a
+                                        href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${business.address}, ${business.postalCode} ${business.city}`)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Vis vei <CrystalIcon name="kompass"/>
+                                    </a>
+                                    <a href={`tel:${business.phoneNumber}`}>{business.phoneNumber}</a>
+                                </>
+                            )}
                             {business.email && <a href={`mailto:${business.email}`}>{business.email}</a>}
                             {business.website && (
                                 <a href={business.website} target="_blank" rel="noopener noreferrer nofollow">

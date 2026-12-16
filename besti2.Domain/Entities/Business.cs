@@ -89,6 +89,10 @@ public class Business
     // New online bookings are confirmed at once (false = the business presses "Bekreft" on each one)
     public bool AutoConfirm { get; set; }
 
+    // BESTI's own example page (bestiapp.no/besti-demo-studio) for businesses that want to see BESTI before they sign up:
+    // never in the search or the sitemap, and nobody can book there
+    public bool IsDemo { get; set; }
+
     public List<Employee> Employees { get; set; } = new();
     public List<Service> Services { get; set; } = new();
     public List<OpeningHours> OpeningHours { get; set; } = new();

@@ -25,7 +25,7 @@ public class BusinessVerifier(
         var due = nowUtc - CheckEvery;
         // Never checked first (null sorts first), then the oldest
         var businesses = await dbContext.Businesses
-            .Where(b => b.ApprovedUtc != null && (b.VerifiedUtc == null || b.VerifiedUtc < due))
+            .Where(b => b.ApprovedUtc != null && !b.IsDemo && (b.VerifiedUtc == null || b.VerifiedUtc < due))
             .OrderBy(b => b.VerifiedUtc)
             .Take(BatchSize)
             .ToListAsync(cancellationToken);

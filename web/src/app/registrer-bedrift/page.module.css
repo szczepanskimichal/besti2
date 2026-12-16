@@ -38,6 +38,19 @@
     margin-right: 0.3em;
 }
 
+/* "Se en eksempelside": a short line under the welcome, the link in mint */
+.demo {
+    margin: -8px 0 20px;
+    color: var(--color-muted);
+    font: 500 1rem/1.5 var(--font-small);
+    text-align: center;
+}
+
+.demo a {
+    color: var(--color-primary-dark);
+    font-weight: 700;
+}
+
 .error {
     background: linear-gradient(rgba(255, 155, 133, 0.12), rgba(255, 155, 133, 0.12)), var(--color-card-base);
     color: var(--color-danger);
