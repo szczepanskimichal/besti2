@@ -28,12 +28,6 @@
     background: rgba(114, 214, 189, 0.12);
 }
 
-.proMark {
-    display: inline-flex;
-    margin-left: 6px;
-}
-
-/* Phone: the four periods side by side in one row, the Pro badge small in the corner */
 @media (max-width: 599px) {
     /* Phone: the four periods in two rows, full names (michal 2026-11-03) */
     .periods {
@@ -49,13 +43,6 @@
         padding: 0 4px;
         font-size: 0.9375rem;
         white-space: nowrap;
-    }
-    .proMark {
-        position: absolute;
-        top: -12px;
-        right: -4px;
-        margin: 0;
-        transform: scale(0.75);
     }
 
 }
@@ -475,16 +462,6 @@
     box-shadow: 0 0 14px rgba(114, 214, 189, 0.45);
 }
 
-/* "Pro · gratis i beta" under the period buttons when 90 days or 12 months is chosen */
-.proNote {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin: -8px 0 20px;
-    color: var(--color-muted);
-}
-
 /* Mitt år: dark glass card, deep teal bars with a soft glow */
 .glow {
     background: rgba(4, 18, 26, 0.84);
@@ -539,8 +516,8 @@
     font-family: var(--font-small);
 }
 
-/* "Se alt om BESTI Pro": a small link in the same rainbow crystal glass as the BESTI Pro tile in the menu */
-.proMore {
+/* "Se alt som er inkludert": a small link in the same rainbow crystal glass as the "Alt inkludert" tile in the menu */
+.moreNote {
     margin: 32px 0 0;
     color: #e6dcff;
     font: 700 1.125rem var(--font-heading);
@@ -549,18 +526,18 @@
 }
 
 @media (min-width: 768px) {
-    .proMore {
+    .moreNote {
         font-size: 1.375rem;
     }
 }
 
-.proLinkRow {
+.moreLinkRow {
     display: flex;
     justify-content: center;
     margin: 12px 0 0;
 }
 
-.proLink {
+.moreLink {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -579,32 +556,32 @@
     text-shadow: 0 0 8px rgba(201, 176, 255, 0.7);
 }
 
-.proLink::before,
-.proLink::after {
+.moreLink::before,
+.moreLink::after {
     content: "";
     position: absolute;
     z-index: -1;
     pointer-events: none;
 }
 
-.proLink::before {
+.moreLink::before {
     inset: -30%;
     background: var(--pro-iris);
     filter: blur(22px);
     opacity: 0.75;
 }
 
-.proLink::after {
+.moreLink::after {
     inset: 0;
     background: var(--pro-facets);
     filter: blur(4px);
 }
 
-.proLink:hover::before {
+.moreLink:hover::before {
     opacity: 1;
 }
 
-.proLink:focus-visible {
+.moreLink:focus-visible {
     outline: 2px solid #c9b0ff;
     outline-offset: 3px;
 }
@@ -617,15 +594,6 @@
 .tilesNote,
 .tipText {
     max-width: 70ch;
-}
-
-/* Phone, two rows: the Pro badge sits right after the name instead of over the corner */
-@media (max-width: 599px) {
-    .period .proMark {
-        position: static;
-        margin-left: 6px;
-        transform: none;
-    }
 }
 
 /* Mitt år: only every other month has a name, so a name may reach over the empty neighbour ("mar", "mai") */

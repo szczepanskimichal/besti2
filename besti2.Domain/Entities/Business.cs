@@ -66,7 +66,7 @@ public class Business
     // When the last Ukerapport was sent (one per week)
     public DateTime? WeeklyReportSentUtc { get; set; }
 
-    // The owner pressed "Jeg er interessert" for BESTI Pro (so BESTI knows who to ask first)
+    // The owner pressed "Jeg vil være med" for SMS, earlier for BESTI Pro (so BESTI knows who to ask first)
     public DateTime? ProInterestUtc { get; set; }
 
     // "Stempelkort": every N-th visit gives the reward (null = no stamp card). Only visits booked with a

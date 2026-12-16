@@ -1,5 +1,5 @@
-/* BESTI Pro (Ada 2026-11-01, v5): dark glass cards like Del and Stempelkort.
-   Mint = free now, lilac = Pro and what comes later. Titles, buttons and numbers in Syne, sentences in Inter */
+/* Alt inkludert (was BESTI Pro, Ada 2026-11-01, v5): dark glass cards like Del and Stempelkort.
+   Mint = here now, lilac = what comes later. Titles, buttons and numbers in Syne, sentences in Inter */
 .page h1 {
     display: flex;
     align-items: center;
@@ -24,7 +24,7 @@
     gap: 12px;
 }
 
-/* "Prøv alt i Pro gratis i beta": a lit mint frame with the list of Pro tools */
+/* "Verktøy som fyller timene": a lit mint frame with the list of tools */
 .info {
     padding: 14px 16px;
     border: 2px solid #8ff0d6;
@@ -74,12 +74,12 @@
     font: 400 0.9375rem/1.5 var(--font-small);
 }
 
-/* The SMS note at the end of the Pro card: a little air above it */
+/* The SMS note at the end of the tools card: a little air above it */
 .smsNote {
     margin-top: 14px;
 }
 
-/* The price (Ada 2026-11-03): the Pro rainbow crystal glass from globals.css (soft blurred lights, crystal facets,
+/* The price (Ada 2026-11-03): the rainbow crystal glass from globals.css (soft blurred lights, crystal facets,
    a rainbow edge). The number in white Syne (tight, the Syne digits are wide) */
 .price {
     position: relative;
@@ -118,11 +118,6 @@
     align-items: baseline;
     gap: 6px;
     margin: 0;
-}
-.priceBadge {
-    display: inline-flex;
-    align-self: center;
-    margin-right: 12px;
 }
 /* Ada 2026-11-03: one colour, white with a soft glow, so it reads well on the rainbow glass */
 .number {
@@ -197,7 +192,7 @@
     width: 18px;
     height: 18px;
 }
-/* "Kommer": a small lilac pill after the SMS title */
+/* "Kommer": a small lilac pill after the title of what is coming */
 .soon {
     display: inline-flex;
     margin-left: 6px;
@@ -209,33 +204,7 @@
     vertical-align: 2px;
 }
 
-/* "Jeg vil være med": the lit mint pill */
-.button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 46px;
-    padding: 0 24px;
-    border: 2px solid #8ff0d6;
-    border-radius: 999px;
-    background: rgba(80, 225, 190, 0.2);
-    color: #e6fff8;
-    font: 700 1rem var(--font-heading);
-    box-shadow: 0 0 8px rgba(143, 240, 214, 0.6), 0 0 18px rgba(114, 230, 200, 0.3);
-    text-shadow: 0 0 8px rgba(143, 240, 214, 0.6);
-    cursor: pointer;
-}
-.button:hover {
-    background: rgba(80, 225, 190, 0.3);
-}
-.thanks {
-    margin: 0;
-    color: #8ff0d6;
-    font: 600 1rem/1.4 var(--font-heading);
-    text-shadow: 0 0 8px rgba(143, 240, 214, 0.4);
-}
-
-/* "Alltid gratis i BESTI": a big title and every free tool as a mint pill with a check */
+/* "Også inkludert": a big title and every other tool as a mint pill with a check */
 .freeTitle {
     margin: 0;
     color: #8ff0d6;

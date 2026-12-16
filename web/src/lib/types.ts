@@ -350,7 +350,7 @@ export type StatsNumbers = {
 
 export type StatsRow = { name: string; visits: number; revenue: number };
 
-export type StatsTip = { kind: "tips" | "pro"; title: string; text: string; link: string | null };
+export type StatsTip = { kind: "tips"; title: string; text: string; link: string | null };
 
 export type BusinessStats = {
     days: number;

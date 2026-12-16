@@ -369,15 +369,8 @@
 .navTab[aria-current="page"] svg {
     color: var(--color-on-primary);
 }
-.navPro {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    font-size: 0.75rem;
-}
-
-/* BESTI Pro: the last tile across the whole row, lilac (Pro = lilac), icon and name side by side */
-.navProTab {
+/* Alt inkludert: the last tile across the whole row, icon and name side by side */
+.navIncludedTab {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -385,52 +378,52 @@
     flex-direction: row;
     gap: 8px;
     min-height: 44px;
-    /* Ada 2026-11-03: the same rainbow crystal glass as the price on the Pro page */
+    /* Ada 2026-11-03: the same rainbow crystal glass as the price on the "Alt inkludert" page */
     border: 1.5px solid transparent;
     background: linear-gradient(#120f24, #120f24) padding-box, var(--pro-edge) border-box;
     color: #ffffff;
     box-shadow: var(--pro-glow);
     text-shadow: 0 0 8px rgba(201, 176, 255, 0.7);
 }
-.navProTab::before,
-.navProTab::after {
+.navIncludedTab::before,
+.navIncludedTab::after {
     content: "";
     position: absolute;
     z-index: -1;
     pointer-events: none;
 }
-.navProTab::before {
+.navIncludedTab::before {
     inset: -30%;
     background: var(--pro-iris);
     filter: blur(22px);
     opacity: 0.75;
 }
-.navProTab::after {
+.navIncludedTab::after {
     inset: 0;
     background: var(--pro-facets);
     filter: blur(4px);
 }
-.navProTab:hover {
+.navIncludedTab:hover {
     border-color: transparent;
     background: linear-gradient(#120f24, #120f24) padding-box, var(--pro-edge) border-box;
 }
-.navProTab:hover::before {
+.navIncludedTab:hover::before {
     opacity: 1;
 }
-.navProTab svg {
+.navIncludedTab svg {
     color: #ffffff;
 }
-.navProTab[aria-current="page"] {
+.navIncludedTab[aria-current="page"] {
     border-width: 2px;
     border-color: transparent;
     background: linear-gradient(#120f24, #120f24) padding-box, var(--pro-edge) border-box;
     color: #ffffff;
     box-shadow: 0 0 16px rgba(201, 176, 255, 0.6), 0 0 32px rgba(255, 170, 220, 0.3);
 }
-.navProTab[aria-current="page"]::before {
+.navIncludedTab[aria-current="page"]::before {
     opacity: 1;
 }
-.navProTab[aria-current="page"] svg {
+.navIncludedTab[aria-current="page"] svg {
     color: #ffffff;
 }
 
@@ -463,24 +456,8 @@
         min-height: 52px;
         font-size: 1rem;
     }
-    .navPro {
-        position: static;
-    }
 }
 
-
-/* Phone: the Pro badge sits on the tile's top edge, like a sticker, so it never covers the icon */
-.navPro {
-    top: -12px;
-    right: -6px;
-    transform: none;
-}
-@media (min-width: 900px) {
-    .navPro {
-        transform: none;
-    }
-
-}
 /* Colour rule (Ada 2026-10-31): blue = cancel / did not come, the same dark blue pill as Avbestill in Min BESTI */
 .dangerButton {
     min-height: 44px;

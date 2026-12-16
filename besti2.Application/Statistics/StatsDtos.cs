@@ -39,7 +39,7 @@ public record StatsRow(string Name, int Visits, decimal Revenue);
 // WeekStart = the Monday (Oslo) the week starts
 public record StatsWeek(DateOnly WeekStart, int Visits, decimal Revenue);
 
-// Kind: "tips" (something the business can do now, free) or "pro" (comes with BESTI Pro later).
+// Kind: "tips" (something the business can do now).
 // Link = the panel page where it is done
 public record StatsTip(string Kind, string Title, string Text, string? Link);
 

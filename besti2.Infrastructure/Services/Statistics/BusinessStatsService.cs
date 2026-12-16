@@ -123,7 +123,6 @@ public class BusinessStatsService(AppDbContext dbContext) : IBusinessStatsServic
             business.HasCalendarFeed,
             business.AutoConfirm,
             business.FreeCancelHours,
-            Employees: employees,
             business.HasLoyalty);
 
         return new BusinessStatsDto(
@@ -245,8 +244,7 @@ public class BusinessStatsService(AppDbContext dbContext) : IBusinessStatsServic
         return (int)Math.Min(100, Math.Round(100 * booked / open));
     }
 
-    // Short advice from the business's own numbers, the most useful first. Pro is only mentioned for what
-    // it really adds; it never moves a business up in the search
+    // Short advice from the business's own numbers, the most useful first
     private static List<StatsTip> Tips(StatsNumbers numbers, Setup setup, int reviews, int[] weekdays, int? occupancy,
         HashSet<DayOfWeek> openDays)
     {
@@ -350,29 +348,7 @@ public class BusinessStatsService(AppDbContext dbContext) : IBusinessStatsServic
                 "Se alle bestillinger i Google, Apple eller Outlook Kalender.", "/panel/profil"));
         }
 
-        // Pro: at most two, and only what fits this business
-        var pro = new List<StatsTip>();
-        if (numbers.Visits > 0)
-        {
-            pro.Add(new StatsTip("pro", "Hvor kommer kundene fra?",
-                "Med BESTI Pro ser du besøk på siden din og om de kom fra Instagram, Google eller QR-plakaten, " +
-                "og kan laste ned tallene til Excel.", null));
-        }
-
-        if (open.Count > 0 && numbers.Visits >= MinVisitsForRates)
-        {
-            pro.Add(new StatsTip("pro", "Fyll de rolige timene",
-                "Med BESTI Pro kan du lage tilbud for rolige dager og fremheve populære tjenester på siden din.",
-                null));
-        }
-
-        if (setup.Employees >= 3)
-        {
-            pro.Add(new StatsTip("pro", "Flere ansatte og avdelinger",
-                "BESTI Pro samler flere avdelinger og ansatte i ett panel.", null));
-        }
-
-        return [..tips.Take(5), ..pro.Take(2)];
+        return [..tips.Take(5)];
     }
 
     private sealed record Visit(
@@ -394,6 +370,5 @@ public class BusinessStatsService(AppDbContext dbContext) : IBusinessStatsServic
         bool HasCalendarFeed,
         bool AutoConfirm,
         int FreeCancelHours,
-        int Employees,
         bool HasLoyalty);
 }

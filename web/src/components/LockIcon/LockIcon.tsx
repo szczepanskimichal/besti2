@@ -1,4 +1,4 @@
-// A thin padlock (Ada 2026-11-01): marks what is locked until BESTI Pro, like SMS. Colour from the text around it
+// A thin padlock (Ada 2026-11-01): marks what is not here yet, like SMS. Colour from the text around it
 export default function LockIcon({ className, keyhole }: { className?: string; keyhole?: boolean }) {
     return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"

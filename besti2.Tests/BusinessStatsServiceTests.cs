@@ -85,9 +85,9 @@ public class BusinessStatsServiceTests
         Assert.Null(await new BusinessStatsService(db).GetAsync(Guid.NewGuid(), 30, Now));
     }
 
-    // check if a new business gets the setup tips first, and never more than two about Pro
+    // check if a new business gets the setup tips first, at most five, and none about a paid package
     [Fact]
-    public async Task GetAsync_Tips_SetupFirstAndAtMostTwoAboutPro()
+    public async Task GetAsync_Tips_SetupFirstAndAtMostFive()
     {
         await using var db = await CreateSeededDbAsync();
         db.OpeningHours.RemoveRange(db.OpeningHours.Where(o => o.BusinessId == KlippOgStil));
@@ -101,7 +101,8 @@ public class BusinessStatsServiceTests
 
         Assert.Equal("Legg inn åpningstider", stats!.Tips[0].Title);
         Assert.Contains(stats.Tips, t => t.Title == "La kundene bestille selv");
-        Assert.InRange(stats.Tips.Count(t => t.Kind == "pro"), 1, 2);
+        Assert.InRange(stats.Tips.Count, 1, 5);
+        Assert.All(stats.Tips, t => Assert.Equal("tips", t.Kind));
         Assert.Null(stats.OccupancyPercent); // no opening hours
     }
 
