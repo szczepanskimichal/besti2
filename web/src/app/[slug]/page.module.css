@@ -469,6 +469,16 @@
     align-items: center;
 }
 
+/* "Eksempel" on the example reviews of BESTI's example page: a small lilac pill (lilac = not real) */
+.examplePill {
+    margin-left: auto;
+    padding: 1px 9px;
+    border: 1.5px solid #c9bfff;
+    border-radius: 999px;
+    color: #d9d2ff;
+    font: 700 0.8125rem/1.5 var(--font-heading);
+}
+
 .reply {
     margin-top: 8px;
     padding: 8px 12px;

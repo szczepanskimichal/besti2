@@ -21,9 +21,9 @@ public class BusinessSearchService(AppDbContext dbContext, IImageStorage imageSt
         // BESTI sammen ("For hvem?": Meg + en venn): only times when two employees are free together
         persons = Math.Clamp(persons, 1, InviteRules.MaxPersons);
         // Hidden businesses (owner has not confirmed the email yet) are never shown, and neither are
-        // businesses without any service yet (nothing to book, the page would look dead)
+        // businesses without any service yet (nothing to book, the page would look dead) or BESTI's example page
         var query = dbContext.Businesses.AsNoTracking()
-            .Where(b => !b.IsHidden && b.Services.Any(s => !s.IsDeleted));
+            .Where(b => !b.IsHidden && !b.IsDemo && b.Services.Any(s => !s.IsDeleted));
         if (!string.IsNullOrWhiteSpace(category))
         {
             if (!Enum.TryParse<BusinessCategory>(category, ignoreCase: true, out var parsedCategory)
@@ -319,7 +319,7 @@ public class BusinessSearchService(AppDbContext dbContext, IImageStorage imageSt
     {
         return await dbContext.Businesses
             .AsNoTracking()
-            .Where(b => !b.IsHidden && b.Services.Any(s => !s.IsDeleted))
+            .Where(b => !b.IsHidden && !b.IsDemo && b.Services.Any(s => !s.IsDeleted))
             .Select(b => b.City)
             .Distinct()
             .OrderBy(city => city)

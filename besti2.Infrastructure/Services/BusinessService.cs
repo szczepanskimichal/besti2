@@ -80,7 +80,8 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
                 b.LoyaltyVisits,
                 b.LoyaltyReward,
                 includeHidden ? b.SuspendedReason : null,
-                b.ApprovedUtc ?? b.CreatedUtc))
+                b.ApprovedUtc ?? b.CreatedUtc,
+                b.IsDemo))
             .FirstOrDefaultAsync(cancellationToken);
 
         return business is null

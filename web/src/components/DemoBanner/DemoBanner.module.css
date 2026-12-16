@@ -1,0 +1,103 @@
+/* The example page banner: a lit lilac frame (lilac = not a real booking), the button in the main mint */
+.banner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 20px;
+    padding: 16px;
+    border: 2px solid #c9bfff;
+    border-radius: 20px;
+    background: rgba(150, 128, 255, 0.12);
+    box-shadow: 0 0 12px rgba(201, 191, 255, 0.35), inset 0 0 12px rgba(201, 191, 255, 0.12);
+    text-align: center;
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #d9d2ff;
+    font: 700 1.25rem/1.3 var(--font-heading);
+    text-shadow: 0 0 10px rgba(201, 191, 255, 0.45);
+}
+
+.text {
+    max-width: 52ch;
+    margin: 0;
+    color: #e6f7f2;
+    font: 500 1rem/1.5 var(--font-small);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 24px;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    background: var(--btn-main-bg);
+    box-shadow: var(--neon-glow);
+    color: var(--color-on-primary);
+    font: 700 1rem var(--font-heading);
+    text-decoration: none;
+}
+
+.button:hover {
+    background: var(--btn-main-hover-bg);
+    box-shadow: var(--neon-glow-hover);
+}
+
+@media (min-width: 768px) {
+    .banner {
+        padding: 18px 24px 20px;
+    }
+}
+
+.credit {
+    margin: 0;
+    color: var(--color-muted);
+    font: 400 0.8125rem var(--font-small);
+}
+
+/* The bottom bar: dark glass with a lilac top line, centred and never wider than the page */
+.barSpace {
+    height: 84px;
+}
+
+.bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1.5px solid rgba(201, 191, 255, 0.6);
+    background: rgba(8, 10, 26, 0.88);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 -6px 20px rgba(150, 128, 255, 0.18);
+}
+
+.barText {
+    color: #e4ddff;
+    font: 700 1rem var(--font-heading);
+}
+
+.barButton {
+    min-height: 42px;
+    padding: 0 20px;
+    white-space: nowrap;
+}
+
+/* Very narrow phones: only the button */
+@media (max-width: 359px) {
+    .barText {
+        display: none;
+    }
+}

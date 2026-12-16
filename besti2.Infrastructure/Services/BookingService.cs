@@ -53,6 +53,11 @@ public class BookingService(
             return new CreateBookingResult(CreateBookingOutcome.NotFound);
         }
 
+        if (await DemoData.IsDemoAsync(dbContext, service.BusinessId, cancellationToken))
+        {
+            return new CreateBookingResult(CreateBookingOutcome.Invalid, Error: DemoData.NoBookingMessage);
+        }
+
         if (AvailabilityService.VisitMinutes(service, request.Units) is not int minutes)
         {
             return new CreateBookingResult(CreateBookingOutcome.Invalid, Error: "Velg en gyldig varighet.");

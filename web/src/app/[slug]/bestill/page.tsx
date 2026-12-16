@@ -14,6 +14,7 @@ import styles from "./page.module.css";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
 import { isInsideFreeCancel } from "@/lib/freeCancel";
+import DemoBanner from "@/components/DemoBanner/DemoBanner";
 
 // The biggest group the API takes (InviteRules.MaxPersons)
 const MAX_PERSONS = 8;
@@ -141,6 +142,7 @@ export default async function BookingPage({params, searchParams}: Props) {
     return (
         <main className={styles.main}>
             <NextLink href={`/${business.slug}`} className={styles.back}>← Tilbake til {business.name}</NextLink>
+            {business.isDemo && <DemoBanner/>}
 
             <h1 className={styles.title}>Bestill {service.name}</h1>
             <p className={styles.muted}>

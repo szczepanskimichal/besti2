@@ -449,6 +449,9 @@ namespace besti2.Infrastructure.Persistence.Migrations
                     b.Property<int>("FreeCancelHours")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsHidden")
                         .HasColumnType("bit");
 
@@ -548,6 +551,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                             Description = "Hårklipp og farging for hele familien.",
                             Email = "post@klippogstil.example",
                             FreeCancelHours = 24,
+                            IsDemo = false,
                             IsHidden = false,
                             Latitude = 59.911810000000003,
                             Longitude = 10.746460000000001,
@@ -569,6 +573,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                             Description = "Befaring og oppussing av bad og kjøkken.",
                             Email = "kontakt@fjordbygg.example",
                             FreeCancelHours = 24,
+                            IsDemo = false,
                             IsHidden = false,
                             Latitude = 60.396120000000003,
                             Longitude = 5.3255299999999997,
@@ -590,6 +595,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                             Description = "Klassisk massasje og hot stone i Trondheim sentrum.",
                             Email = "time@nordlysmassasje.example",
                             FreeCancelHours = 24,
+                            IsDemo = false,
                             IsHidden = false,
                             Latitude = 63.429519999999997,
                             Longitude = 10.395160000000001,
