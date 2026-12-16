@@ -614,3 +614,12 @@ export type MyYear = {
     months: number[];
     years: number[];
 };
+
+// "Tilbud": a business the customer said yes to offers by e-mail from
+export type OfferConsent = {
+    businessId: string;
+    businessName: string;
+    businessSlug: string;
+    city: string;
+    createdUtc: string;
+};

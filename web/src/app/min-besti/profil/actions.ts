@@ -1,7 +1,7 @@
 "use server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { changeMyPassword, deleteMyAccount, getMe, login, updateMyProfile } from "@/lib/api";
+import { changeMyPassword, deleteMyAccount, getMe, login, setOfferConsent, updateMyProfile } from "@/lib/api";
 import { getToken, setToken, TOKEN_COOKIE } from "@/lib/auth";
 import type { FormState } from "@/lib/formState";
 
@@ -60,4 +60,14 @@ export async function deleteAccountAction(_previous: ProfileFormState, formData:
     const cookieStore = await cookies();
     cookieStore.delete(TOKEN_COOKIE);
     redirect("/konto-slettet");
+}
+
+// "Meld av" under "Tilbud på e-post": no more offers from that business
+export async function stopOffersAction(formData: FormData) {
+    const token = await tokenOrLogin();
+    const businessId = String(formData.get("businessId") ?? "");
+    if (/^[0-9a-f-]{36}$/i.test(businessId)) {
+        await setOfferConsent(token, businessId, false);
+    }
+    redirect("/min-besti/profil?tilbud=av#tilbud");
 }

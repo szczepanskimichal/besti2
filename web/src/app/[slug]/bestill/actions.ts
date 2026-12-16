@@ -30,8 +30,8 @@ export async function createBookingAction(_previous: FormState, formData: FormDa
         customerName: "",
         customerPhone: String(formData.get("customerPhone") ?? ""),
         customerEmail: "",
-        // No newsletter yet: nobody sends one, so nobody is asked (see Personvern)
-        marketingConsent: false,
+        // "Ja, send meg tilbud": the box is never ticked in advance (markedsføringsloven § 15)
+        marketingConsent: formData.get("offers") === "on",
         note: String(formData.get("note") ?? ""),
         units,
     }, token);
@@ -43,6 +43,7 @@ export async function createBookingAction(_previous: FormState, formData: FormDa
             values: {
                 customerPhone: String(formData.get("customerPhone") ?? ""),
                 note: String(formData.get("note") ?? ""),
+                offers: formData.get("offers") === "on" ? "on" : "",
             },
         };
     }
