@@ -1,4 +1,4 @@
-import type {CreateBookingInput, CustomerBooking, NewTime, RebookReminder, WaitlistEntry} from "@/lib/types";
+import type {AttendanceVisit, CreateBookingInput, CustomerBooking, NewTime, RebookReminder, WaitlistEntry} from "@/lib/types";
 import {apiFetch, toResult, type ApiResult} from "./client";
 
 // The customer's bookings: book, Min Besti, cancel, answer a new time
@@ -51,6 +51,27 @@ export async function answerNewTime(token: string, accept: boolean): Promise<Api
 
 export async function answerMyNewTime(token: string, bookingId: string, accept: boolean): Promise<ApiResult> {
     return toResult(await apiFetch(`/api/me/bookings/${bookingId}/ny-tid`, { method: "POST", token, body: { accept } }));
+}
+
+// "Bekreft at du kommer": the visit behind the link in the reminder e-mail (null = not valid any more)
+export async function getAttendance(token: string): Promise<AttendanceVisit | null> {
+    const res = await apiFetch(`/api/kommer?${new URLSearchParams({ token })}`, { forwardIp: true });
+    if (res.status === 404) {
+        return null;
+    }
+    if (!res.ok) {
+        throw new Error(`Kunne ikke hente timen (${res.status})`);
+    }
+    return res.json();
+}
+
+// "Ja, jeg kommer": from the link (token) or from Min BESTI (logged in)
+export async function confirmAttendance(token: string): Promise<ApiResult> {
+    return toResult(await apiFetch("/api/kommer", { method: "POST", body: { token }, forwardIp: true }));
+}
+
+export async function confirmMyAttendance(token: string, bookingId: string): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/me/bookings/${bookingId}/kommer`, { method: "POST", token }));
 }
 
 // "Si fra hvis det blir ledig": wait for a free time with this service that day (employeeId null = anyone)

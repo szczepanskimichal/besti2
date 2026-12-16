@@ -192,6 +192,13 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("AttendanceConfirmedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AttendanceTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<DateTime>("CreatedUtc")
                         .HasColumnType("datetime2");
 
@@ -277,6 +284,8 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(30)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AttendanceTokenHash");
 
                     b.HasIndex("CustomerUserId");
 

@@ -2325,3 +2325,52 @@ a.breakTime,
     gap: 6px;
     text-decoration: none;
 }
+
+/* "Bekreft at du kommer": mint = the customer said yes, lavender = asked, no answer yet (waiting) */
+.attendYes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0 0;
+    color: #9ff5dc;
+    font-weight: 600;
+}
+.attendNo {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border: 1.5px solid rgba(201, 191, 255, 0.6);
+    border-radius: 14px;
+    background: rgba(150, 128, 255, 0.12);
+    box-shadow: 0 0 10px rgba(201, 191, 255, 0.25);
+    color: #e6e0ff;
+    line-height: 1.45;
+}
+.attendNo p {
+    margin: 0;
+}
+.attendNo p + p {
+    margin-top: 6px;
+    color: #cfc8f5;
+}
+.attendNo strong {
+    color: #ffffff;
+}
+.attendNo a {
+    color: #e6e0ff;
+}
+/* In the calendar block: a small lavender "?" next to the stamp */
+.notAnswered {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 3px;
+    border-radius: 50%;
+    background: rgba(150, 128, 255, 0.24);
+    box-shadow: 0 0 8px rgba(201, 191, 255, 0.75);
+    color: #e6e0ff;
+    font: 800 0.6875rem/1 var(--font-heading);
+    vertical-align: -3px;
+}

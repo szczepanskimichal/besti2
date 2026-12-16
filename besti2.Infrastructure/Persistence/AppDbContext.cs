@@ -282,6 +282,10 @@ public class AppDbContext : IdentityDbContext<AppUser>
             e.Property(x => x.CustomerNote).HasMaxLength(500);
             e.Property(x => x.NewTimeTokenHash).HasMaxLength(64);
             e.HasIndex(x => x.NewTimeTokenHash);
+            e.Property(x => x.AttendanceTokenHash).HasMaxLength(64);
+            e.HasIndex(x => x.AttendanceTokenHash);
+            e.Property(x => x.AttendanceConfirmedUtc)
+                .HasConversion(v => v, v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
             e.Property(x => x.PreviousStartUtc)
                 .HasConversion(v => v, v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
             e.Property(x => x.StartUtc)

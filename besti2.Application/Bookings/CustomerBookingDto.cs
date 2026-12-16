@@ -18,5 +18,6 @@ public record CustomerBookingDto(
     string BusinessPhone, // after the free-cancel deadline the customer calls the business
     int FreeCancelHours,
     DateTime? PreviousStartUtc = null, // set while a moved visit waits for the customer's answer
-    Guid? InviteId = null // BESTI sammen: booked together with a friend
+    Guid? InviteId = null, // BESTI sammen: booked together with a friend
+    string? Attendance = null // "Bekreft at du kommer": Kommer, Spurt (asked, no answer yet) or null
 );

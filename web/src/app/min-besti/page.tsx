@@ -8,7 +8,7 @@ import { bookingsToReview, upcomingBookings } from "@/lib/minBesti";
 import { canCancelOnline } from "@/lib/freeCancel";
 import type { CustomerBooking, RebookReminder } from "@/lib/types";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
-import { answerMyNewTimeAction, leaveWaitlistAction, removeRebookReminderAction, shareInviteAgainAction } from "./actions";
+import { answerMyNewTimeAction, confirmMyAttendanceAction, leaveWaitlistAction, removeRebookReminderAction, shareInviteAgainAction } from "./actions";
 import { withdrawInviteAction } from "../invitasjon/actions";
 import CancelBookingForm from "./CancelBookingForm";
 import Countdown, { FreeCancelLeft } from "./Countdown";
@@ -80,6 +80,14 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
                 <p className={styles.error} role="alert">
                     Svaret kunne ikke lagres. Timen kan allerede være endret eller ha startet.
                 </p>
+            )}
+            {feil === "kommer" && (
+                <p className={styles.error} role="alert">
+                    Svaret kunne ikke lagres. Timen kan allerede være endret eller ha startet.
+                </p>
+            )}
+            {svar === "kommer" && (
+                <p className={styles.muted} role="status">Takk! Bedriften ser nå at du kommer.</p>
             )}
             {svar === "godtatt" && (
                 <p className={styles.muted} role="status">Takk! Vi har gitt beskjed til bedriften.</p>
@@ -175,6 +183,7 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
                                     <p className={mine.service}>
                                         <CrystalIcon name="stjerne"/> {booking.serviceName} hos {booking.employeeName}
                                     </p>
+                                    <AttendanceRow booking={booking}/>
                                     {booking.inviteId && together.has(booking.inviteId) && others(together.get(booking.inviteId)!.names) && (
                                         <p className={styles.muted}>
                                             <PersonsIcon persons={2}/> Sammen med {others(together.get(booking.inviteId)!.names)}
@@ -318,6 +327,27 @@ function rebookSuggestions(reminders: RebookReminder[], visits: CustomerBooking[
             bookHref: `/${reminder.businessSlug}/bestill?${query}`,
         }];
     });
+}
+
+// "Bekreft at du kommer": the question from the reminder the day before, answered with one tap; afterwards a
+// small mint check, so the customer sees the business knows
+function AttendanceRow({ booking }: { booking: CustomerBooking }) {
+    if (booking.status !== "Bekreftet") {
+        return null;
+    }
+    if (booking.attendance === "Kommer") {
+        return <p className={mine.attending}><CrystalIcon name="tommel"/> Du har sagt at du kommer</p>;
+    }
+    if (booking.attendance !== "Spurt") {
+        return null;
+    }
+    return (
+        <form action={confirmMyAttendanceAction} className={mine.attendAsk}>
+            <input type="hidden" name="bookingId" value={booking.id}/>
+            <span>Kommer du?</span>
+            <SubmitButton className={mine.movedYes} pendingText="Lagrer…">Ja, jeg kommer</SubmitButton>
+        </form>
+    );
 }
 
 // A visit the business moved: the change in short and the two answers. The rest of the card

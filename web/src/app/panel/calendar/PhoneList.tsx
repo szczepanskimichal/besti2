@@ -4,6 +4,7 @@ import type { OpeningHours } from "@/lib/types";
 import PersonsIcon, { personsFor } from "@/components/PersonsIcon/PersonsIcon";
 import { customerLabel } from "@/lib/bookingStatus";
 import PendingBadge, { OkStamp } from "../PendingBadge";
+import { asksAttendance } from "./AttendanceNote";
 import styles from "../page.module.css";
 import calendar from "../calendar.module.css";
 import { type Column, type Href, type BlockHref, blockLabel, blockHoursOn } from "./calendarLayout";
@@ -66,7 +67,10 @@ export default function PhoneList({ columns, hrefFor, blockHref, always = false,
                                         </span>
                                     </span>
                                     <span className={calendar.cardBody}>
-                                        <span className={calendar.cardWho}><PersonsIcon persons={personsFor(booking)}/>{customerLabel(booking)}</span>
+                                        <span className={calendar.cardWho}>
+                                            <PersonsIcon persons={personsFor(booking)}/>{customerLabel(booking)}
+                                            {asksAttendance(booking) && <span className={calendar.notAnswered} aria-label="Har ikke svart på «Kommer du?»" title="Har ikke svart på «Kommer du?»">?</span>}
+                                        </span>
                                         <span className={calendar.service}><CrystalIcon name="stjerne"/> {booking.serviceName}</span>
                                     </span>
                                     <span className={calendar.cardStamp}>

@@ -1,0 +1,37 @@
+/* "Ledig i dag": the choices on the left, the story picture on the right (under on a phone) */
+.layout {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+}
+@media (min-width: 900px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr) 340px;
+    }
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 18px;
+}
+
+.howTo {
+    margin: 0 0 18px;
+    padding-left: 22px;
+    color: #cfe9e2;
+    line-height: 1.5;
+}
+
+/* The picture as it will look on the phone: rounded like a story, with the mint glow of the panel cards */
+.preview img {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 22px;
+    border: 2px solid rgba(166, 242, 221, 0.5);
+    box-shadow: 0 0 24px rgba(114, 214, 189, 0.35);
+}

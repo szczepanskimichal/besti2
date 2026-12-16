@@ -1,14 +1,18 @@
+using besti2.Application.Bookings;
 using besti2.Application.Common;
 using besti2.Application.Customers;
 using besti2.Domain.Entities;
+using besti2.Domain.Enums;
 using besti2.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace besti2.Infrastructure.Services;
 
-// "Importer kunder": customers from the business's old system go into Kunder.
+// "Importer kunder": customers from the business's old system go into Kunder, and with them the coming visits
+// ("Flytt til BESTI på én kveld"), so the calendar is complete from the first day.
 // Nobody gets an e-mail or SMS, and no account is made: the business is the data controller of its own list
-public class CustomerImportService(AppDbContext dbContext) : ICustomerImportService
+// bookingService: saves the visits (left out in tests that only import customers)
+public class CustomerImportService(AppDbContext dbContext, IBookingService? bookingService = null) : ICustomerImportService
 {
     // One file at a time; a bigger list is split in more files
     public const int MaxRows = 5000;
@@ -150,6 +154,8 @@ public class CustomerImportService(AppDbContext dbContext) : ICustomerImportServ
             }
         }
 
+        var visits = await PlanVisitsAsync(businessId, rows, request, problems, cancellationToken);
+
         if (imported.Count + newCustomers.Count > MaxTotal)
         {
             return (null, $"Dere kan ha maks {MaxTotal} importerte kunder. Ta kontakt med oss hvis dere trenger flere.");
@@ -170,8 +176,146 @@ public class CustomerImportService(AppDbContext dbContext) : ICustomerImportServ
             }
         }
 
+        var added = visits.Planned.Count;
+        var taken = visits.Taken;
+        if (request.Save && bookingService is not null)
+        {
+            added = 0;
+            foreach (var visit in visits.Planned)
+            {
+                // A visit the business adds itself: confirmed, no e-mail to the customer, no reminder
+                var result = await bookingService.CreateByBusinessAsync(businessId, new CreateManualBookingRequest(
+                    visit.ServiceId, visit.EmployeeId, visit.Date, visit.Time, visit.Name, visit.Phone, visit.Email,
+                    null, SendConfirmation: false), cancellationToken);
+                switch (result.Outcome)
+                {
+                    case CreateBookingOutcome.Created:
+                        added++;
+                        break;
+                    case CreateBookingOutcome.SlotTaken:
+                        taken++;
+                        break;
+                    default:
+                        AddProblem(problems, visit.Line, result.Error ?? "Timen kunne ikke legges inn.");
+                        break;
+                }
+            }
+        }
+
         return (new CustomerImportResultDto(request.Save, newCustomers.Count, existing, duplicates, skipped,
-            newNotes.Count, problems), null);
+            newNotes.Count, problems, added, taken, visits.Past,
+            visits.UnknownServices, visits.UnknownEmployees), null);
+    }
+
+    private sealed record PlannedVisit(int Line, string Name, string Phone, string? Email, DateOnly Date,
+        TimeOnly Time, Guid ServiceId, Guid EmployeeId);
+
+    private sealed record VisitPlan(List<PlannedVisit> Planned, int Taken, int Past,
+        List<string> UnknownServices, List<string> UnknownEmployees);
+
+    // The coming visits in the file: which service and employee, and whether the time is still free.
+    // Names the business has not matched yet are listed instead (UnknownServices / UnknownEmployees)
+    private async Task<VisitPlan> PlanVisitsAsync(Guid businessId, IReadOnlyList<CustomerImportRow> rows,
+        CustomerImportRequest request, List<CustomerImportProblem> problems, CancellationToken cancellationToken)
+    {
+        var planned = new List<PlannedVisit>();
+        var unknownServices = new List<string>();
+        var unknownEmployees = new List<string>();
+        int taken = 0, past = 0;
+        if (!rows.Any(r => !string.IsNullOrWhiteSpace(r.Date) || !string.IsNullOrWhiteSpace(r.Time)))
+        {
+            return new VisitPlan(planned, taken, past, unknownServices, unknownEmployees);
+        }
+
+        var services = await dbContext.Services.AsNoTracking()
+            .Where(s => s.BusinessId == businessId && !s.IsDeleted)
+            .ToListAsync(cancellationToken);
+        var employees = await dbContext.Employees.AsNoTracking()
+            .Where(e => e.BusinessId == businessId && !e.IsDeleted)
+            .ToListAsync(cancellationToken);
+        var serviceMap = request.ServiceMap ?? new Dictionary<string, Guid>();
+        var employeeMap = request.EmployeeMap ?? new Dictionary<string, Guid>();
+        var nowUtc = DateTime.UtcNow;
+
+        // Visits already in the calendar, and those planned from the file, per employee
+        var busy = (await dbContext.Bookings.AsNoTracking()
+                .Where(b => b.Service.BusinessId == businessId && b.Status != BookingStatus.Avlyst
+                            && b.EndUtc > nowUtc)
+                .Select(b => new { b.EmployeeId, b.StartUtc, b.EndUtc })
+                .ToListAsync(cancellationToken))
+            .Select(b => (b.EmployeeId, b.StartUtc, b.EndUtc))
+            .ToList();
+
+        foreach (var row in rows)
+        {
+            if (ImportedAppointment.Parse(row.Date, row.Time, out var error) is not var (date, time))
+            {
+                if (error is not null)
+                {
+                    AddProblem(problems, row.Line, error);
+                }
+
+                continue;
+            }
+
+            var name = Clean(row.Name);
+            var phone = NormalizePhone(row.Phone);
+            if (name is null || phone is null)
+            {
+                continue; // already told: no name or no valid phone
+            }
+
+            var startUtc = SlotCalculator.ToUtc(date, time);
+            if (startUtc <= nowUtc)
+            {
+                past++;
+                continue;
+            }
+
+            var serviceKey = ImportedAppointment.Key(row.Service);
+            var service = services.FirstOrDefault(s => ImportedAppointment.Key(s.Name) == serviceKey)
+                          ?? (serviceMap.TryGetValue(serviceKey, out var serviceId)
+                              ? services.FirstOrDefault(s => s.Id == serviceId)
+                              : null)
+                          ?? (serviceKey.Length == 0 && services.Count == 1 ? services[0] : null);
+            var employeeKey = ImportedAppointment.Key(row.Employee);
+            var employee = employees.FirstOrDefault(e => employeeKey.Length > 0
+                                                         && (ImportedAppointment.Key(e.Name) == employeeKey
+                                                             || ImportedAppointment.Key($"{e.Name} {e.LastName}") == employeeKey))
+                           ?? (employeeMap.TryGetValue(employeeKey, out var employeeId)
+                               ? employees.FirstOrDefault(e => e.Id == employeeId)
+                               : null)
+                           ?? (employees.Count == 1 ? employees[0] : null);
+            if (service is null || employee is null)
+            {
+                if (service is null && !unknownServices.Contains(serviceKey))
+                {
+                    unknownServices.Add(serviceKey);
+                }
+
+                if (employee is null && !unknownEmployees.Contains(employeeKey))
+                {
+                    unknownEmployees.Add(employeeKey);
+                }
+
+                continue;
+            }
+
+            var endUtc = startUtc.AddMinutes(service.DurationMinutes);
+            if (busy.Any(b => b.EmployeeId == employee.Id && b.StartUtc < endUtc && b.EndUtc > startUtc))
+            {
+                taken++;
+                continue;
+            }
+
+            busy.Add((employee.Id, startUtc, endUtc));
+            var email = Clean(row.Email);
+            planned.Add(new PlannedVisit(row.Line, name.Length > 100 ? name[..100].TrimEnd() : name, phone,
+                email is not null && email.Contains('@') && !email.Contains(' ') && email.Length <= 250 ? email : null,
+                date, time, service.Id, employee.Id));
+        }
+
+        return new VisitPlan(planned, taken, past, unknownServices, unknownEmployees);
     }
 
     public async Task<bool> RemoveAsync(Guid businessId, string key, CancellationToken cancellationToken = default)
