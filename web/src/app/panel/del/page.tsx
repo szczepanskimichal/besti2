@@ -7,11 +7,10 @@ import { getToken } from "@/lib/auth";
 import { SITE_URL } from "@/lib/site";
 import CopyButton from "@/components/CopyButton/CopyButton";
 import LockIcon from "@/components/LockIcon/LockIcon";
-import ProBadge from "@/components/ProBadge/ProBadge";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import PanelNav from "../PanelNav";
 import panel from "../page.module.css";
-import { smsProInterestAction } from "./actions";
+import { smsInterestAction } from "./actions";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -35,7 +34,7 @@ function Steps({ items }: { items: ReactNode[] }) {
 // "Del og få kunder" (Ada 2026-11-01): the dark glass look of the other panel pages. The link in a glowing mint
 // field on top, the QR code in a white box with a mint neon frame, ready texts in dark fields with a Kopier pill
 type SharePageProps = {
-    searchParams: Promise<{ pro?: string; feil?: string }>;
+    searchParams: Promise<{ sms?: string; feil?: string }>;
 };
 
 export default async function SharePage({ searchParams }: SharePageProps) {
@@ -150,25 +149,25 @@ export default async function SharePage({ searchParams }: SharePageProps) {
                     <p className={styles.text}>Send den på e-post til kundene dine, eller legg den i en story.</p>
                     <p className={styles.ready}>{message}</p>
                     <CopyButton text={message} label="Kopier meldingen" className={`${styles.pill} ${styles.pillLit}`}/>
-                    {/* SMS from BESTI costs money per message: shown, but locked until Pro, with a way to say "I want it" */}
-                    <div className={styles.proBox}>
-                        <p className={styles.proTitle}>
-                            <ProBadge short/> SMS kun i BESTI Pro <LockIcon className={styles.lock} keyhole/>
+                    {/* SMS from BESTI is not built yet: shown, but locked until it comes, with a way to say "I want it" */}
+                    <div className={styles.smsBox}>
+                        <p className={styles.smsTitle}>
+                            SMS kommer snart <LockIcon className={styles.lock} keyhole/>
                         </p>
                         <p className={styles.text}>
                             Send meldingen som SMS til alle kundene dine med ett trykk, rett fra BESTI.
                         </p>
                         <button type="button" className={`${styles.pill} ${styles.locked}`} disabled
-                                aria-label="Send som SMS (låst, kommer i BESTI Pro)">
+                                aria-label="Send som SMS (kommer snart)">
                             <LockIcon className={styles.lock}/> Send som SMS
                         </button>
                         <p className={styles.small}>
-                            SMS betales per melding, i tillegg til Pro, og du bestemmer selv et tak per måned. Derfor er den låst i beta. Vil du ha det? Trykk under, så sier vi fra når det starter.
+                            SMS betales per melding, og du bestemmer selv et tak per måned. Vil du ha det? Trykk under, så sier vi fra når det starter.
                         </p>
-                        {stats?.proInterest || query.pro ? (
+                        {stats?.proInterest || query.sms ? (
                             <p className={styles.thanks} role="status">Takk! Vi sier fra når det er klart.</p>
                         ) : (
-                            <form action={smsProInterestAction}>
+                            <form action={smsInterestAction}>
                                 <SubmitButton className={`${styles.pill} ${styles.pillLit}`} pendingText="Sender …">
                                     Jeg vil være med
                                 </SubmitButton>

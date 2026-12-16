@@ -67,7 +67,7 @@ public class AdminService(AppDbContext dbContext, IEmailService? emailService = 
                 .Take(10)
                 .ToList(),
             Weeks: await WeeksAsync(nowUtc, cancellationToken),
-            // "Jeg er interessert" in Pro: the first ones to ask when Pro starts
+            // "Jeg vil være med" under SMS (earlier BESTI Pro): the first ones to ask when SMS starts
             ProLeads: rows.Where(r => r.ProInterest && r.Status != "Stengt").OrderBy(r => r.Name).ToList());
     }
 

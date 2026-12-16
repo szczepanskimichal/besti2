@@ -30,7 +30,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         { label: "Bestillinger siste 7 dager", value: overview.bookingsLast7Days },
         { label: "Besøk siste 30 dager", value: overview.visitsLast30Days },
         { label: "Vurderinger siste 30 dager", value: overview.reviewsLast30Days },
-        { label: "Interessert i Pro", value: overview.proInterested },
+        { label: "Vil ha SMS", value: overview.proInterested },
     ];
 
     return (
@@ -107,9 +107,9 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                 </table>
             </div>
 
-            <h2 className={styles.heading}>Interessert i Pro</h2>
+            <h2 className={styles.heading}>Vil ha SMS</h2>
             <p className={styles.muted}>
-                Trykket «Jeg er interessert» under Statistikk. De første å spørre når Pro starter.
+                Trykket «Jeg vil være med» under SMS på Del-siden (før også under BESTI Pro). De første å spørre når SMS starter.
             </p>
             {overview.proLeads.length === 0
                 ? <p className={styles.muted}>Ingen ennå.</p>

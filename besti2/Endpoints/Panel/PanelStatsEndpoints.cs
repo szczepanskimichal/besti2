@@ -2,7 +2,7 @@ using besti2.Application.Statistics;
 
 namespace besti2.Endpoints.Panel;
 
-// "Statistikk": visits, estimated revenue and tips, the Ukerapport switch and interest in BESTI Pro
+// "Statistikk": visits, estimated revenue and tips, the Ukerapport switch and interest in SMS
 public static class PanelStatsEndpoints
 {
     public static void MapPanelStatsEndpoints(this RouteGroupBuilder group)

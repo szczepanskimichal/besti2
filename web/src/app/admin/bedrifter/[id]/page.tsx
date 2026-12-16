@@ -126,8 +126,8 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
                         <dd>{details.reviewCount}{business.averageStars !== null && <>, snitt {business.averageStars.toString().replace(".", ",")} <CrystalIcon name="stjerne"/></>}</dd>
                         <dt>Ukerapport</dt>
                         <dd>{details.weeklyReportOn ? "På" : "Slått av"}</dd>
-                        <dt>BESTI Pro</dt>
-                        <dd>{business.proInterest ? "Interessert" : "–"}</dd>
+                        <dt>SMS</dt>
+                        <dd>{business.proInterest ? "Vil ha SMS" : "–"}</dd>
                     </dl>
                     <h3 className={styles.cardTitle}>Kom i gang ({business.setupDone}/{business.setupTotal})</h3>
                     <ul className={styles.setup}>

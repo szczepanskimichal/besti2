@@ -1,5 +1,5 @@
 /* Del og få kunder (Ada 2026-11-01): the same dark glass look as Galleri, Vurderinger and Stempelkort.
-   Mint = the link and the main actions, lilac = waiting for approval and Pro. Headings, buttons and numbers in Syne, sentences in Inter */
+   Mint = the link and the main actions, lilac = waiting for approval and what is coming. Headings, buttons and numbers in Syne, sentences in Inter */
 /* This page: the title in glowing mint, today's date on the right also on the phone */
 .page h1 {
     color: #8ff0d6;
@@ -271,8 +271,8 @@
     justify-content: center;
 }
 
-/* BESTI Pro note under the message: SMS comes later (lilac = not here yet) */
-.proBox {
+/* Note under the message: SMS comes later (lilac = not here yet) */
+.smsBox {
     display: flex;
     flex-direction: column;
     align-self: stretch;
@@ -285,10 +285,10 @@
     background: rgba(150, 128, 255, 0.12);
     box-shadow: 0 0 12px rgba(201, 191, 255, 0.35), inset 0 0 12px rgba(201, 191, 255, 0.12);
 }
-.proBox p {
+.smsBox p {
     margin: 0;
 }
-.proTitle {
+.smsTitle {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -297,14 +297,14 @@
     font: 700 1.0625rem/1.3 var(--font-heading);
     text-shadow: 0 0 10px rgba(201, 191, 255, 0.45);
 }
-/* Lock after the Pro title, a soft lilac glow */
+/* Lock after the SMS title, a soft lilac glow */
 .lock {
     flex: none;
     width: 20px;
     height: 20px;
     filter: drop-shadow(0 0 5px rgba(201, 191, 255, 0.7));
 }
-/* "Send som SMS": shown but locked until Pro (dashed lilac, not clickable) */
+/* "Send som SMS": shown but locked until it comes (dashed lilac, not clickable) */
 .locked {
     gap: 8px;
     border: 1.5px dashed rgba(201, 191, 255, 0.55);
