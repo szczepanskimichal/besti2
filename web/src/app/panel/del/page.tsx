@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getPanelBusiness, getPanelQr, getPanelStats } from "@/lib/api";
+import { getPanelBusiness, getPanelQr, getPanelReferral, getPanelStats } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import { SITE_URL } from "@/lib/site";
 import CopyButton from "@/components/CopyButton/CopyButton";
+import ShareButton from "@/components/ShareButton/ShareButton";
 import LockIcon from "@/components/LockIcon/LockIcon";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import PanelNav from "../PanelNav";
@@ -42,8 +43,9 @@ export default async function SharePage({ searchParams }: SharePageProps) {
     if (!token) {
         redirect("/logg-inn");
     }
-    const [business, qrSvg, qrPng, stats, query] = await Promise.all([
-        getPanelBusiness(token), getPanelQr(token, "svg"), getPanelQr(token, "png"), getPanelStats(token, 7), searchParams,
+    const [business, qrSvg, qrPng, stats, referral, query] = await Promise.all([
+        getPanelBusiness(token), getPanelQr(token, "svg"), getPanelQr(token, "png"), getPanelStats(token, 7),
+        getPanelReferral(token), searchParams,
     ]);
     if (!business || !qrSvg || !qrPng) {
         redirect("/logg-inn");
@@ -55,6 +57,11 @@ export default async function SharePage({ searchParams }: SharePageProps) {
     const linkFor = (source: string) => `${link}?utm_source=${source}`;
     const message = `Hei! Nå kan du bestille time hos ${business.name} på nett, når det passer deg: ${linkFor("epost")}`;
     const bio = `Bestill time på nett 👇\n${shortLink}`;
+    // "Anbefal BESTI til en kollega": the colleague lands on the page for businesses with this business's code
+    const referralPath = referral ? `/for-bedrifter?verv=${referral.code}` : "";
+    const referralLink = `${SITE_URL}${referralPath}`;
+    const referralText = `Hei! Vi bruker BESTI til timebestilling: ingen provisjon, alt inkludert og gratis nå i beta. ` +
+        `De setter til og med opp siden for deg. Se her: ${referralLink}`;
 
     return (
         <main className={`${panel.main} ${styles.page}`}>
@@ -144,6 +151,33 @@ export default async function SharePage({ searchParams }: SharePageProps) {
                     </p>
                     <Link href="/panel/del/ledig-i-dag" className={styles.saveButton}>Lag story-bilde</Link>
                 </section>
+
+                {referral && (
+                    <section id="anbefal" className={`${styles.card} ${styles.wide}`}>
+                        <h2 className={styles.cardTitle}>Anbefal BESTI til en kollega</h2>
+                        <p className={styles.text}>
+                            Kjenner du en frisør, negledesigner eller en annen som tar imot timer? Send dem lenken din.
+                            For hver bedrift som blir med, får dere 1 måned gratis når betaling starter (inntil 12 måneder).
+                        </p>
+                        <p className={styles.ready}>{referralText}</p>
+                        <div className={styles.actions}>
+                            <ShareButton path={referralPath} title="BESTI for bedrifter" text={referralText.replace(` Se her: ${referralLink}`, "")}
+                                         label="Del lenken" className={styles.saveButton}/>
+                            <CopyButton text={referralText} label="Kopier meldingen" className={`${styles.pill} ${styles.pillLit}`}/>
+                            <CopyButton text={referralLink} label="Kopier lenken" className={`${styles.pill} ${styles.pillLit}`}/>
+                        </div>
+                        <p className={styles.referralCount} role="status">
+                            {referral.counted === 0
+                                ? "Dere har ikke anbefalt noen bedrifter ennå."
+                                : `Dere har anbefalt ${referral.counted} ${referral.counted === 1 ? "bedrift" : "bedrifter"}: ${referral.freeMonths} ${referral.freeMonths === 1 ? "måned" : "måneder"} gratis når betaling starter.`}
+                            {referral.waiting > 0 && ` ${referral.waiting} ${referral.waiting === 1 ? "bedrift" : "bedrifter"} har registrert seg og teller når de har hatt sin første time.`}
+                        </p>
+                        <p className={styles.small}>
+                            En anbefaling teller når bedriften er godkjent og har hatt sin første time gjennom BESTI.
+                            Koden deres: <strong>{referral.code}</strong>
+                        </p>
+                    </section>
+                )}
 
                 <section className={`${styles.card} ${styles.wide}`}>
                     <h2 className={styles.cardTitle}>Tilbud på e-post</h2>

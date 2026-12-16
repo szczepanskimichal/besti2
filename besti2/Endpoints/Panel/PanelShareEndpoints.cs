@@ -1,3 +1,4 @@
+using besti2.Application.Businesses;
 using besti2.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using QRCoder;
@@ -28,5 +29,12 @@ public static class PanelShareEndpoints
                 ? Results.File(new PngByteQRCode(data).GetGraphic(20), "image/png", "besti-qr.png")
                 : Results.Text(new SvgQRCode(data).GetGraphic(10), "image/svg+xml");
         });
+
+        // "Anbefal BESTI til en kollega": the own code (made the first time) and how many have joined
+        group.MapGet("/anbefal", async (PanelBusiness business, IReferralService referrals,
+                CancellationToken cancellationToken) =>
+            await referrals.GetMineAsync(business.Id, DateTime.UtcNow, cancellationToken) is { } referral
+                ? Results.Ok(referral)
+                : Results.NotFound());
     }
 }

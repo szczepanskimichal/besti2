@@ -138,3 +138,15 @@ export async function approveBusiness(token: string): Promise<ApiResult> {
 export async function rejectBusiness(token: string): Promise<ApiResult> {
     return toResult(await apiFetch("/api/godkjenn/avvis", { method: "POST", body: { token }, forwardIp: true }));
 }
+
+// "Anbefalt av …" on /for-bedrifter?verv=CODE: the name of the colleague, or null for an unknown code
+export async function getReferrer(code: string): Promise<string | null> {
+    if (!/^[A-Za-z0-9]{4,12}$/.test(code)) {
+        return null;
+    }
+    const res = await apiFetch(`/api/anbefal/${encodeURIComponent(code)}`, { forwardIp: true }).catch(() => null);
+    if (!res?.ok) {
+        return null;
+    }
+    return (await res.json()).businessName ?? null;
+}

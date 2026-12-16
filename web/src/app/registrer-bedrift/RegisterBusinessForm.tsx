@@ -11,7 +11,8 @@ import styles from "./page.module.css";
 import GlassSelect from "@/components/GlassSelect/GlassSelect";
 
 // The business sign-up form: on an error every field stays filled in, only the password is typed again
-export default function RegisterBusinessForm() {
+// referralCode = "Anbefal BESTI": the code from a colleague's link, sent along unseen
+export default function RegisterBusinessForm({ referralCode }: { referralCode?: string }) {
     const [state, formAction] = useActionState<FormState, FormData>(registerAction, {});
     const value = (field: string) => state.values?.[field] ?? "";
     const formRef = useRef<HTMLFormElement>(null);
@@ -49,6 +50,9 @@ export default function RegisterBusinessForm() {
 
     return (
         <form ref={formRef} action={formAction} className={styles.form}>
+            {(referralCode || value("referralCode")) && (
+                <input type="hidden" name="referralCode" value={referralCode || value("referralCode")}/>
+            )}
             {state.error && (
                 <p className={styles.error} role="alert">
                     {state.error}

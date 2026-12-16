@@ -22,6 +22,14 @@ public static class GodkjennEndpoints
                 ? Results.NoContent()
                 : Results.NotFound()).RequireRateLimiting("signup");
 
+        // "Anbefalt av …" on /for-bedrifter?verv=CODE (only the public name of an open business)
+        app.MapGet("/api/anbefal/{code}", async (string code, IReferralService referrals,
+            CancellationToken cancellationToken) =>
+        {
+            var referrer = await referrals.GetReferrerAsync(code, cancellationToken);
+            return referrer is null ? Results.NotFound() : Results.Ok(referrer);
+        }).RequireRateLimiting("search");
+
         group.MapPost("/avvis", async (ApproveBusinessRequest request, IBusinessRegistrationService registrationService,
                 CancellationToken cancellationToken) =>
             await registrationService.RejectAsync(request.Token, cancellationToken)

@@ -106,6 +106,12 @@ export default function SetupForm() {
                 <GlassSelect key={value("referralSource")} name="referralSource" defaultValue={value("referralSource")}
                              options={[{ value: "", label: "Velg" }, ...referralSources.map((source) => ({ value: source, label: source }))]}/>
             </label>
+            <label className={form.field}>
+                Anbefalt av en annen bedrift? Kode (valgfritt)
+                <input name="referralCode" maxLength={12} placeholder="F.eks. K7M2QX" defaultValue={value("referralCode")}
+                       autoCapitalize="characters"/>
+            </label>
+            <p className={form.hint}>Står i e-posten («Anbefalt av kode») når de kom via en kollegas lenke.</p>
             <SubmitButton className={form.primaryButton} pendingText="Setter opp…">Sett opp bedriften</SubmitButton>
         </form>
     );

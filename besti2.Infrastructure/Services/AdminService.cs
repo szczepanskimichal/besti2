@@ -150,7 +150,13 @@ public class AdminService(AppDbContext dbContext, IEmailService? emailService = 
                 .Select(a => new AdminActionDto(a.CreatedUtc, a.AdminEmail, a.Text, a.BusinessId))
                 .ToListAsync(cancellationToken),
             OwnerInviteEmail: business.OwnerInviteEmail,
-            OwnerInviteExpiresUtc: business.OwnerInviteExpiresUtc);
+            OwnerInviteExpiresUtc: business.OwnerInviteExpiresUtc,
+            ReferredById: business.ReferredByBusinessId,
+            ReferredByName: business.ReferredByBusinessId is Guid referrer
+                ? await dbContext.Businesses.Where(b => b.Id == referrer).Select(b => b.Name)
+                    .FirstOrDefaultAsync(cancellationToken)
+                : null,
+            ReferredCount: await dbContext.Businesses.CountAsync(b => b.ReferredByBusinessId == id, cancellationToken));
     }
 
     public async Task<string?> SetNoteAsync(Guid id, string? note, CancellationToken cancellationToken = default)

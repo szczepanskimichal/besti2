@@ -1,4 +1,4 @@
-import type {BookingDayCount, BusinessDetails, CustomerCard, CustomerImportResult, CustomerRow, PanelBooking, ServiceTemplate, StaffAccess, TimeOff} from "@/lib/types";
+import type {Referral, BookingDayCount, BusinessDetails, CustomerCard, CustomerImportResult, CustomerRow, PanelBooking, ServiceTemplate, StaffAccess, TimeOff} from "@/lib/types";
 import {API_URL, UPLOAD_TIMEOUT_MS, GENERIC_ERROR, apiFetch, safeFetch, toResult, type ApiResult} from "./client";
 // The business panel: calendar, blocked time, services, employees, profile, photos
 
@@ -268,4 +268,10 @@ export async function inviteStaff(token: string, employeeId: string, email: stri
 export async function removeStaff(token: string, employeeId: string): Promise<boolean> {
     const res = await apiFetch(`/api/panel/employees/${encodeURIComponent(employeeId)}/staff`, { method: "DELETE", token });
     return res.ok;
+}
+
+// "Anbefal BESTI til en kollega": the own link code and the count; null when it cannot be fetched (the card hides)
+export async function getPanelReferral(token: string): Promise<Referral | null> {
+    const res = await apiFetch("/api/panel/anbefal", { token });
+    return res.ok ? res.json() : null;
 }

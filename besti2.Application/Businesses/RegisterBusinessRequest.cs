@@ -14,5 +14,7 @@ public record RegisterBusinessRequest(
     // Public e-mail for customers; empty = only the phone is shown
     string? ContactEmail = null,
     // "Hvor hørte du om BESTI?" (optional, one of ReferralSources.All)
-    string? ReferralSource = null
+    string? ReferralSource = null,
+    // "Anbefal BESTI": the code from the colleague's link /for-bedrifter?verv=CODE (optional)
+    string? ReferralCode = null
 );

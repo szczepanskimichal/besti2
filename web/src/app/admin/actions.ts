@@ -63,7 +63,7 @@ export async function resendAction(formData: FormData) {
     redirect(`/admin/kunder?q=${encodeURIComponent(q)}&${result.ok ? "sendt=1" : `feil=${encodeURIComponent(result.message)}`}`);
 }
 
-const SETUP_FIELDS = ["businessName", "orgNumber", "category", "phone", "address", "postalCode", "city", "contactEmail", "priceList", "referralSource"];
+const SETUP_FIELDS = ["businessName", "orgNumber", "category", "phone", "address", "postalCode", "city", "contactEmail", "priceList", "referralSource", "referralCode"];
 
 // "Sett opp bedriften": on an error every field stays filled in
 export async function setupBusinessAction(_previous: FormState, formData: FormData): Promise<FormState> {
