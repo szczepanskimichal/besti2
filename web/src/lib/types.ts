@@ -623,3 +623,13 @@ export type OfferConsent = {
     city: string;
     createdUtc: string;
 };
+
+// "Tilbud" in the panel: who can get offers, what was sent, and if "Send" works now
+export type OfferPanel = {
+    subscribers: number;
+    sentThisMonth: number;
+    maxPerMonth: number;
+    canSend: boolean;
+    blocked: string | null;
+    history: { id: string; title: string; text: string; validUntil: string | null; createdUtc: string; recipients: number }[];
+};

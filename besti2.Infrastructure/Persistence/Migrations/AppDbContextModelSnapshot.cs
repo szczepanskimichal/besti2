@@ -984,6 +984,41 @@ namespace besti2.Infrastructure.Persistence.Migrations
                     b.ToTable("Notifications");
                 });
 
+            modelBuilder.Entity("besti2.Domain.Entities.OfferCampaign", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Recipients")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateOnly?>("ValidUntil")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusinessId", "CreatedUtc");
+
+                    b.ToTable("OfferCampaigns");
+                });
+
             modelBuilder.Entity("besti2.Domain.Entities.OfferConsent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1832,6 +1867,17 @@ namespace besti2.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("besti2.Domain.Entities.LoyaltyRedemption", b =>
+                {
+                    b.HasOne("besti2.Domain.Entities.Business", "Business")
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Business");
+                });
+
+            modelBuilder.Entity("besti2.Domain.Entities.OfferCampaign", b =>
                 {
                     b.HasOne("besti2.Domain.Entities.Business", "Business")
                         .WithMany()
