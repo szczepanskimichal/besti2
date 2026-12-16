@@ -136,6 +136,10 @@ public static class DependencyInjection
             webBaseUrl));
         services.AddScoped<IFavoriteService, FavoriteService>();
         services.AddScoped<IOfferConsentService, OfferConsentService>();
+        services.AddScoped<IOfferService>(provider => new OfferService(
+            provider.GetRequiredService<AppDbContext>(),
+            provider.GetRequiredService<IEmailService>(),
+            webBaseUrl));
         services.AddScoped<ILoyaltyService, LoyaltyService>();
         services.AddScoped<IMyYearService, MyYearService>();
         services.AddScoped<IBusinessVerifier>(provider => new BusinessVerifier(

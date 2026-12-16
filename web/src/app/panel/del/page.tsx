@@ -136,6 +136,15 @@ export default async function SharePage({ searchParams }: SharePageProps) {
                     </div>
                 </section>
 
+                <section className={`${styles.card} ${styles.wide}`}>
+                    <h2 className={styles.cardTitle}>Tilbud på e-post</h2>
+                    <p className={styles.text}>
+                        Send et tilbud til kundene som har sagt ja da de bestilte. Høyst to i måneden, med lenke for å
+                        melde seg av.
+                    </p>
+                    <Link href="/panel/tilbud" className={`${styles.pill} ${styles.pillLit}`}>Skriv et tilbud</Link>
+                </section>
+
                 <section id="melding" className={`${styles.card} ${styles.wide}`}>
                     <h2 className={styles.cardTitle}>Melding til faste kunder</h2>
                     <span className={styles.free}>

@@ -596,6 +596,8 @@ public class BusinessRegistrationService(
             .ToListAsync(cancellationToken));
         dbContext.OfferConsents.RemoveRange(await dbContext.OfferConsents.Where(c => c.BusinessId == business.Id)
             .ToListAsync(cancellationToken));
+        dbContext.OfferCampaigns.RemoveRange(await dbContext.OfferCampaigns.Where(c => c.BusinessId == business.Id)
+            .ToListAsync(cancellationToken));
         dbContext.LoyaltyRedemptions.RemoveRange(await dbContext.LoyaltyRedemptions
             .Where(r => r.BusinessId == business.Id).ToListAsync(cancellationToken));
         // The owners' phones stop getting push messages
