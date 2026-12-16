@@ -604,6 +604,12 @@ public class BusinessRegistrationService(
             .ToListAsync(cancellationToken));
         dbContext.LoyaltyRedemptions.RemoveRange(await dbContext.LoyaltyRedemptions
             .Where(r => r.BusinessId == business.Id).ToListAsync(cancellationToken));
+        dbContext.FriendTips.RemoveRange(await dbContext.FriendTips
+            .Where(t => t.BusinessId == business.Id).ToListAsync(cancellationToken));
+        dbContext.BookingSeries.RemoveRange(await dbContext.BookingSeries
+            .Where(s => s.BusinessId == business.Id).ToListAsync(cancellationToken));
+        dbContext.Feedbacks.RemoveRange(await dbContext.Feedbacks
+            .Where(f => f.BusinessId == business.Id).ToListAsync(cancellationToken));
         // The owners' phones stop getting push messages
         dbContext.WebPushSubscriptions.RemoveRange(await dbContext.WebPushSubscriptions
             .Where(s => s.BusinessId == business.Id).ToListAsync(cancellationToken));

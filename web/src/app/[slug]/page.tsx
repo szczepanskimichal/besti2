@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { Fragment } from "react";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
-import { getBusinessBySlug, getBusinessReviews, getMe, getMyFavoriteIds, getMyLoyalty } from "@/lib/api";
+import { getBusinessBySlug, getBusinessReviews, getMe, getMyFavoriteIds, getMyLoyalty, getTipsInvite } from "@/lib/api";
 import { headers } from "next/headers";
 import { getToken } from "@/lib/auth";
 import { bookingSourceFrom } from "@/lib/bookingSources";
@@ -10,6 +10,7 @@ import { getCategoryLabel } from "@/lib/categories";
 import { formatDate, formatPrice } from "@/lib/format";
 import { isNewOnBesti } from "@/lib/newOnBesti";
 import { privatePage, SITE_URL } from "@/lib/site";
+import { localPath, localTitle } from "@/lib/localPages";
 import { weekdays } from "@/lib/weekdays";
 import BusinessLogo from "@/components/BusinessLogo/BusinessLogo";
 import Stars from "@/components/Stars/Stars";
@@ -18,6 +19,7 @@ import FavoriteButton from "./FavoriteButton";
 import ShareButton from "@/components/ShareButton/ShareButton";
 import HelpfulButton from "./HelpfulButton";
 import StampCard from "@/components/StampCard/StampCard";
+import TipsShare from "@/components/TipsShare/TipsShare";
 
 import styles from "./page.module.css";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
@@ -36,7 +38,7 @@ const exampleReviews = [
 
 type Props = {
     params: Promise<{ slug: string }>;
-    searchParams: Promise<{ vurderinger?: string; utm_source?: string }>;
+    searchParams: Promise<{ vurderinger?: string; utm_source?: string; tips?: string }>;
 };
 
 // The newest reviews first; "Vis alle" shows up to 500 (a page with thousands would be megabytes on a phone)
@@ -81,7 +83,10 @@ export default async function BusinessPage({ params, searchParams }: Props) {
 
     const token = await getToken();
     // "Hvor kommer kundene fra?": carried to the booking in the address, never stored in the browser
-    const source = bookingSourceFrom(query.utm_source, (await headers()).get("referer"), SITE_URL, slug);
+    // "Tips en venn": a friend's share link. Only when the business has a stamp card and the code is real
+    const tipsFrom = query.tips && business.loyaltyVisits ? await getTipsInvite(query.tips, business.id) : null;
+    const tipsCode = tipsFrom ? query.tips!.toUpperCase() : null;
+    const source = tipsFrom ? "venn" : bookingSourceFrom(query.utm_source, (await headers()).get("referer"), SITE_URL, slug);
     const [reviews, me] = await Promise.all([
         // With the login: which reviews the reader already marked "Nyttig"
         getBusinessReviews(business.id, token, allReviews ? 500 : FirstReviews),
@@ -133,6 +138,15 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             {!business.isDemo && <JsonLd data={businessJsonLd(business, reviews)}/>}
             <NextLink href="/" className={styles.back}>← Tilbake til alle bedrifter</NextLink>
             {business.isDemo && <DemoBanner/>}
+            {tipsFrom && (
+                <p className={styles.tipsBanner} role="status">
+                    <CrystalIcon name="hjerte"/>
+                    <span>
+                        <strong>{tipsFrom}</strong> har tipset deg om {business.name}. Bestill din første time her, så
+                        får dere begge et stempel på stempelkortet etter besøket.
+                    </span>
+                </p>
+            )}
 
             <header className={[styles.hero, isNew && styles.heroNew, cover && styles.heroPhoto].filter(Boolean).join(" ")}
                     style={cover ? { backgroundImage: `url("${cover}")` } : undefined}>
@@ -205,7 +219,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                                         <span className={styles.price}>{formatPrice(service.priceNok, service.priceType)}</span>
                                         <span className={styles.duration}>{service.durationMinutes} min</span>
                                         <NextLink
-                                            href={`/${business.slug}/bestill?tjeneste=${service.id}${source ? `&kilde=${source}` : ""}`}
+                                            href={`/${business.slug}/bestill?tjeneste=${service.id}${source ? `&kilde=${source}` : ""}${tipsCode ? `&tips=${tipsCode}` : ""}`}
                                             className={styles.bookButton}
                                         >
                                             Bestill
@@ -338,6 +352,10 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                                             ? "Kortet er fullt! Si fra ved neste besøk, så får du belønningen."
                                             : `Du har ${myCard.stamps} av ${myCard.visits}. Bestill på BESTI, så kommer stemplene av seg selv.`}
                                     </p>
+                                    {myCard.tipsCode && (
+                                        <TipsShare businessSlug={business.slug} businessName={business.name}
+                                                   code={myCard.tipsCode} friendStamps={myCard.friendStamps}/>
+                                    )}
                                 </>
                             ) : (
                                 <p className={styles.muted}>Stemplene kommer av seg selv når du bestiller på BESTI og er innlogget.</p>
@@ -360,6 +378,14 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                     )}
                 </aside>
             </div>
+            {/* "Flere frisører i Gjøvik": the local page, for customers comparing and for Google */}
+            {!business.isDemo && (
+                <p className={styles.localLink}>
+                    <NextLink href={localPath(business.category, business.city)}>
+                        Se alle: {localTitle(business.category, business.city)} →
+                    </NextLink>
+                </p>
+            )}
             {business.isDemo && <DemoBar/>}
         </main>
     );

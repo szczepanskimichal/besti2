@@ -32,6 +32,14 @@ export async function cancelMyBooking(token: string, bookingId: string, message?
     return toResult(res, "Kunne ikke avbestille. Prøv igjen.");
 }
 
+// "Fast time": cancel this and all coming visits of the series; tooLate = still booked (inside the deadline)
+export async function cancelMySeries(token: string, bookingId: string):
+    Promise<{ cancelled: number; tooLate: string[] } | null> {
+    const res = await apiFetch(`/api/me/bookings/${encodeURIComponent(bookingId)}/avbestill-fast-time`,
+        { method: "POST", token });
+    return res.ok ? res.json() : null;
+}
+
 // "Ny tid": the moved visit behind the one-time link (null = wrong or used link)
 export async function getNewTime(token: string): Promise<NewTime | null> {
     const res = await apiFetch(`/api/ny-tid?${new URLSearchParams({ token })}`, { forwardIp: true });

@@ -125,6 +125,14 @@ export default function BookingDetails({ booking, members = [], closeHref, moveH
                         )}
                     </div>
                 )}
+                {/* "Fast time": make it repeat, or see and stop the series */}
+                {(booking.seriesWeeks || (canMove && !booking.group)) && (
+                    <p>
+                        <Link href={`/panel/fast-time/${booking.id}?${new URLSearchParams({ dag: osloDay(booking.startUtc) })}`}>
+                            {booking.seriesWeeks ? `Fast time hver ${booking.seriesWeeks}. uke →` : "Gjør til fast time →"}
+                        </Link>
+                    </p>
+                )}
                 {started && <NoShowButtons booking={booking} back={closeHref}/>}
             </section>
         </div>

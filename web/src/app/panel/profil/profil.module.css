@@ -524,3 +524,9 @@
         flex: 1 1 100%;
     }
 }
+
+/* A short help line under a field (normal text, not the bold label) */
+.fieldHint {
+    color: var(--color-muted, #9fb8b2);
+    font: 400 0.875rem/1.45 var(--font-small);
+}

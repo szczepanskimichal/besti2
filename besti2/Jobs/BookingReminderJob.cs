@@ -36,6 +36,9 @@ public class BookingReminderJob(
                 // "Snart tid!" in the customers' bells and on their phones
                 await reminder.SendSoonNoticesAsync(DateTime.UtcNow, stoppingToken);
 
+                // "Hvordan var timen?" a few hours after the visit
+                await reminder.SendReviewAsksAsync(DateTime.UtcNow, stoppingToken);
+
                 // Businesses with new bookings that still wait for "Bekreft"
                 var pending = await reminder.SendPendingRemindersAsync(DateTime.UtcNow, stoppingToken);
                 if (pending > 0)

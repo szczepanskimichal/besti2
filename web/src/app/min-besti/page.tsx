@@ -8,7 +8,7 @@ import { bookingsToReview, upcomingBookings } from "@/lib/minBesti";
 import { canCancelOnline } from "@/lib/freeCancel";
 import type { CustomerBooking, RebookReminder } from "@/lib/types";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
-import { answerMyNewTimeAction, confirmMyAttendanceAction, leaveWaitlistAction, removeRebookReminderAction, shareInviteAgainAction } from "./actions";
+import { answerMyNewTimeAction, cancelMySeriesAction, confirmMyAttendanceAction, leaveWaitlistAction, removeRebookReminderAction, shareInviteAgainAction } from "./actions";
 import { withdrawInviteAction } from "../invitasjon/actions";
 import CancelBookingForm from "./CancelBookingForm";
 import Countdown, { FreeCancelLeft } from "./Countdown";
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 type MyBookingsPageProps = {
-    searchParams: Promise<{ feil?: string; avbestilt?: string; svar?: string; invitasjon?: string; visning?: string; dag?: string }>;
+    searchParams: Promise<{ feil?: string; avbestilt?: string; antall?: string; igjen?: string; svar?: string; invitasjon?: string; visning?: string; dag?: string }>;
 };
 
 // Only the coming visits: past and cancelled ones are gone (past visits can still be reviewed for 30 days)
@@ -48,8 +48,18 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
     if (!bookings) {
         redirect("/logg-inn?neste=/min-besti");
     }
-    const { feil, avbestilt, svar, invitasjon, visning, dag } = await searchParams;
+    const { feil, avbestilt, antall, igjen, svar, invitasjon, visning, dag } = await searchParams;
     const upcoming = upcomingBookings(bookings);
+    // "Fast time": the first coming visit of each series carries "Avbestill hele den faste timen"
+    const firstOfSeries = new Set<string>();
+    const seenSeries = new Set<string>();
+    for (const booking of [...upcoming].sort((a, b) => a.startUtc.localeCompare(b.startUtc))) {
+        const key = `${booking.businessId}|${booking.serviceId}|${booking.seriesWeeks}`;
+        if (booking.seriesWeeks && !seenSeries.has(key)) {
+            seenSeries.add(key);
+            firstOfSeries.add(booking.id);
+        }
+    }
     // Min kalender: all visits that were not cancelled (also the past ones, for "Bestill igjen"), soonest first
     const today = todayInOslo();
     const view: CalendarView = ["ar", "maned", "uke", "dag", "plan"].includes(visning ?? "") ? visning as CalendarView : "maned";
@@ -81,6 +91,9 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
                     Svaret kunne ikke lagres. Timen kan allerede være endret eller ha startet.
                 </p>
             )}
+            {feil === "fast-time" && (
+                <p className={styles.error} role="alert">Den faste timen kunne ikke avbestilles. Prøv igjen.</p>
+            )}
             {feil === "kommer" && (
                 <p className={styles.error} role="alert">
                     Svaret kunne ikke lagres. Timen kan allerede være endret eller ha startet.
@@ -95,7 +108,12 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
             {svar === "avslatt" && (
                 <p className={styles.muted} role="status">Timen er avlyst, og bedriften har fått beskjed.</p>
             )}
-            {avbestilt && <p className={styles.muted} role="status">Bestillingen er avbestilt.</p>}
+            {avbestilt === "fast" ? (
+                <p className={styles.muted} role="status">
+                    {Number(antall) === 1 ? "1 time" : `${Number(antall) || 0} timer`} i den faste timen er avbestilt.
+                    {Number(igjen) > 0 && ` ${igjen} er innenfor fristen for gratis avbestilling og står fortsatt. Ring bedriften hvis du ikke kan komme.`}
+                </p>
+            ) : avbestilt && <p className={styles.muted} role="status">Bestillingen er avbestilt.</p>}
             {invitasjon === "trukket" && (
                 <p className={styles.muted} role="status">Invitasjonen er trukket tilbake. Ingenting ble bestilt.</p>
             )}
@@ -183,6 +201,9 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
                                     <p className={mine.service}>
                                         <CrystalIcon name="stjerne"/> {booking.serviceName} hos {booking.employeeName}
                                     </p>
+                                    {booking.seriesWeeks && (
+                                        <p className={styles.muted}>Fast time hver {booking.seriesWeeks}. uke</p>
+                                    )}
                                     <AttendanceRow booking={booking}/>
                                     {booking.inviteId && together.has(booking.inviteId) && others(together.get(booking.inviteId)!.names) && (
                                         <p className={styles.muted}>
@@ -220,6 +241,21 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
                                                 hvis du ikke kan komme.
                                             </span>
                                         </p>
+                                    )}
+                                    {firstOfSeries.has(booking.id) && (
+                                        <details className={`${mine.cancel} ${mine.seriesCancel}`}>
+                                            <summary>Avbestill hele den faste timen</summary>
+                                            <p>
+                                                Alle kommende timer hos {booking.businessName} blir avbestilt. Timer
+                                                innenfor fristen for gratis avbestilling står fortsatt.
+                                            </p>
+                                            <form action={cancelMySeriesAction}>
+                                                <input type="hidden" name="bookingId" value={booking.id}/>
+                                                <SubmitButton className={styles.dangerButton} pendingText="Avbestiller…">
+                                                    Ja, avbestill alle
+                                                </SubmitButton>
+                                            </form>
+                                        </details>
                                     )}
                                 </li>
                             ))}

@@ -72,6 +72,11 @@ export default async function LoyaltyPage({ searchParams }: LoyaltyPageProps) {
                     Kortet teller besøk fra dagen du slår det på. Timer du legger inn selv (telefon, drop-in) teller ikke,
                     og heller ikke «Møtte ikke».
                 </p>
+                <p className={styles.small}>
+                    <strong>Tips en venn:</strong> kundene får en egen lenke til siden din. Bestiller en ny kunde sin
+                    første time via lenken, får begge et ekstra stempel etter besøket. Hver kunde kan tipse maks 5
+                    venner i måneden, og en kunde kan ikke tipse seg selv.
+                </p>
             </section>
 
             <section className={styles.section}>

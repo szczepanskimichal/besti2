@@ -48,6 +48,15 @@ export default function ProfileForm({ initial }: ProfileFormProps) {
                         <input name="website" type="text" inputMode="url" maxLength={200} placeholder="klippogstil.no"
                                defaultValue={value("website")}/>
                     </label>
+                    <label className={`${styles.field} ${styles.wide}`}>
+                        <span>Google-vurderingslenke (valgfritt)</span>
+                        <input name="googleReviewUrl" type="text" inputMode="url" maxLength={300}
+                               placeholder="https://g.page/r/.../review" defaultValue={value("googleReviewUrl")}/>
+                        <small className={styles.fieldHint}>
+                            Etter hvert besøk får alle kundene en knapp «Skriv en vurdering på Google». Lenken finner du
+                            i Google-bedriftsprofilen din, der du kan be kunder om anmeldelser.
+                        </small>
+                    </label>
                 </div>
             </fieldset>
 

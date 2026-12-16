@@ -675,3 +675,33 @@
         backdrop-filter: none;
     }
 }
+
+/* "Tips en venn": who sent the link, above the page, in the same mint as other good news */
+.tipsBanner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding: 14px 18px;
+    border: 1.5px solid rgba(114, 214, 189, 0.6);
+    border-radius: 18px;
+    background: rgba(3, 15, 22, 0.65);
+    color: #e9fffa;
+    line-height: 1.45;
+    box-shadow: 0 0 14px rgba(114, 214, 189, 0.25);
+}
+
+.tipsBanner img {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+}
+
+.tipsBanner strong {
+    color: #bff8e8;
+}
+
+.localLink {
+    margin: 32px 0 0;
+    text-align: center;
+}

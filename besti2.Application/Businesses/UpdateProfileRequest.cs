@@ -13,5 +13,7 @@ public record UpdateProfileRequest(
     // The business's own website; empty removes it, "klippogstil.no" becomes https://klippogstil.no
     string? Website = null,
     // New online bookings are confirmed at once
-    bool AutoConfirm = false
+    bool AutoConfirm = false,
+    // "Google-vurderingslenke": the business's Google review link; empty removes it
+    string? GoogleReviewUrl = null
 );

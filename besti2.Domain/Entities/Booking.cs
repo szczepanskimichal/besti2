@@ -46,6 +46,13 @@ public class Booking
     // When the "Om 2 timer" notice went to the customer's bell and phone (only once)
     public DateTime? SoonNoticeSentUtc { get; set; }
 
+    // When "Hvordan var timen?" went to the customer's bell a few hours after the visit (only once)
+    public DateTime? ReviewAskSentUtc { get; set; }
+
+    // "Fast time": the series this visit belongs to (null = a single visit)
+    public Guid? SeriesId { get; set; }
+    public BookingSeries? Series { get; set; }
+
     // "Bekreft at du kommer": SHA-256 of the one-tap link in the reminder e-mail (set when the reminder goes)
     public string? AttendanceTokenHash { get; set; }
 

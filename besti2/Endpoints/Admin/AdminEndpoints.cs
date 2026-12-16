@@ -3,6 +3,7 @@ using System.Security.Claims;
 using besti2.Application.Accounts;
 using besti2.Application.Admin;
 using besti2.Application.Businesses;
+using besti2.Application.Feedbacks;
 using besti2.Infrastructure.Services;
 
 namespace besti2.Endpoints.Admin;
@@ -16,6 +17,23 @@ public static class AdminEndpoints
     public static void MapAdminEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/admin").RequireAuthorization(AdminEmails.Policy);
+
+        // "Gi oss tilbakemelding" from the businesses: open ones first
+        group.MapGet("/tilbakemeldinger", async (IFeedbackService feedback, CancellationToken cancellationToken) =>
+            Results.Ok(await feedback.GetForAdminAsync(cancellationToken)));
+
+        group.MapGet("/tilbakemeldinger/{id:guid}/bilde", async (Guid id, IFeedbackService feedback,
+            CancellationToken cancellationToken) =>
+        {
+            var image = await feedback.GetScreenshotAsync(id, cancellationToken);
+            return image is null ? Results.NotFound() : Results.File(image, "image/webp");
+        });
+
+        group.MapPost("/tilbakemeldinger/{id:guid}/behandlet", async (Guid id, bool? angre, IFeedbackService feedback,
+                CancellationToken cancellationToken) =>
+            await feedback.SetHandledAsync(id, angre != true, DateTime.UtcNow, cancellationToken)
+                ? Results.NoContent()
+                : Results.NotFound());
 
         group.MapGet("/overview", async (IAdminService adminService, CancellationToken cancellationToken) =>
             Results.Ok(await adminService.GetOverviewAsync(DateTime.UtcNow, cancellationToken)));

@@ -75,6 +75,23 @@ public static class PanelBookingEndpoints
             };
         });
 
+        // "Gjør til fast time": the same visit every N weeks, up to half a year ahead
+        group.MapPost("/bookings/{id:guid}/fast-time", async (Guid id, MakeSeriesRequest request,
+            PanelBusiness business, IBookingSeriesService series, CancellationToken cancellationToken) =>
+        {
+            var (result, error) = await series.MakeAsync(business.Id, id, request.Weeks, DateTime.UtcNow,
+                cancellationToken);
+            return result is null ? Results.BadRequest(new { message = error }) : Results.Ok(result);
+        });
+
+        // "Avslutt fast time": the coming visits after this one are cancelled (the customer is told once)
+        group.MapPost("/bookings/{id:guid}/fast-time/avslutt", async (Guid id, PanelBusiness business,
+            IBookingSeriesService series, CancellationToken cancellationToken) =>
+        {
+            var count = await series.StopAsync(business.Id, id, DateTime.UtcNow, cancellationToken);
+            return count is null ? Results.NotFound() : Results.Ok(new { cancelled = count });
+        });
+
         // Business panel: blocked time (holiday, doctor, closed day) for the calendar days from-to
         group.MapGet("/timeoff", async (DateOnly from, DateOnly to, PanelBusiness business,
             ITimeOffService timeOffService, CancellationToken cancellationToken) =>

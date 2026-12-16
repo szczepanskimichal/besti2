@@ -6,6 +6,7 @@ using besti2.Application.Businesses;
 using besti2.Application.Customers;
 using besti2.Application.Email;
 using besti2.Application.Favorites;
+using besti2.Application.Feedbacks;
 using besti2.Application.Loyalty;
 using besti2.Application.Geocoding;
 using besti2.Application.Images;
@@ -54,12 +55,24 @@ public static class DependencyInjection
         services.AddScoped<IWaitlistService, WaitlistService>();
         services.AddScoped<IAttendanceService, AttendanceService>();
         services.AddScoped<IReferralService, Referrals>();
+        services.AddScoped<IFriendTipService, FriendTips>();
         services.AddScoped<IRebookReminderService, RebookReminderService>();
         services.AddScoped<IAvailabilityService, AvailabilityService>();
         services.AddScoped<IBookingService>(provider => new BookingService(
             provider.GetRequiredService<AppDbContext>(),
             provider.GetRequiredService<IEmailService>(),
             provider.GetRequiredService<ILogger<BookingService>>(),
+            webBaseUrl));
+        services.AddScoped<IFeedbackService>(provider => new FeedbackService(
+            provider.GetRequiredService<AppDbContext>(),
+            provider.GetRequiredService<IEmailService>(),
+            provider.GetRequiredService<ILogger<FeedbackService>>(),
+            configuration["Feedback:Email"] ?? "post@bestiapp.no",
+            webBaseUrl));
+        services.AddScoped<IBookingSeriesService>(provider => new BookingSeriesService(
+            provider.GetRequiredService<AppDbContext>(),
+            provider.GetRequiredService<IEmailService>(),
+            provider.GetRequiredService<ILogger<BookingSeriesService>>(),
             webBaseUrl));
         services.AddScoped<IInviteService>(provider => new InviteService(
             provider.GetRequiredService<AppDbContext>(),

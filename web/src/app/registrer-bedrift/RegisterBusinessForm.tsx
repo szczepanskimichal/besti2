@@ -50,9 +50,8 @@ export default function RegisterBusinessForm({ referralCode }: { referralCode?: 
 
     return (
         <form ref={formRef} action={formAction} className={styles.form}>
-            {(referralCode || value("referralCode")) && (
-                <input type="hidden" name="referralCode" value={referralCode || value("referralCode")}/>
-            )}
+            {/* From a colleague's link (?verv=): sent along without asking */}
+            {referralCode && <input type="hidden" name="referralCode" value={referralCode}/>}
             {state.error && (
                 <p className={styles.error} role="alert">
                     {state.error}
@@ -122,6 +121,15 @@ export default function RegisterBusinessForm({ referralCode }: { referralCode?: 
                 <GlassSelect key={value("referralSource")} name="referralSource" defaultValue={value("referralSource")}
                              options={[{ value: "", label: "Velg" }, ...referralSources.map((source) => ({ value: source, label: source }))]}/>
             </label>
+            {/* Came without the link (or left the page and came back): the code can be typed in. Kept in the
+                address only, never in a cookie */}
+            {!referralCode && (
+                <label className={styles.field}>
+                    Anbefalt av en annen bedrift? Kode (valgfritt)
+                    <input name="referralCode" maxLength={12} autoComplete="off" autoCapitalize="characters"
+                           defaultValue={value("referralCode")} placeholder="F.eks. VN3HC5"/>
+                </label>
+            )}
             <label className={styles.checkbox}>
                 <input type="checkbox" name="acceptDataProcessing" required
                        defaultChecked={value("acceptDataProcessing") === "on"}/>

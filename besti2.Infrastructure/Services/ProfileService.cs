@@ -347,6 +347,9 @@ public class ProfileService(
             await dbContext.OfferConsents.Where(c => c.UserId == userId).ToListAsync(cancellationToken));
         dbContext.LoyaltyRedemptions.RemoveRange(
             await dbContext.LoyaltyRedemptions.Where(r => r.CustomerUserId == userId).ToListAsync(cancellationToken));
+        // "Tips en venn": both sides of every tip go (the other person keeps the visits, not the extra stamp)
+        dbContext.FriendTips.RemoveRange(await dbContext.FriendTips
+            .Where(t => t.ReferrerUserId == userId || t.FriendUserId == userId).ToListAsync(cancellationToken));
         dbContext.ReviewHelpfuls.RemoveRange(
             await dbContext.ReviewHelpfuls.Where(h => h.UserId == userId).ToListAsync(cancellationToken));
         // The businesses' own notes about this person ("Kunder")

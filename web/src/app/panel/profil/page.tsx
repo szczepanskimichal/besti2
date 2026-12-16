@@ -86,6 +86,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
                     freeCancelHours: String(business.freeCancelHours),
                     website: business.website ?? "",
                     autoConfirm: String(business.autoConfirm),
+                    googleReviewUrl: business.googleReviewUrl ?? "",
                 }}
             />
             <CalendarFeed feedToken={feedToken} status={kalender}/>

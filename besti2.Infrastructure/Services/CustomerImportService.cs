@@ -241,9 +241,10 @@ public class CustomerImportService(AppDbContext dbContext, IBookingService? book
         var busy = (await dbContext.Bookings.AsNoTracking()
                 .Where(b => b.Service.BusinessId == businessId && b.Status != BookingStatus.Avlyst
                             && b.EndUtc > nowUtc)
-                .Select(b => new { b.EmployeeId, b.StartUtc, b.EndUtc })
+                .Select(b => new { b.EmployeeId, b.StartUtc, b.EndUtc, b.CustomerPhone, b.CustomerName })
                 .ToListAsync(cancellationToken))
-            .Select(b => (b.EmployeeId, b.StartUtc, b.EndUtc))
+            .Select(b => (b.EmployeeId, b.StartUtc, b.EndUtc, Phone: CustomerKey.Digits(b.CustomerPhone),
+                Name: b.CustomerName))
             .ToList();
 
         foreach (var row in rows)
@@ -302,13 +303,27 @@ public class CustomerImportService(AppDbContext dbContext, IBookingService? book
             }
 
             var endUtc = startUtc.AddMinutes(service.DurationMinutes);
-            if (busy.Any(b => b.EmployeeId == employee.Id && b.StartUtc < endUtc && b.EndUtc > startUtc))
+            var clash = busy.FirstOrDefault(b => b.EmployeeId == employee.Id && b.StartUtc < endUtc && b.EndUtc > startUtc);
+            if (clash != default)
             {
-                taken++;
+                // The same customer at the same time = this visit is already there (e.g. the file imported twice).
+                // Another customer = a real collision: say who, so the business can sort it out
+                if (clash.Phone == CustomerKey.Digits(phone) && clash.StartUtc == startUtc)
+                {
+                    taken++;
+                }
+                else
+                {
+                    var when = TimeZoneInfo.ConvertTimeFromUtc(clash.StartUtc, SlotCalculator.Oslo);
+                    AddProblem(problems, row.Line,
+                        $"Timen kolliderer med en annen time hos {employee.Name}: {clash.Name} {when:dd.MM} kl. {when:HH:mm}. " +
+                        "Den blir ikke lagt inn.");
+                }
+
                 continue;
             }
 
-            busy.Add((employee.Id, startUtc, endUtc));
+            busy.Add((employee.Id, startUtc, endUtc, CustomerKey.Digits(phone), name));
             var email = Clean(row.Email);
             planned.Add(new PlannedVisit(row.Line, name.Length > 100 ? name[..100].TrimEnd() : name, phone,
                 email is not null && email.Contains('@') && !email.Contains(' ') && email.Length <= 250 ? email : null,

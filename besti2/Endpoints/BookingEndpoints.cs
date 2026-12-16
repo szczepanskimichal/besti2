@@ -88,6 +88,20 @@ public static class BookingEndpoints
                     _ => Results.NotFound()
                 };
         }).RequireAuthorization();
+        // "Fast time": cancel this and all coming visits of the series (each with the normal free-cancel rule)
+        group.MapPost("/me/bookings/{id:guid}/avbestill-fast-time", async (Guid id, ClaimsPrincipal principal,
+            UserManager<AppUser> userManager, IBookingSeriesService series, CancellationToken cancellationToken) =>
+        {
+            var userId = userManager.GetUserId(principal);
+            if (userId is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            var result = await series.CancelByCustomerAsync(userId, id, DateTime.UtcNow, cancellationToken);
+            return result is null ? Results.NotFound() : Results.Ok(result);
+        }).RequireAuthorization();
+
         // "Ny tid": the moved visit behind the one-time link in the e-mail (no login, so it works for every customer)
         group.MapGet("/ny-tid",
             async (string? token, IBookingService bookingService, CancellationToken cancellationToken) =>
