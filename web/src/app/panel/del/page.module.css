@@ -390,3 +390,10 @@
         text-align: center;
     }
 }
+
+/* "Anbefal BESTI": how many colleagues have joined, in mint like other good news */
+.referralCount {
+    margin: 14px 0 6px;
+    color: #9ff5dc;
+    font-weight: 600;
+}

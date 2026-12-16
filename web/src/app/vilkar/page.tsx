@@ -16,7 +16,7 @@ export default function TermsPage() {
     return (
         <main className={styles.main}>
             <h1>Vilkår for bruk</h1>
-            <p className={styles.updated}>Sist oppdatert: 6. november 2026</p>
+            <p className={styles.updated}>Sist oppdatert: 16. desember 2026</p>
             <section className={styles.section}>
                 <h2><CrystalIcon name="stjerne"/>Om tjenesten</h2>
                 <p>
@@ -142,6 +142,12 @@ export default function TermsPage() {
                 <p>
                     Alle funksjoner i panelet er inkludert for alle bedrifter, også venteliste, «Tid for ny time?»,
                     stempelkort og all statistikk. Det er ingen egen pakke med ekstra funksjoner.
+                </p>
+                <p>
+                    <strong>Anbefal en kollega:</strong> hver bedrift får en egen lenke i panelet. For hver ny bedrift
+                    som registrerer seg via lenken, blir godkjent og har hatt sin første time gjennom BESTI, får dere
+                    1 måned gratis når betaling starter, inntil 12 måneder. En bedrift kan ikke anbefale seg selv,
+                    og hver ny bedrift teller bare for én anbefaler.
                 </p>
             </section>
 

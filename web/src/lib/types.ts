@@ -476,6 +476,9 @@ export type AdminBusinessDetails = {
     // "Vi setter opp alt for deg": where the take-over link went, and until when it works
     ownerInviteEmail: string | null;
     ownerInviteExpiresUtc: string | null;
+    referredById: string | null; // "Anbefal BESTI": the business whose link was used
+    referredByName: string | null;
+    referredCount: number; // businesses that signed up with this one's link
 };
 
 export type AdminReasons = { review: string[]; suspend: string[] };
@@ -688,3 +691,12 @@ export type BookingChat = {
 
 // Unread messages per visit (the badge on the visit card)
 export type UnreadMessages = { bookingId: string; count: number };
+
+// "Anbefal BESTI til en kollega": the own code, and how many colleagues have joined (counted = approved and had a
+// first visit; waiting = signed up, not there yet). freeMonths = what they get when payment starts (max 12)
+export type Referral = {
+    code: string;
+    counted: number;
+    waiting: number;
+    freeMonths: number;
+};

@@ -558,9 +558,16 @@ namespace besti2.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("ProInterestUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ReferralCode")
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
                     b.Property<string>("ReferralSource")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid?>("ReferredByBusinessId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Slug")
                         .IsRequired()
@@ -599,6 +606,12 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.HasIndex("OwnerInviteTokenHash");
+
+                    b.HasIndex("ReferralCode")
+                        .IsUnique()
+                        .HasFilter("[ReferralCode] IS NOT NULL");
+
+                    b.HasIndex("ReferredByBusinessId");
 
                     b.HasIndex("Slug")
                         .IsUnique();

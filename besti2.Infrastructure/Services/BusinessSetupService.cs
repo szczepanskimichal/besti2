@@ -119,7 +119,8 @@ public class BusinessSetupService(
             ApprovedUtc = nowUtc,
             CreatedUtc = nowUtc,
             VerifiedUtc = verifiedUtc,
-            ReferralSource = ReferralSources.Clean(request.ReferralSource)
+            ReferralSource = ReferralSources.Clean(request.ReferralSource),
+            ReferredByBusinessId = await Referrals.FindAsync(dbContext, request.ReferralCode, cancellationToken)
         };
         dbContext.Businesses.Add(business);
         // The same defaults as a normal sign-up: the business as the only employee, Mon–Fri 09–17

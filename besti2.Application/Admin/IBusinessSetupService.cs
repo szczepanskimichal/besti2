@@ -30,7 +30,8 @@ public record AdminSetupRequest(
     string City,
     string? ContactEmail,
     string? PriceList,
-    string? ReferralSource = null);
+    string? ReferralSource = null,
+    string? ReferralCode = null); // the code of the business that recommended BESTI (optional)
 
 // BusinessId when made, otherwise the error
 public record AdminSetupResult(Guid? BusinessId, string? Error);

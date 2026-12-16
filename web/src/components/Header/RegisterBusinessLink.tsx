@@ -2,10 +2,12 @@
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 
-// "Registrer bedrift" in the header, hidden on the sign-up page itself
+// "For bedrifter" in the header: the page that shows businesses what they get. Hidden on that page and on
+// the sign-up page, where it would only lead back
 export default function RegisterBusinessLink({ className }: { className: string }) {
-    if (usePathname() === "/registrer-bedrift") {
+    const path = usePathname();
+    if (path === "/for-bedrifter" || path === "/registrer-bedrift") {
         return null;
     }
-    return <NextLink href="/registrer-bedrift" className={className}>Registrer bedrift</NextLink>;
+    return <NextLink href="/for-bedrifter" className={className}>For bedrifter</NextLink>;
 }
