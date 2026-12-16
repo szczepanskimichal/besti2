@@ -109,7 +109,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
             <h2 className={styles.heading}>Vil ha SMS</h2>
             <p className={styles.muted}>
-                Trykket «Jeg vil være med» under SMS på Del-siden (før også under BESTI Pro). De første å spørre når SMS starter.
+                Trykket «Jeg vil være med» under SMS på Del-siden. De første å spørre når SMS starter.
             </p>
             {overview.proLeads.length === 0
                 ? <p className={styles.muted}>Ingen ennå.</p>
