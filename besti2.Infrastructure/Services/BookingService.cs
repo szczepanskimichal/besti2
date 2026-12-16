@@ -353,9 +353,13 @@ public class BookingService(
                 b.InviteId,
                 null,
                 CustomerKey.For(b.CustomerUserId, b.CustomerPhone),
-                null))
+                null,
+                b.CustomerUserId != null,
+                b.AttendanceConfirmedUtc != null ? Attendance.Coming
+                : b.AttendanceTokenHash != null ? Attendance.Asked : null))
             .ToListAsync(cancellationToken);
         bookings = await AddGroupsAsync(bookings, cancellationToken);
+        bookings = await AddWaitlistAsync(businessId, bookings, cancellationToken);
         // "Kunder": the business's own note next to the visit
         var notes = await new CustomerCardService(dbContext).NotesAsync(businessId,
             bookings.Where(b => b.CustomerKey != null).Select(b => b.CustomerKey!), cancellationToken);
@@ -446,6 +450,35 @@ public class BookingService(
         }).ToList();
     }
 
+    // "Bekreft at du kommer": next to a visit nobody has answered for, how many wait for a free time that day
+    // at this business (they hear about it if the business cancels). One query for all such days
+    private async Task<List<PanelBookingDto>> AddWaitlistAsync(Guid businessId, List<PanelBookingDto> bookings,
+        CancellationToken cancellationToken)
+    {
+        var now = DateTime.UtcNow;
+        var unanswered = bookings.Where(b => b.Attendance == Attendance.Asked && b.Status == nameof(BookingStatus.Bekreftet)
+                                              && b.StartUtc > now).ToList();
+        if (unanswered.Count == 0)
+        {
+            return bookings;
+        }
+
+        var days = unanswered.Select(b => OsloDate(b.StartUtc)).Distinct().ToList();
+        var waiting = await dbContext.WaitlistEntries.AsNoTracking()
+            .Where(w => w.Service.BusinessId == businessId && w.NotifiedUtc == null && days.Contains(w.Date))
+            .GroupBy(w => w.Date)
+            .Select(g => new { Date = g.Key, Count = g.Select(w => w.UserId).Distinct().Count() })
+            .ToDictionaryAsync(x => x.Date, x => x.Count, cancellationToken);
+        return waiting.Count == 0
+            ? bookings
+            : bookings.Select(b => b.Attendance == Attendance.Asked && waiting.TryGetValue(OsloDate(b.StartUtc), out var n)
+                ? b with { WaitlistCount = n }
+                : b).ToList();
+    }
+
+    private static DateOnly OsloDate(DateTime utc) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utc, SlotCalculator.Oslo));
+
     public async Task<IReadOnlyList<CustomerBookingDto>> GetForCustomerAsync(
         string customerUserId, CancellationToken cancellationToken = default)
     {
@@ -470,7 +503,9 @@ public class BookingService(
                 b.Service.Business.PhoneNumber,
                 b.Service.Business.FreeCancelHours,
                 b.PreviousStartUtc,
-                b.InviteId))
+                b.InviteId,
+                b.AttendanceConfirmedUtc != null ? Attendance.Coming
+                : b.AttendanceTokenHash != null ? Attendance.Asked : null))
             .ToListAsync(cancellationToken);
     }
 
@@ -686,6 +721,9 @@ public class BookingService(
         booking.ReminderSentUtc = null;
         booking.SoonNoticeSentUtc = null;
         booking.ReminderAttempts = 0;
+        // ... and its own "Bekreft at du kommer": a yes for the old time says nothing about the new one
+        booking.AttendanceTokenHash = null;
+        booking.AttendanceConfirmedUtc = null;
         // Ask the customer only when they can get the link (a walk-in without e-mail cannot answer)
         string? token = null;
         if (request.AskCustomer && booking.CustomerEmail.Length > 0)

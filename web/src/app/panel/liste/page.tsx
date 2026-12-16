@@ -8,6 +8,7 @@ import PendingBadge, { OkStamp } from "../PendingBadge";
 import { cancelBookingAction, confirmBookingAction } from "../actions";
 import PanelNav from "../PanelNav";
 import { NoShowButtons, NoShowCount } from "../NoShow";
+import AttendanceNote from "../calendar/AttendanceNote";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import styles from "../page.module.css";
 import liste from "./liste.module.css";
@@ -154,6 +155,7 @@ function BookingCard({ booking, showActions }: { booking: PanelBooking; showActi
                 {booking.customerEmail && <a href={`mailto:${booking.customerEmail}`}>{booking.customerEmail}</a>}
             </p>
             <NoShowCount count={booking.noShowCount}/>
+            <AttendanceNote booking={booking}/>
             {booking.customerNote && (
                 <div className={liste.note}>
                     <p>{booking.customerNote}</p>

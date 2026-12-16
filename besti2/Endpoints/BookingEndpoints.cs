@@ -116,7 +116,41 @@ public static class BookingEndpoints
             return NewTimeResult(
                 await bookingService.AnswerNewTimeByCustomerAsync(id, userId, request.Accept, cancellationToken));
         }).RequireAuthorization();
+        // "Bekreft at du kommer": the visit behind the one-tap link in the reminder e-mail (no login)
+        group.MapGet("/kommer",
+            async (string? token, IAttendanceService attendance, CancellationToken cancellationToken) =>
+            {
+                var visit = await attendance.GetAsync(token ?? "", DateTime.UtcNow, cancellationToken);
+                return visit is null ? Results.NotFound() : Results.Ok(visit);
+            }).RequireRateLimiting("booking");
+
+        // "Ja, jeg kommer" from the link
+        group.MapPost("/kommer", async (AttendanceRequest request, IAttendanceService attendance,
+                    CancellationToken cancellationToken) =>
+                AttendanceResult(await attendance.ConfirmAsync(request.Token, DateTime.UtcNow, cancellationToken)))
+            .RequireRateLimiting("booking");
+
+        // The same from Min BESTI (logged in)
+        group.MapPost("/me/bookings/{id:guid}/kommer", async (Guid id, ClaimsPrincipal principal,
+            UserManager<AppUser> userManager, IAttendanceService attendance, CancellationToken cancellationToken) =>
+        {
+            var userId = userManager.GetUserId(principal);
+            if (userId is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            return AttendanceResult(
+                await attendance.ConfirmMineAsync(id, userId, DateTime.UtcNow, cancellationToken));
+        }).RequireAuthorization();
     }
+
+    private static IResult AttendanceResult(AttendanceOutcome outcome) => outcome switch
+    {
+        AttendanceOutcome.Confirmed => Results.NoContent(),
+        AttendanceOutcome.TooLate => Results.BadRequest(new { message = "Timen har allerede startet." }),
+        _ => Results.NotFound(new { message = "Lenken er ikke gyldig lenger. Kanskje timen er flyttet eller avlyst?" })
+    };
 
     private static IResult NewTimeResult(NewTimeOutcome outcome) => outcome switch
     {

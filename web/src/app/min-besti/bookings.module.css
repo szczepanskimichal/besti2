@@ -426,3 +426,27 @@
         display: block;
     }
 }
+
+/* "Kommer du?": the question from the reminder the day before, with the same mint pill as "Ja, det passer" */
+.attendAsk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin: 12px 0 0;
+    padding: 12px 14px;
+    border: 1.5px solid rgba(166, 242, 221, 0.45);
+    border-radius: 16px;
+    background: rgba(114, 214, 189, 0.08);
+}
+.attendAsk > span {
+    color: #ffffff;
+    font: 700 1.0625rem var(--font-heading);
+}
+
+/* The answer is saved: a small mint line, nothing more to do */
+.attending {
+    margin: 10px 0 0;
+    color: #9ff5dc;
+    font-weight: 600;
+}

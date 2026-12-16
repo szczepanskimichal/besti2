@@ -55,6 +55,7 @@ builder.Services.AddHostedService<PushSenderJob>();
 builder.Services.AddHostedService<WaitlistJob>();
 builder.Services.AddHostedService<RebookReminderJob>();
 builder.Services.AddHostedService<WeeklyReportJob>();
+builder.Services.AddHostedService<BookingChatEmailJob>();
 // Password reset mails from Identity go through our email service
 builder.Services.AddTransient<IEmailSender<AppUser>, IdentityEmailSender>();
 // The web server tells us the visitor's IP in X-Forwarded-For. Only callers on this machine are trusted
@@ -155,9 +156,11 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    await DevUserSeeder.SeedAsync(app.Services);
     using var scope = app.Services.CreateScope();
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    // A fresh local database gets its tables first, so the test accounts below have somewhere to go
+    await dbContext.Database.MigrateAsync();
+    await DevUserSeeder.SeedAsync(app.Services);
     await DemoData.EnsureShowcaseAsync(dbContext, DateTime.UtcNow);
     await DemoData.EnsureShowcaseImagesAsync(dbContext, scope.ServiceProvider.GetRequiredService<IBusinessImageService>());
 }
@@ -226,6 +229,7 @@ app.MapCalendarFeedEndpoints();
 app.MapStaffEndpoints();
 app.MapOwnerInviteEndpoints();
 app.MapOfferEndpoints();
+app.MapBookingChatEndpoints();
 app.MapPanelEndpoints();
 app.MapAdminEndpoints();
 app.MapAuthEndpoints();

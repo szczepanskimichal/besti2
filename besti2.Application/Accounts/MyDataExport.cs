@@ -17,7 +17,8 @@ public record MyDataExport(
     IReadOnlyList<ExportStaffAccess> StaffAccess,
     IReadOnlyList<ExportInviteMessage>? InviteMessages = null,
     ExportBusiness? Business = null, // only for a business owner
-    IReadOnlyList<ExportOfferConsent>? OfferConsents = null);
+    IReadOnlyList<ExportOfferConsent>? OfferConsents = null,
+    IReadOnlyList<ExportBookingMessage>? BookingMessages = null);
 
 // A business owner's own business (the customers' data belongs to the business: Kunder → Eksporter CSV)
 public record ExportBusiness(
@@ -88,3 +89,6 @@ public record ExportStaffAccess(string Business, string Employee);
 
 // BESTI-chat lines and greetings I wrote in invitations (Kind = Chat or Hilsen)
 public record ExportInviteMessage(DateTime CreatedUtc, string Kind, string Business, string Service, string Text);
+
+// "Meldinger" about my visits: From = the business's name or "Deg"
+public record ExportBookingMessage(DateTime CreatedUtc, string Business, string From, string Text, string? PhotoUrl);

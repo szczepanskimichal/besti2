@@ -33,7 +33,9 @@ export async function loginAction(_previous: FormState, formData: FormData): Pro
     // employees to their work plan (unless they were on their way somewhere)
     const me = await getMe(result.accessToken);
     const safeNext = safeRedirectPath(String(formData.get("neste") ?? ""));
-    redirect(me?.isBusiness ? "/panel" : me?.isStaff && safeNext === "/" ? "/ansatt" : safeNext);
+    // A business may come from a link into the panel (e.g. "Les og svar her" in a message e-mail)
+    const businessNext = safeNext.startsWith("/panel") ? safeNext : "/panel";
+    redirect(me?.isBusiness ? businessNext : me?.isStaff && safeNext === "/" ? "/ansatt" : safeNext);
 }
 
 export async function logoutAction() {

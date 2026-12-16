@@ -145,6 +145,9 @@ export type PanelBooking = {
     group: PanelGroup | null;
     customerKey: string | null; // "Kunder": the customer's card (null = anonymized)
     salonNote: string | null; // the business's own note about this customer
+    canMessage: boolean; // booked with a customer account: "Meldinger" works
+    attendance: Attendance; // "Bekreft at du kommer"
+    waitlistCount: number; // not answered yet: customers on the venteliste that day
 };
 
 // BESTI sammen seen by the business: places, how many said yes, until when; open = more may still join
@@ -188,6 +191,21 @@ export type CustomerBooking = {
     freeCancelHours: number;
     previousStartUtc: string | null; // set while the business waits for the customer to accept a new time
     inviteId: string | null; // BESTI sammen: booked together with friends
+    attendance: Attendance; // "Bekreft at du kommer"
+};
+
+// "Bekreft at du kommer": Kommer = the customer said yes, Spurt = asked with the reminder, no answer yet,
+// null = not asked (no reminder for this visit, or not the day before yet)
+export type Attendance = "Kommer" | "Spurt" | null;
+
+// The visit behind the one-tap link in the reminder e-mail
+export type AttendanceVisit = {
+    businessName: string;
+    serviceName: string;
+    employeeName: string;
+    startUtc: string;
+    businessPhone: string;
+    confirmed: boolean;
 };
 
 // BESTI sammen: the invitation behind /invitasjon/{token}. Only the inviter's first name, never contact details
@@ -536,6 +554,12 @@ export type CustomerImportResult = {
     skipped: number;
     notesAdded: number;
     problems: { line: number; message: string }[];
+    // Coming visits from the same file
+    appointments: number;
+    appointmentsTaken: number; // the employee already has a visit then (also the same file twice)
+    pastAppointments: number; // already over, left out
+    unknownServices: string[] | null; // names (lower case) to match to the business's own first
+    unknownEmployees: string[] | null; // "" = rows without an employee
 };
 
 export type CustomerCard = {
@@ -636,3 +660,31 @@ export type OfferPanel = {
     blocked: string | null;
     history: { id: string; title: string; text: string; validUntil: string | null; createdUtc: string; recipients: number }[];
 };
+
+// "Meldinger" on a visit: mine = written by the viewer's side (customer or business)
+export type BookingMessage = {
+    id: string;
+    mine: boolean;
+    text: string;
+    photoUrl: string | null;
+    createdUtc: string;
+    read: boolean;
+};
+
+export type BookingChat = {
+    bookingId: string;
+    businessName: string;
+    businessSlug: string;
+    customerName: string;
+    serviceName: string;
+    employeeName: string;
+    startUtc: string;
+    status: string;
+    open: boolean;
+    closedReason: "avlyst" | "utlopt" | null;
+    quickReplies: string[];
+    messages: BookingMessage[];
+};
+
+// Unread messages per visit (the badge on the visit card)
+export type UnreadMessages = { bookingId: string; count: number };

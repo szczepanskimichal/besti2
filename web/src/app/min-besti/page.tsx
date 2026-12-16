@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getMe, getMyBookings, getMyInvites, getMyRebookReminders, getMyWaitlist } from "@/lib/api";
+import { getMe, getMyBookings, getMyInvites, getMyRebookReminders, getMyWaitlist, getUnreadMessages } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import { formatDate, formatDay, formatTime, isIsoDate, osloDay, sameDay, shiftDay, todayInOslo } from "@/lib/format";
 import { bookingsToReview, upcomingBookings } from "@/lib/minBesti";
 import { canCancelOnline } from "@/lib/freeCancel";
 import type { CustomerBooking, RebookReminder } from "@/lib/types";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
-import { answerMyNewTimeAction, leaveWaitlistAction, removeRebookReminderAction, shareInviteAgainAction } from "./actions";
+import { answerMyNewTimeAction, confirmMyAttendanceAction, leaveWaitlistAction, removeRebookReminderAction, shareInviteAgainAction } from "./actions";
 import { withdrawInviteAction } from "../invitasjon/actions";
 import CancelBookingForm from "./CancelBookingForm";
 import Countdown, { FreeCancelLeft } from "./Countdown";
@@ -38,8 +38,9 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
         redirect("/logg-inn?neste=/min-besti");
     }
     // Both at the same time instead of one after the other
-    const [me, bookings, invites, waitlist, rebook] = await Promise.all([
+    const [me, bookings, invites, waitlist, rebook, unread] = await Promise.all([
         getMe(token), getMyBookings(token), getMyInvites(token), getMyWaitlist(token), getMyRebookReminders(token),
+        getUnreadMessages(token, "me"),
     ]);
     if (me?.isBusiness) {
         redirect("/panel");
@@ -79,6 +80,14 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
                 <p className={styles.error} role="alert">
                     Svaret kunne ikke lagres. Timen kan allerede være endret eller ha startet.
                 </p>
+            )}
+            {feil === "kommer" && (
+                <p className={styles.error} role="alert">
+                    Svaret kunne ikke lagres. Timen kan allerede være endret eller ha startet.
+                </p>
+            )}
+            {svar === "kommer" && (
+                <p className={styles.muted} role="status">Takk! Bedriften ser nå at du kommer.</p>
             )}
             {svar === "godtatt" && (
                 <p className={styles.muted} role="status">Takk! Vi har gitt beskjed til bedriften.</p>
@@ -174,12 +183,16 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
                                     <p className={mine.service}>
                                         <CrystalIcon name="stjerne"/> {booking.serviceName} hos {booking.employeeName}
                                     </p>
+                                    <AttendanceRow booking={booking}/>
                                     {booking.inviteId && together.has(booking.inviteId) && others(together.get(booking.inviteId)!.names) && (
                                         <p className={styles.muted}>
                                             <PersonsIcon persons={2}/> Sammen med {others(together.get(booking.inviteId)!.names)}
                                         </p>
                                     )}
                                     <p className={mine.links}>
+                                        <Link href={`/min-besti/meldinger/${booking.id}`}>
+                                            Meldinger{unread.get(booking.id) ? ` (${unread.get(booking.id)} ny${unread.get(booking.id)! > 1 ? "e" : ""})` : ""}
+                                        </Link>
                                         <a href={`/min-besti/kalender/${booking.id}`}>Legg til i kalender</a>
                                         <a href={directionsUrl(booking.businessAddress)} target="_blank" rel="noopener noreferrer">
                                             Veibeskrivelse
@@ -203,7 +216,8 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
                                             Fristen for gratis avbestilling er ute.{" "}
                                             {/* Ada 2026-11-03: on the phone "Ring bedriften" starts its own line */}
                                             <span className={mine.callLine}>
-                                                <a href={`tel:${booking.businessPhone}`}>Ring bedriften</a> hvis du ikke kan komme.
+                                                <a href={`tel:${booking.businessPhone.replace(/\s/g, "")}`}>Ring bedriften på {booking.businessPhone}</a>{" "}
+                                                hvis du ikke kan komme.
                                             </span>
                                         </p>
                                     )}
@@ -313,6 +327,27 @@ function rebookSuggestions(reminders: RebookReminder[], visits: CustomerBooking[
             bookHref: `/${reminder.businessSlug}/bestill?${query}`,
         }];
     });
+}
+
+// "Bekreft at du kommer": the question from the reminder the day before, answered with one tap; afterwards a
+// small mint check, so the customer sees the business knows
+function AttendanceRow({ booking }: { booking: CustomerBooking }) {
+    if (booking.status !== "Bekreftet") {
+        return null;
+    }
+    if (booking.attendance === "Kommer") {
+        return <p className={mine.attending}><CrystalIcon name="tommel"/> Du har sagt at du kommer</p>;
+    }
+    if (booking.attendance !== "Spurt") {
+        return null;
+    }
+    return (
+        <form action={confirmMyAttendanceAction} className={mine.attendAsk}>
+            <input type="hidden" name="bookingId" value={booking.id}/>
+            <span>Kommer du?</span>
+            <SubmitButton className={mine.movedYes} pendingText="Lagrer…">Ja, jeg kommer</SubmitButton>
+        </form>
+    );
 }
 
 // A visit the business moved: the change in short and the two answers. The rest of the card

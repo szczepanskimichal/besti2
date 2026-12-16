@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { answerMyNewTime, cancelMyBooking, createReview, leaveWaitlist, newInviteLink, removeRebookReminder, uploadReviewPhoto } from "@/lib/api";
+import { answerMyNewTime, cancelMyBooking, confirmMyAttendance, createReview, leaveWaitlist, newInviteLink, removeRebookReminder, uploadReviewPhoto } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import type { FormState } from "@/lib/formState";
 
@@ -30,6 +30,17 @@ export async function answerMyNewTimeAction(formData: FormData) {
     redirect(result.ok
         ? `/min-besti?svar=${accept ? "godtatt" : "avslatt"}`
         : "/min-besti?feil=ny-tid");
+}
+
+// "Ja, jeg kommer" for tomorrow's visit
+export async function confirmMyAttendanceAction(formData: FormData) {
+    const token = await getToken();
+    if (!token) {
+        redirect("/logg-inn?neste=/min-besti");
+    }
+    const bookingId = String(formData.get("bookingId") ?? "");
+    const result = await confirmMyAttendance(token, bookingId);
+    redirect(result.ok ? `/min-besti?svar=kommer#time-${bookingId}` : "/min-besti?feil=kommer");
 }
 
 // On an error (e.g. "already reviewed") the API's message goes back to the form, with the stars and comment

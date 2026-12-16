@@ -1,0 +1,29 @@
+/* The "Meldinger" page: narrow like a phone chat, also on a computer */
+.main {
+    max-width: 640px;
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-muted);
+    text-decoration: none;
+}
+
+.about {
+    margin: 0 0 6px;
+    line-height: 1.5;
+}
+
+/* Business (or customer) name in mint first, like the visit cards */
+.business {
+    color: var(--color-heading);
+    font: 700 1.05rem var(--font-heading);
+}
+
+.hint {
+    margin: 0 0 14px;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+}

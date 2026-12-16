@@ -4,6 +4,7 @@ using besti2.Application.Email;
 using besti2.Domain.Entities;
 using besti2.Domain.Enums;
 using besti2.Infrastructure.Persistence;
+using besti2.Infrastructure.Services.Bookings;
 using besti2.Infrastructure.Services.Email;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -57,10 +58,29 @@ public class BookingReminder(
         {
             try
             {
-                await emailService.SendAsync(booking.CustomerEmail, Subject(booking, nowUtc), Body(booking, nowUtc),
-                    cancellationToken);
+                // "Bekreft at du kommer": a one-tap link; only its hash is kept (a new one on each try)
+                var token = SecureToken.New();
+                await emailService.SendAsync(booking.CustomerEmail, Subject(booking, nowUtc),
+                    Body(booking, nowUtc, token), cancellationToken);
                 // Saved after each mail, so a crash halfway never sends the same reminder twice
                 booking.ReminderSentUtc = nowUtc;
+                booking.AttendanceTokenHash = SecureToken.Hash(token);
+                // Customers with an account also get the question in the bell (and so on the phone)
+                if (booking.CustomerUserId is not null)
+                {
+                    var start = TimeZoneInfo.ConvertTimeFromUtc(booking.StartUtc, Oslo);
+                    dbContext.Notifications.Add(new Notification
+                    {
+                        Id = Guid.NewGuid(),
+                        UserId = booking.CustomerUserId,
+                        BookingId = booking.Id,
+                        Text = $"{AttendanceService.AskText} {booking.Service.Name} hos {booking.Service.Business.Name} " +
+                               $"{Day(booking, nowUtc)} kl. {start:HH:mm}. Trykk «Ja, jeg kommer» i Min BESTI.",
+                        Link = $"/min-besti#time-{booking.Id}",
+                        CreatedUtc = nowUtc
+                    });
+                }
+
                 await dbContext.SaveChangesAsync(cancellationToken);
                 sent++;
             }
@@ -188,12 +208,17 @@ public class BookingReminder(
     private static string Subject(Booking booking, DateTime nowUtc)
     {
         var start = TimeZoneInfo.ConvertTimeFromUtc(booking.StartUtc, Oslo);
-        var today = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, Oslo).Date;
-        var day = start.Date == today ? "i dag" : "i morgen";
-        return $"Påminnelse: time {day} kl. {start:HH:mm} hos {booking.Service.Business.Name}";
+        return $"Påminnelse: time {Day(booking, nowUtc)} kl. {start:HH:mm} hos {booking.Service.Business.Name}";
     }
 
-    private string Body(Booking booking, DateTime nowUtc)
+    private static string Day(Booking booking, DateTime nowUtc)
+    {
+        var start = TimeZoneInfo.ConvertTimeFromUtc(booking.StartUtc, Oslo);
+        var today = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, Oslo).Date;
+        return start.Date == today ? "i dag" : "i morgen";
+    }
+
+    private string Body(Booking booking, DateTime nowUtc, string attendanceToken)
     {
         var business = booking.Service.Business;
         return
@@ -203,6 +228,9 @@ public class BookingReminder(
             $"Hos: {booking.Employee.Name} {booking.Employee.LastName}\n" +
             $"Tid: {OsloTime.Format(booking.StartUtc)}\n" +
             $"Adresse: {business.Address}, {business.PostalCode} {business.City}\n\n" +
+            // One tap, so the business knows the time is used (the page asks once more, so a mail scanner that
+            // opens links cannot answer for the customer)
+            $"Kommer du? Bekreft med ett trykk: {webBaseUrl}/kommer?token={attendanceToken}\n\n" +
             $"{CancelRule(booking, business, nowUtc)}\n\n" +
             // Visits added by the business may have no customer account, so no Min Besti for them
             (booking.CustomerUserId is null ? "" : $"Se timen din i Min BESTI: {webBaseUrl}/min-besti\n\n") +
