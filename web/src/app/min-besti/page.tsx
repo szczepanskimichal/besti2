@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getMe, getMyBookings, getMyInvites, getMyRebookReminders, getMyWaitlist } from "@/lib/api";
+import { getMe, getMyBookings, getMyInvites, getMyRebookReminders, getMyWaitlist, getUnreadMessages } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import { formatDate, formatDay, formatTime, isIsoDate, osloDay, sameDay, shiftDay, todayInOslo } from "@/lib/format";
 import { bookingsToReview, upcomingBookings } from "@/lib/minBesti";
@@ -38,8 +38,9 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
         redirect("/logg-inn?neste=/min-besti");
     }
     // Both at the same time instead of one after the other
-    const [me, bookings, invites, waitlist, rebook] = await Promise.all([
+    const [me, bookings, invites, waitlist, rebook, unread] = await Promise.all([
         getMe(token), getMyBookings(token), getMyInvites(token), getMyWaitlist(token), getMyRebookReminders(token),
+        getUnreadMessages(token, "me"),
     ]);
     if (me?.isBusiness) {
         redirect("/panel");
@@ -180,6 +181,9 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
                                         </p>
                                     )}
                                     <p className={mine.links}>
+                                        <Link href={`/min-besti/meldinger/${booking.id}`}>
+                                            Meldinger{unread.get(booking.id) ? ` (${unread.get(booking.id)} ny${unread.get(booking.id)! > 1 ? "e" : ""})` : ""}
+                                        </Link>
                                         <a href={`/min-besti/kalender/${booking.id}`}>Legg til i kalender</a>
                                         <a href={directionsUrl(booking.businessAddress)} target="_blank" rel="noopener noreferrer">
                                             Veibeskrivelse
@@ -203,7 +207,8 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
                                             Fristen for gratis avbestilling er ute.{" "}
                                             {/* Ada 2026-11-03: on the phone "Ring bedriften" starts its own line */}
                                             <span className={mine.callLine}>
-                                                <a href={`tel:${booking.businessPhone}`}>Ring bedriften</a> hvis du ikke kan komme.
+                                                <a href={`tel:${booking.businessPhone.replace(/\s/g, "")}`}>Ring bedriften på {booking.businessPhone}</a>{" "}
+                                                hvis du ikke kan komme.
                                             </span>
                                         </p>
                                     )}

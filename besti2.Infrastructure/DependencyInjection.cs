@@ -1,5 +1,6 @@
 using besti2.Application.Accounts;
 using besti2.Application.Admin;
+using besti2.Application.BookingChat;
 using besti2.Application.Bookings;
 using besti2.Application.Businesses;
 using besti2.Application.Customers;
@@ -140,6 +141,12 @@ public static class DependencyInjection
             provider.GetRequiredService<AppDbContext>(),
             provider.GetRequiredService<IEmailService>(),
             webBaseUrl));
+        services.AddScoped<IBookingChatService>(provider => new BookingChatService(
+            provider.GetRequiredService<AppDbContext>(),
+            provider.GetRequiredService<IEmailService>(),
+            webBaseUrl,
+            provider.GetRequiredService<IBusinessImageService>(),
+            provider.GetRequiredService<IImageStorage>()));
         services.AddScoped<ILoyaltyService, LoyaltyService>();
         services.AddScoped<IMyYearService, MyYearService>();
         services.AddScoped<IBusinessVerifier>(provider => new BusinessVerifier(

@@ -583,6 +583,8 @@ public class BusinessRegistrationService(
             .Where(h => h.Review.BusinessId == business.Id).ToListAsync(cancellationToken));
         dbContext.Reviews.RemoveRange(await dbContext.Reviews.Where(r => r.BusinessId == business.Id)
             .ToListAsync(cancellationToken));
+        dbContext.BookingMessages.RemoveRange(await dbContext.BookingMessages
+            .Where(m => bookingIds.Contains(m.BookingId)).ToListAsync(cancellationToken));
         dbContext.Bookings.RemoveRange(bookings);
         dbContext.TimeOffs.RemoveRange(await dbContext.TimeOffs.Where(t => t.BusinessId == business.Id)
             .ToListAsync(cancellationToken));

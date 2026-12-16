@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getPanelBookingCounts, getPanelBookings, getPanelBusiness, getPanelTimeOff } from "@/lib/api";
+import { getPanelBookingCounts, getPanelBookings, getPanelBusiness, getPanelTimeOff, getUnreadMessages } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import { formatDay, formatTime, isIsoDate, osloDay, shiftDay, todayInOslo, weekdayOf } from "@/lib/format";
 import MoveBookingForm from "./MoveBookingForm";
@@ -102,6 +102,8 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
     const unit = year ? "år" : month ? "måned" : week ? "uke" : plan ? "periode" : "dag";
     // The visit opened in the details window (also a cancelled one, even when those are hidden)
     const selected = allBookings.find((b) => b.id === query.bestilling);
+    // "Meldinger (2 nye)" in the details window
+    const unread = selected?.canMessage ? (await getUnreadMessages(token, "panel")).get(selected.id) ?? 0 : 0;
     const moving = allBookings.find((b) => b.id === query.flytt && allowedActions(b).canMove);
     // BESTI sammen: every visit of the same group, shown and linked in the details window
     const members = selected?.inviteId
@@ -247,7 +249,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
             {!year && <CalendarLegend place="bottom"/>}
 
             {selected && <BookingDetails booking={selected} closeHref={here} moveHref={link({ flytt: selected.id })}
-                                         members={members}/>}
+                                         members={members} unread={unread}/>}
             {moving && (
                 <MoveBookingForm booking={moving} employees={business.employees} date={osloDay(moving.startUtc)}
                                  time={formatTime(moving.startUtc)} view={view} closeHref={link({ bestilling: moving.id })}/>

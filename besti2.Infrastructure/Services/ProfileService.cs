@@ -111,6 +111,12 @@ public class ProfileService(
             .Select(m => new ExportInviteMessage(m.CreatedUtc, m.Kind.ToString(), m.Invite.Business.Name,
                 m.Invite.Service.Name, m.Text))
             .ToListAsync(cancellationToken);
+        var bookingMessages = await dbContext.BookingMessages.AsNoTracking()
+            .Where(m => m.Booking.CustomerUserId == userId)
+            .OrderBy(m => m.CreatedUtc)
+            .Select(m => new { m.CreatedUtc, Business = m.Booking.Service.Business.Name, m.FromBusiness, m.Text,
+                m.PhotoFileName })
+            .ToListAsync(cancellationToken);
         var helpfulVotes = await dbContext.ReviewHelpfuls.AsNoTracking()
             .Where(h => h.UserId == userId)
             .OrderBy(h => h.CreatedUtc)
@@ -141,7 +147,10 @@ public class ProfileService(
                 Uri.TryCreate(d.Endpoint, UriKind.Absolute, out var uri) ? uri.Host : "")).ToList(),
             staffAccess,
             inviteMessages,
-            OfferConsents: offers);
+            OfferConsents: offers,
+            BookingMessages: bookingMessages.Select(m => new ExportBookingMessage(m.CreatedUtc, m.Business,
+                m.FromBusiness ? m.Business : "Deg", m.Text,
+                m.PhotoFileName is null ? null : imageStorage?.GetUrl(m.PhotoFileName))).ToList());
     }
 
     private async Task<MyDataExport?> ExportOwnerAsync(AppUser user, Guid businessId,
@@ -305,6 +314,13 @@ public class ProfileService(
                 review.PhotoFileName = null;
             }
         }
+
+        // "Meldinger" with businesses about my visits go completely (both sides), with their photos
+        var bookingIds = bookings.Select(b => b.Id).ToList();
+        var messages = await dbContext.BookingMessages.Where(m => bookingIds.Contains(m.BookingId))
+            .ToListAsync(cancellationToken);
+        photoFiles.AddRange(messages.Where(m => m.PhotoFileName is not null).Select(m => m.PhotoFileName!));
+        dbContext.BookingMessages.RemoveRange(messages);
 
         // BESTI-chat: what I wrote and my reactions in the others' invitations go too
         dbContext.InviteMessages.RemoveRange(

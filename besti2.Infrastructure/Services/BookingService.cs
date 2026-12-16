@@ -353,7 +353,8 @@ public class BookingService(
                 b.InviteId,
                 null,
                 CustomerKey.For(b.CustomerUserId, b.CustomerPhone),
-                null))
+                null,
+                b.CustomerUserId != null))
             .ToListAsync(cancellationToken);
         bookings = await AddGroupsAsync(bookings, cancellationToken);
         // "Kunder": the business's own note next to the visit
