@@ -1,6 +1,6 @@
 import NextLink from "next/link";
 import {notFound, redirect} from "next/navigation";
-import {getBusinessBySlug, getFreeDays, getMe, getMyBookings} from "@/lib/api";
+import {getBusinessBySlug, getFreeDays, getMe, getMyBookings, hasOfferConsent} from "@/lib/api";
 import {getToken} from "@/lib/auth";
 import {daysBetween, formatDay, osloDay, formatLength, formatMonth, formatPrice, formatTime, isIsoDate, isIsoMonth, monthGrid, shiftDay, shiftMonth, todayInOslo} from "@/lib/format";
 import GlassSelect from "@/components/GlassSelect/GlassSelect";
@@ -77,10 +77,12 @@ export default async function BookingPage({params, searchParams}: Props) {
     // Free times for the month and who is booking (null = not logged in), both at the same time
     const token = await getToken();
     // The customer's own visits (any business) are shown in the calendar, so they do not book on top of them
-    const [firstMonth, me, myBookings] = await Promise.all([
+    const [firstMonth, me, myBookings, offersOn] = await Promise.all([
         loadMonth(month),
         token ? getMe(token) : null,
         token ? getMyBookings(token).catch(() => null) : null,
+        // "Tilbud": a customer who already said yes is not asked again
+        token ? hasOfferConsent(token, business.id).catch(() => false) : false,
     ]);
     let {gridStart, gridEnd, days} = firstMonth;
     // Late in the month nothing may be left: without a chosen month or day the calendar opens on the next one
@@ -331,7 +333,8 @@ export default async function BookingPage({params, searchParams}: Props) {
                     {me && !me.isBusiness && !together && (
                         <BookingForm businessSlug={business.slug} serviceId={service.id} employeeId={chosen.employeeId}
                                      startUtc={chosen.startUtc} date={selected.date} units={units} fullName={me.fullName}
-                                     email={me.email} phone={me.phone}/>)}
+                                     email={me.email} phone={me.phone} businessName={business.name}
+                                     offersOn={offersOn}/>)}
                 </section>
             )}
         </main>

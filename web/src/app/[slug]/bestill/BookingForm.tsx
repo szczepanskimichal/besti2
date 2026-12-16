@@ -16,9 +16,11 @@ type BookingFormProps = {
     email: string;
     phone: string | null; // from "Min profil"
     units: number;
+    businessName: string;
+    offersOn: boolean; // the customer already gets offers from this business
 };
 // The booking form: on an error (e.g. the time was just taken) the phone, note and consent stay
-export default function BookingForm({ businessSlug, serviceId, employeeId, startUtc, date, units, fullName, email, phone }: BookingFormProps) {
+export default function BookingForm({ businessSlug, serviceId, employeeId, startUtc, date, units, fullName, email, phone, businessName, offersOn }: BookingFormProps) {
     const [state, formAction] = useActionState<FormState, FormData>(createBookingAction, {});
     const value = (field: string, fallback = "") => state.values?.[field] ?? fallback;
 
@@ -48,6 +50,21 @@ export default function BookingForm({ businessSlug, serviceId, employeeId, start
                 <textarea name="note" maxLength={500} rows={3}
                           placeholder="F.eks. «Jeg har langt hår»" defaultValue={value("note")}/>
             </label>
+            {/* Markedsføringsloven § 15: never ticked in advance, and only for this one business */}
+            {offersOn ? (
+                <p className={styles.muted}>
+                    Du får tilbud fra {businessName} på e-post. Endre det i{" "}
+                    <NextLink href="/min-besti/profil#tilbud">Min BESTI</NextLink>.
+                </p>
+            ) : (
+                <label className={styles.offers}>
+                    <input type="checkbox" name="offers" defaultChecked={value("offers") === "on"}/>
+                    <span>
+                        Ja, {businessName} kan sende meg tilbud på e-post. Høyst to i måneden, og du kan melde
+                        deg av når som helst.
+                    </span>
+                </label>
+            )}
             <p className={styles.muted}>
                 Ved å bestille godtar du <NextLink href="/vilkar">vilkårene</NextLink> og
                 bekrefter at du har lest <NextLink href="/personvern">personvernerklæringen</NextLink>.

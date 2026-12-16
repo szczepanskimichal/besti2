@@ -10,6 +10,7 @@ using besti2.Application.Geocoding;
 using besti2.Application.Images;
 using besti2.Application.Invites;
 using besti2.Application.Notifications;
+using besti2.Application.Offers;
 using besti2.Application.Reviews;
 using besti2.Application.Staff;
 using besti2.Application.Statistics;
@@ -134,6 +135,7 @@ public static class DependencyInjection
             provider.GetRequiredService<IEmailService>(),
             webBaseUrl));
         services.AddScoped<IFavoriteService, FavoriteService>();
+        services.AddScoped<IOfferConsentService, OfferConsentService>();
         services.AddScoped<ILoyaltyService, LoyaltyService>();
         services.AddScoped<IMyYearService, MyYearService>();
         services.AddScoped<IBusinessVerifier>(provider => new BusinessVerifier(

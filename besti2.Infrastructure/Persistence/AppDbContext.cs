@@ -60,6 +60,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<ImportedCustomer> ImportedCustomers { get; set; } = null!;
     public DbSet<ReviewHelpful> ReviewHelpfuls { get; set; } = null!;
     public DbSet<AdminAction> AdminActions { get; set; } = null!;
+    public DbSet<OfferConsent> OfferConsents { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -489,6 +490,19 @@ public class AppDbContext : IdentityDbContext<AppUser>
                 .HasForeignKey(x => x.ServiceId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+        modelBuilder.Entity<OfferConsent>(e =>
+        {
+            e.Property(x => x.UserId).IsRequired().HasMaxLength(450);
+            e.Property(x => x.Source).IsRequired().HasMaxLength(20);
+            e.Property(x => x.UnsubscribeToken).IsRequired().HasMaxLength(64);
+            // One yes per customer and business
+            e.HasIndex(x => new { x.UserId, x.BusinessId }).IsUnique();
+            e.HasIndex(x => x.UnsubscribeToken).IsUnique();
+            e.HasOne(x => x.Business).WithMany()
+                .HasForeignKey(x => x.BusinessId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         modelBuilder.Entity<Favorite>(e =>
         {
             e.Property(x => x.UserId).IsRequired().HasMaxLength(450);

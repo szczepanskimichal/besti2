@@ -1,3 +1,4 @@
+using besti2.Application.Offers;
 using besti2.Application.Bookings;
 using besti2.Application.Common;
 using besti2.Application.Customers;
@@ -158,6 +159,13 @@ public class BookingService(
         if (transaction is not null)
         {
             await transaction.CommitAsync(cancellationToken);
+        }
+
+        // "Ja, send meg tilbud": the yes is kept per business (the box is never ticked in advance)
+        if (request.MarketingConsent && customerUserId is not null)
+        {
+            await new OfferConsentService(dbContext).AddAsync(customerUserId, service.BusinessId,
+                OfferConsentSources.Booking, DateTime.UtcNow, CancellationToken.None);
         }
 
         // The booking is saved: mails and the bell must go out even if the customer closes the page now
