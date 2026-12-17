@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getStaffSchedule } from "@/lib/api";
 import { getToken } from "@/lib/auth";
-import { formatDay, formatTime, isIsoDate, osloDay, shiftDay, todayInOslo } from "@/lib/format";
+import { formatDay, formatTime, isIsoDate, mapsLink, osloDay, shiftDay, todayInOslo } from "@/lib/format";
 import { privatePage } from "@/lib/site";
 import type { StaffPlace } from "@/lib/types";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
@@ -35,6 +35,12 @@ function daysOf(place: StaffPlace, from: string): { day: string; entries: Entry[
                     <strong><CrystalIcon name="stjerne"/> {b.serviceName}</strong> · {b.customerName}{" "}
                     <a href={`tel:${b.customerPhone}`}>{b.customerPhone}</a>
                     {b.status === "Venter" && <span className={styles.waiting}> Venter på svar</span>}
+                    {b.visitAddress && (
+                        <span className={styles.note}>
+                            <CrystalIcon name="pinne"/>{" "}
+                            <a href={mapsLink(b.visitAddress)} target="_blank" rel="noopener noreferrer">{b.visitAddress}</a>
+                        </span>
+                    )}
                     {b.customerNote && <span className={styles.note}>Kunden: {b.customerNote}</span>}
                     {b.salonNote && <span className={styles.note}><CrystalIcon name="notatblokk"/> {b.salonNote}</span>}
                 </>

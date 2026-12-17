@@ -56,7 +56,7 @@ public class CalendarFeedService(AppDbContext dbContext) : ICalendarFeedService
             .OrderBy(b => b.StartUtc)
             .Select(b => new
             {
-                b.Id, b.StartUtc, b.EndUtc, b.Status, b.CustomerName, b.CustomerPhone, b.CustomerNote,
+                b.Id, b.StartUtc, b.EndUtc, b.Status, b.CustomerName, b.CustomerPhone, b.CustomerNote, b.VisitAddress,
                 ServiceName = b.Service.Name, EmployeeName = b.Employee.Name
             })
             .ToListAsync(cancellationToken);
@@ -96,7 +96,8 @@ public class CalendarFeedService(AppDbContext dbContext) : ICalendarFeedService
             Line(ics, $"DTEND:{IcsDate(booking.EndUtc)}");
             Line(ics, $"SUMMARY:{Escape($"{prefix}{booking.ServiceName} – {booking.CustomerName}")}");
             Line(ics, $"DESCRIPTION:{Escape(description)}");
-            Line(ics, $"LOCATION:{Escape(location)}");
+            // "Vi kommer til deg": the phone's map opens the customer's address, not the business's
+            Line(ics, $"LOCATION:{Escape(booking.VisitAddress ?? location)}");
             Line(ics, $"STATUS:{(waiting ? "TENTATIVE" : "CONFIRMED")}");
             Line(ics, "END:VEVENT");
         }

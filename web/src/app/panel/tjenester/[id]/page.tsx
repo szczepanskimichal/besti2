@@ -40,6 +40,7 @@ export default async function EditServicePage({ params }: EditServicePageProps) 
                         durationMinutes: String(service.durationMinutes),
                         priceType: service.priceType,
                         priceNok: service.priceNok === null ? "" : String(service.priceNok),
+                        atCustomer: service.atCustomer ? "on" : "",
                     }}
                 />
             </div>

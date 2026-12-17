@@ -49,6 +49,14 @@ export default function ServiceForm({ className, action, initial = {}, serviceId
                 Pris i NOK (tom ved pris etter avtale)
                 <input name="priceNok" type="number" min={0} step={1} defaultValue={value("priceNok")} />
             </label>
+            {/* Craftsmen, gardeners and cleaners go to the customer: the booking then asks for the address */}
+            <label className={styles.checkField}>
+                <input type="checkbox" name="atCustomer" defaultChecked={value("atCustomer") === "on"}/>
+                <span>
+                    Vi kommer til deg
+                    <small>Kunden skriver adressen der jobben skal gjøres når de bestiller.</small>
+                </span>
+            </label>
             <SubmitButton className={styles.primaryButton} pendingText="Lagrer…">
                 {submitText}
             </SubmitButton>

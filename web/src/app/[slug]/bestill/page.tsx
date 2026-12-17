@@ -50,7 +50,8 @@ export default async function BookingPage({params, searchParams}: Props) {
 
     // BESTI sammen: sammen=N books N visits at the same time, one employee each ("1" from old links = two).
     // Never more people than the business has employees
-    const maxPersons = Math.min(MAX_PERSONS, business.employees.length);
+    // "Vi kommer til deg": one address per visit, so no group bookings
+    const maxPersons = service.atCustomer ? 1 : Math.min(MAX_PERSONS, business.employees.length);
     const persons = sammen && maxPersons >= 2 ? Math.min(Math.max(Math.floor(Number(sammen)) || 2, 2), maxPersons) : 1;
     const together = persons > 1;
     // selv=0: the inviter only sends (and maybe pays), e.g. the boss who sends the team to the spa
@@ -160,6 +161,7 @@ export default async function BookingPage({params, searchParams}: Props) {
             <h1 className={styles.title}>Bestill {service.name}</h1>
             <p className={styles.muted}>
                 {formatLength(service.durationMinutes)} · {formatPrice(service.priceNok, service.priceType)}
+                {service.atCustomer && " · Vi kommer til deg"}
             </p>
 
             {/* BESTI sammen: book alone or invite friends to the same time (the chosen day stays) */}
@@ -345,7 +347,8 @@ export default async function BookingPage({params, searchParams}: Props) {
                         <BookingForm businessSlug={business.slug} serviceId={service.id} employeeId={chosen.employeeId}
                                      startUtc={chosen.startUtc} date={selected.date} units={units} fullName={me.fullName}
                                      email={me.email} phone={me.phone} businessName={business.name}
-                                     offersOn={offersOn} source={source} tipsCode={tipsCode}/>)}
+                                     offersOn={offersOn} source={source} tipsCode={tipsCode}
+                                     atCustomer={service.atCustomer ?? false}/>)}
                 </section>
             )}
         </main>

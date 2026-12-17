@@ -39,6 +39,8 @@ export type Service = {
     durationMinutes: number;
     priceNok: number | null;
     priceType: string;
+    // "Vi kommer til deg": the job is done at the customer's place, the customer writes the address
+    atCustomer?: boolean;
 };
 
 export type Employee = {
@@ -127,6 +129,7 @@ export type CreateBookingInput = {
     units?: number; // "Per time" services: how many hours in a row
     source?: string; // "Hvor kommer kundene fra?" (lib/bookingSources)
     tipsCode?: string; // "Tips en venn": the code from a friend's share link
+    visitAddress?: string; // "Vi kommer til deg": where the job is done
 };
 
 export type PanelBooking = {
@@ -140,6 +143,7 @@ export type PanelBooking = {
     customerPhone: string;
     customerEmail: string;
     customerNote: string | null;
+    visitAddress: string | null; // "Vi kommer til deg": where the job is done
     employeeId: string; // the calendar puts the booking in this employee's column
     previousStartUtc: string | null; // set while a moved visit waits for the customer ("VenterKunde")
     noShowCount: number; // "Møtte ikke" for this customer at this business
@@ -601,7 +605,7 @@ export type StaffPlace = {
     businessSlug: string;
     employeeName: string;
     bookings: { id: string; startUtc: string; endUtc: string; status: string; serviceName: string;
-        customerName: string; customerPhone: string; customerNote: string | null; salonNote: string | null }[];
+        customerName: string; customerPhone: string; customerNote: string | null; salonNote: string | null; visitAddress?: string | null }[];
     blocks: { startUtc: string; endUtc: string; reason: string | null }[];
 };
 

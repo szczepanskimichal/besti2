@@ -190,3 +190,8 @@ export function monthGrid(month: string): { gridStart: string; gridEnd: string }
         gridEnd: shiftDay(lastDay, (7 - weekdayOf(lastDay)) % 7),
     };
 }
+
+// "Vi kommer til deg": opens the address in Google Maps (no API key, no tracking parameters)
+export function mapsLink(address: string): string {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+}

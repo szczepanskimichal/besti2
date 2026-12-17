@@ -9,6 +9,8 @@ export const DEMO_PAGES: { slug: string; label: string }[] = [
     { slug: "besti-demo-tatovering", label: "Tatovering" },
     { slug: "besti-demo-trafikkskole", label: "Trafikkskole" },
     { slug: "besti-demo-fotograf", label: "Fotograf" },
+    { slug: "besti-demo-handverk", label: "Håndverker" },
+    { slug: "besti-demo-gartner", label: "Gartner" },
 ];
 
 export type ExampleReview = { name: string; stars: number; comment: string; reply: string | null };
@@ -64,6 +66,19 @@ const EXAMPLE_REVIEWS: Record<string, ExampleReview[]> = {
         { name: "Kim", stars: 5, comment: "Trengte nytt CV-bilde i en fart. Booket på kvelden og fikk bildene dagen etter.",
           reply: null },
         { name: "Familien Berg", stars: 4, comment: "Fine familiebilder ute. Litt kaldt, men verdt det.", reply: null },
+    ],
+    "besti-demo-handverk": [
+        { name: "Knut", stars: 5, comment: "Booket befaring på nett, fikk fast pris dagen etter. Badet ble ferdig til avtalt tid.",
+          reply: "Takk, Knut! Kos dere med det nye badet." },
+        { name: "Lene", stars: 5, comment: "Endelig en håndverker man kan bestille som en frisørtime. Ryddig og presis.",
+          reply: null },
+        { name: "Geir", stars: 4, comment: "Fint malt stue. Én dag forsinket på grunn av sparkelen, men de sa fra.", reply: null },
+    ],
+    "besti-demo-gartner": [
+        { name: "Randi", stars: 5, comment: "Vårryddingen gjorde hagen som ny. Alt avfall ble kjørt bort.",
+          reply: "Tusen takk, Randi! Vi ses til hekkklippen i juni." },
+        { name: "Håkon", stars: 5, comment: "Fast plenklipp annenhver uke, booket rett på mobilen.", reply: null },
+        { name: "Tone", stars: 4, comment: "Pent beskåret epletre. Ville gjerne hatt time litt tidligere på våren.", reply: null },
     ],
 };
 

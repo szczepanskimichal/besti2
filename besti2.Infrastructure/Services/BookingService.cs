@@ -59,6 +59,14 @@ public class BookingService(
             return new CreateBookingResult(CreateBookingOutcome.Invalid, Error: DemoData.NoBookingMessage);
         }
 
+        // "Vi kommer til deg": the business must know where to go
+        var visitAddress = service.AtCustomer ? BookingRules.CleanVisitAddress(request.VisitAddress) : null;
+        if (service.AtCustomer && visitAddress is null)
+        {
+            return new CreateBookingResult(CreateBookingOutcome.Invalid,
+                Error: "Skriv adressen der jobben skal gjøres (gate, nummer og sted).");
+        }
+
         if (AvailabilityService.VisitMinutes(service, request.Units) is not int minutes)
         {
             return new CreateBookingResult(CreateBookingOutcome.Invalid, Error: "Velg en gyldig varighet.");
@@ -140,6 +148,7 @@ public class BookingService(
             MarketingConsentUtc = request.MarketingConsent ? DateTime.UtcNow : null,
             Source = BookingSources.Clean(request.Source),
             CustomerNote = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim(),
+            VisitAddress = visitAddress,
             CustomerUserId = customerUserId,
             Status = autoConfirm ? BookingStatus.Bekreftet : BookingStatus.Venter,
             CreatedUtc = DateTime.UtcNow,
@@ -365,7 +374,8 @@ public class BookingService(
                 b.AttendanceConfirmedUtc != null ? Attendance.Coming
                 : b.AttendanceTokenHash != null ? Attendance.Asked : null,
                 0,
-                b.Series != null ? b.Series.WeeksBetween : null))
+                b.Series != null ? b.Series.WeeksBetween : null,
+                b.VisitAddress))
             .ToListAsync(cancellationToken);
         bookings = await AddGroupsAsync(bookings, cancellationToken);
         bookings = await AddWaitlistAsync(businessId, bookings, cancellationToken);

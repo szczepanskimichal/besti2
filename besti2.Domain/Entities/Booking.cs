@@ -17,6 +17,9 @@ public class Booking
     // from the link the business shared (?utm_source=) or the page they came from. null = not known
     public string? Source { get; set; }
     public string? CustomerNote { get; set; }
+    // Where the job is done, for a service "Vi kommer til deg" (null for all others). Removed with the other
+    // personal data after three years and when the customer deletes the account
+    public string? VisitAddress { get; set; }
 
     public BookingStatus Status { get; set; }
 

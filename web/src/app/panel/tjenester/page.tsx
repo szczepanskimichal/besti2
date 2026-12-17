@@ -70,6 +70,7 @@ export default async function ServicesPage({ searchParams }: ServicesPageProps) 
                                 <span className={styles.length}>
                                     <ClockIcon/> {formatLength(service.durationMinutes)}
                                 </span>
+                                {service.atCustomer && <span className={styles.atCustomer}>Vi kommer til deg</span>}
                                 {service.description && <p className={styles.description}>{service.description}</p>}
                             </div>
                             <Price service={service}/>
@@ -84,6 +85,7 @@ export default async function ServicesPage({ searchParams }: ServicesPageProps) 
                                                          durationMinutes: String(service.durationMinutes),
                                                          priceType: service.priceType,
                                                          priceNok: service.priceNok === null ? "" : String(service.priceNok),
+                                                         atCustomer: service.atCustomer ? "on" : "",
                                                      }}/>
                                     </div>
                                 </details>

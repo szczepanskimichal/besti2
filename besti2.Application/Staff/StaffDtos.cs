@@ -28,6 +28,7 @@ public record StaffBookingDto(
     string CustomerName,
     string CustomerPhone,
     string? CustomerNote,
-    string? SalonNote);
+    string? SalonNote,
+    string? VisitAddress = null); // "Vi kommer til deg": where the job is done
 
 public record StaffBlockDto(DateTime StartUtc, DateTime EndUtc, string? Reason);

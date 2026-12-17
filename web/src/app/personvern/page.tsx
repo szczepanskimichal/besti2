@@ -45,7 +45,8 @@ export default function PrivacyPage() {
                         (for eksempel bedriftens QR-plakat, Instagram eller Google, slik at bedriften ser hva som virker),
                         en melding til bedriften hvis du skriver
                         en, og en grunn når du avbestiller, hvis du skriver en (den sendes til bedriften og lagres ikke på
-                        timen). Ikke skriv sensitive opplysninger, for
+                        timen). Når bedriften kommer hjem til deg («Vi kommer til deg»), lagrer vi også adressen der
+                        jobben skal gjøres. Bare bedriften og den ansatte som tar jobben ser den. Ikke skriv sensitive opplysninger, for
                         eksempel om helse, i meldingsfeltene.</li>
                     <li><strong>Meldinger om en time:</strong> det du og bedriften skriver til hverandre om en
                         bestilling, og bilder dere sender (for eksempel et inspirasjonsbilde), med tidspunkt og om

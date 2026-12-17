@@ -5,5 +5,6 @@ public record CreateServiceRequest(
     string? Description,
     int DurationMinutes,
     decimal? PriceNok,
-    string PriceType
+    string PriceType,
+    bool AtCustomer = false // "Vi kommer til deg"
 );
