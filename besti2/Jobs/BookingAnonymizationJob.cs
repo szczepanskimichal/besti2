@@ -1,11 +1,12 @@
 using besti2.Application.Bookings;
 using besti2.Application.Notifications;
+using besti2.Infrastructure.Persistence;
 using besti2.Infrastructure.Services;
 
 namespace besti2.Jobs;
 
 // Runs at startup and then once a day: anonymizes bookings older than 3 years and deletes old notifications
-// (7 days customer, 14 days business) – the periods promised on /personvern
+// (7 days customer, 14 days business) – the periods promised on /personvern. Also keeps the example courses current
 public class BookingAnonymizationJob(IServiceScopeFactory scopeFactory, ILogger<BookingAnonymizationJob> logger)
     : BackgroundService
 {
@@ -32,6 +33,10 @@ public class BookingAnonymizationJob(IServiceScopeFactory scopeFactory, ILogger<
                 {
                     logger.LogInformation("Deleted {Count} old notifications", deleted);
                 }
+
+                // The example pages' courses always have coming dates (new ones are added as old ones pass)
+                var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                await DemoData.EnsureCoursesAsync(dbContext, DateTime.UtcNow, stoppingToken);
 
                 JobHeartbeats.Ran("Anonymisering", true);
             }

@@ -162,6 +162,7 @@ if (app.Environment.IsDevelopment())
     await dbContext.Database.MigrateAsync();
     await DevUserSeeder.SeedAsync(app.Services);
     await DemoData.EnsureShowcaseAsync(dbContext, DateTime.UtcNow);
+    await DemoData.EnsureCoursesAsync(dbContext, DateTime.UtcNow);
     await DemoData.EnsureShowcaseImagesAsync(dbContext, scope.ServiceProvider.GetRequiredService<IBusinessImageService>());
 }
 
@@ -177,6 +178,7 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
         await DemoData.RemoveAsync(dbContext);
     }
     await DemoData.EnsureShowcaseAsync(dbContext, DateTime.UtcNow);
+    await DemoData.EnsureCoursesAsync(dbContext, DateTime.UtcNow);
     await DemoData.EnsureShowcaseImagesAsync(dbContext, scope.ServiceProvider.GetRequiredService<IBusinessImageService>());
 }
 

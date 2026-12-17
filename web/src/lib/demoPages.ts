@@ -11,6 +11,7 @@ export const DEMO_PAGES: { slug: string; label: string }[] = [
     { slug: "besti-demo-fotograf", label: "Fotograf" },
     { slug: "besti-demo-handverk", label: "Håndverker" },
     { slug: "besti-demo-gartner", label: "Gartner" },
+    { slug: "besti-demo-kurs", label: "Kurs" },
 ];
 
 export type ExampleReview = { name: string; stars: number; comment: string; reply: string | null };
@@ -79,6 +80,12 @@ const EXAMPLE_REVIEWS: Record<string, ExampleReview[]> = {
           reply: "Tusen takk, Randi! Vi ses til hekkklippen i juni." },
         { name: "Håkon", stars: 5, comment: "Fast plenklipp annenhver uke, booket rett på mobilen.", reply: null },
         { name: "Tone", stars: 4, comment: "Pent beskåret epletre. Ville gjerne hatt time litt tidligere på våren.", reply: null },
+    ],
+    "besti-demo-kurs": [
+        { name: "Elin", stars: 5, comment: "Excel-kurset var akkurat passe nivå. Meldte meg på på nettet og så hvor mange plasser som var igjen.",
+          reply: "Tusen takk, Elin! Lykke til med regnearkene." },
+        { name: "Ahmed", stars: 5, comment: "Norsk for jobb hver mandag har hjulpet meg mye i møtene på jobben.", reply: null },
+        { name: "Siv", stars: 4, comment: "Nyttig kveld om KI-verktøy. Skulle gjerne hatt litt mer tid til å prøve selv.", reply: null },
     ],
 };
 

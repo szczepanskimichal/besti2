@@ -60,11 +60,11 @@ public class DemoDataTests
     {
         await using var db = await CreateSeededDbAsync();
 
-        Assert.Equal(10, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
+        Assert.Equal(11, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
         Assert.Equal(0, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
 
-        Assert.Equal(10, await db.Businesses.CountAsync(b => b.IsDemo));
-        Assert.Equal(10, await db.Businesses.Where(b => b.IsDemo).Select(b => b.OrgNumber).Distinct().CountAsync());
+        Assert.Equal(11, await db.Businesses.CountAsync(b => b.IsDemo));
+        Assert.Equal(11, await db.Businesses.Where(b => b.IsDemo).Select(b => b.OrgNumber).Distinct().CountAsync());
         var showcase = await db.Businesses.SingleAsync(b => b.Slug == DemoData.ShowcaseSlug);
         Assert.Equal(DemoData.ShowcaseSlug, showcase.Slug);
         Assert.False(showcase.IsHidden);
@@ -89,10 +89,10 @@ public class DemoDataTests
         await db.SaveChangesAsync();
         var salonId = (await db.Businesses.SingleAsync(b => b.IsDemo)).Id;
 
-        Assert.Equal(9, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
+        Assert.Equal(10, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
 
         Assert.Equal(salonId, (await db.Businesses.SingleAsync(b => b.Slug == DemoData.ShowcaseSlug)).Id);
-        Assert.Equal(10, await db.Businesses.CountAsync(b => b.IsDemo));
+        Assert.Equal(11, await db.Businesses.CountAsync(b => b.IsDemo));
     }
 
     // check if every example page gets its logo and photos once (they are built into the program)
@@ -104,10 +104,10 @@ public class DemoDataTests
         var images = new BusinessImageService(db, new FakeImageStorage());
 
         // a logo and six photos for each of the ten pages
-        Assert.Equal(70, await DemoData.EnsureShowcaseImagesAsync(db, images));
+        Assert.Equal(77, await DemoData.EnsureShowcaseImagesAsync(db, images));
         Assert.Equal(0, await DemoData.EnsureShowcaseImagesAsync(db, images));
 
-        Assert.Equal(10, await db.BusinessImages.CountAsync(i => i.Kind == ImageKind.Logo));
+        Assert.Equal(11, await db.BusinessImages.CountAsync(i => i.Kind == ImageKind.Logo));
         var showcase = await db.Businesses.SingleAsync(b => b.Slug == DemoData.ShowcaseSlug);
         Assert.Equal(6, await db.BusinessImages.CountAsync(i => i.BusinessId == showcase.Id && i.Kind == ImageKind.Galleri));
         Assert.Equal(1, await db.BusinessImages.CountAsync(i => i.BusinessId == showcase.Id && i.Kind == ImageKind.Logo));
@@ -144,5 +144,29 @@ public class DemoDataTests
         Assert.Equal(CreateBookingOutcome.Invalid, result.Outcome);
         Assert.Equal(DemoData.NoBookingMessage, result.Error);
         Assert.Empty(await db.Bookings.ToListAsync());
+    }
+
+    // check if the example pages get their courses with coming dates once, and only new dates are added later
+    [Fact]
+    public async Task EnsureCoursesAsync_AddsCoursesWithComingDates()
+    {
+        await using var db = await CreateSeededDbAsync();
+        var now = DateTime.UtcNow;
+        await DemoData.EnsureShowcaseAsync(db, now);
+
+        var added = await DemoData.EnsureCoursesAsync(db, now);
+        var again = await DemoData.EnsureCoursesAsync(db, now);
+
+        Assert.True(added > 0);
+        Assert.Equal(0, again);
+        var courses = await db.Services.Where(s => s.MaxParticipants > 1).ToListAsync();
+        Assert.Equal(7, courses.Count);
+        Assert.All(courses, c => Assert.Contains(db.CourseDates, d => d.ServiceId == c.Id));
+        Assert.All(db.CourseDates, d => Assert.True(d.StartUtc > now));
+        Assert.DoesNotContain(db.CourseDates, d => d.StartUtc.Month == 12 && d.StartUtc.Day >= 24);
+        var puppies = await db.Services.SingleAsync(s => s.Name == "Valpekurs (helg)");
+        Assert.All(db.CourseDates.Where(d => d.ServiceId == puppies.Id), d => Assert.Equal(2, d.Days));
+        // A month later the dates go further ahead
+        Assert.True(await DemoData.EnsureCoursesAsync(db, now.AddDays(30)) > 0);
     }
 }

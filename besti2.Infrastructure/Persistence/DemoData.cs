@@ -1,3 +1,4 @@
+using besti2.Application.Bookings;
 using besti2.Application.Images;
 using besti2.Domain.Entities;
 using besti2.Domain.Enums;
@@ -279,6 +280,21 @@ public static class DemoData
                 Day(DayOfWeek.Saturday, new TimeOnly(9, 0), new TimeOnly(14, 0)),
             ],
             "gartner-", 6),
+
+        new("besti-demo-kurs", "BESTI Demo Kurs", "000000010", BusinessCategory.Undervisning,
+            Example + "kurs med faste datoer og et fast antall plasser, og privattimer. Deltakerne melder seg på " +
+            "selv og ser hvor mange plasser som er igjen. Her kan du ikke bestille.",
+            "9008", "Tromsø", null, null,
+            [
+                NewService("Privattime / veiledning", "En-til-en hjelp med Excel, PC eller norsk, tilpasset deg",
+                    60, 790m),
+                NewService("Bedriftskurs (på forespørsel)", "Kurs for ansatte hos dere, innhold og pris etter avtale",
+                    60, 0m, PriceType.EtterAvtale),
+            ],
+            [("Jonas", "Berg"), ("Maria", "Solheim")],
+            // Monday to Friday 09–21 (evening courses)
+            [..Weekdays(new TimeOnly(9, 0), new TimeOnly(21, 0), new TimeOnly(21, 0), lunch: false)],
+            "kurs-", 6),
     ];
 
     // Safe to run on every start: creates each example page that is missing (by its address) and never changes one
@@ -340,6 +356,110 @@ public static class DemoData
         return created;
     }
 
+    // Kurs on the example pages: a course service with places and coming dates, so businesses see how it looks.
+    // Every N weeks on a weekday, held by one employee; days = days in a row with the same hours
+    private sealed record DemoCourse(
+        string Slug, string ServiceName, string Description, decimal Price, int Places,
+        string EmployeeName, DayOfWeek Weekday, TimeOnly From, TimeOnly To, int Days, int EveryWeeks);
+
+    private static DemoCourse[] Courses() =>
+    [
+        new("besti-demo-hund", "Valpekurs (helg)",
+            "For valper 10–20 uker: kontakt, innkalling og å gå fint i bånd. Lørdag og søndag, maks 8 hunder",
+            1890m, 8, "Emil", DayOfWeek.Saturday, new TimeOnly(10, 0), new TimeOnly(13, 0), 2, 2),
+        new("besti-demo-pt", "Gruppetrening",
+            "Styrke og kondisjon i liten gruppe med PT. Passer for alle nivåer, maks 8 deltakere",
+            249m, 8, "Ida", DayOfWeek.Tuesday, new TimeOnly(18, 0), new TimeOnly(19, 0), 1, 1),
+        new("besti-demo-trafikkskole", "Trafikalt grunnkurs (kveld)",
+            "Obligatorisk kurs før øvelseskjøring, med førstehjelp og mørkekjøring-teori. Fire kvelder på rad",
+            2900m, 16, "Sara", DayOfWeek.Monday, new TimeOnly(18, 0), new TimeOnly(21, 0), 4, 4),
+        new("besti-demo-trafikkskole", "Sikkerhetskurs på glatt føre",
+            "Glattkjøring på bane, del av trinn 4. Maks 6 elever per kurs",
+            3900m, 6, "Ole", DayOfWeek.Saturday, new TimeOnly(9, 0), new TimeOnly(13, 0), 1, 2),
+        new("besti-demo-kurs", "Excel for nybegynnere",
+            "Formler, tabeller og enkle diagrammer. To dager med egen PC, maks 12 deltakere",
+            2490m, 12, "Jonas", DayOfWeek.Wednesday, new TimeOnly(9, 0), new TimeOnly(15, 0), 2, 2),
+        new("besti-demo-kurs", "AI-verktøy for småbedrifter",
+            "Lær å bruke KI til tekster, e-post og planlegging i hverdagen. Ett kveldskurs, maks 15 deltakere",
+            990m, 15, "Maria", DayOfWeek.Thursday, new TimeOnly(18, 0), new TimeOnly(21, 0), 1, 2),
+        new("besti-demo-kurs", "Norsk for jobb (B1)",
+            "Muntlig norsk for arbeidslivet: møter, telefon og e-post. Hver mandag kveld, maks 10 deltakere",
+            450m, 10, "Maria", DayOfWeek.Monday, new TimeOnly(18, 0), new TimeOnly(20, 0), 1, 1),
+    ];
+
+    // How far ahead the example courses have dates (the daily job keeps adding new ones)
+    private const int CourseWeeksAhead = 8;
+
+    // Adds the course services to the example pages (also to pages made before courses existed) and keeps
+    // their dates in the future. Runs at start and once a day. Returns how many course dates were added
+    public static async Task<int> EnsureCoursesAsync(AppDbContext dbContext, DateTime nowUtc,
+        CancellationToken cancellationToken = default)
+    {
+        var slugs = Courses().Select(c => c.Slug).Distinct().ToArray();
+        var businesses = await dbContext.Businesses
+            .Where(b => b.IsDemo && slugs.Contains(b.Slug))
+            .Include(b => b.Services)
+            .Include(b => b.Employees)
+            .ToListAsync(cancellationToken);
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(nowUtc, SlotCalculator.Oslo));
+        var added = 0;
+        foreach (var course in Courses())
+        {
+            var business = businesses.FirstOrDefault(b => b.Slug == course.Slug);
+            var employee = business?.Employees.FirstOrDefault(e => !e.IsDeleted && e.Name == course.EmployeeName);
+            if (business is null || employee is null)
+            {
+                continue;
+            }
+
+            var service = business.Services.FirstOrDefault(s => !s.IsDeleted && s.Name == course.ServiceName);
+            if (service is null)
+            {
+                service = NewService(course.ServiceName, course.Description,
+                    (int)(course.To - course.From).TotalMinutes, course.Price);
+                service.BusinessId = business.Id;
+                dbContext.Services.Add(service);
+            }
+
+            service.MaxParticipants = course.Places;
+            service.Description = course.Description;
+
+            var existing = await dbContext.CourseDates
+                .Where(c => c.ServiceId == service.Id && c.StartUtc > nowUtc)
+                .Select(c => c.StartUtc)
+                .ToListAsync(cancellationToken);
+            for (var day = today.AddDays(3); day <= today.AddDays(CourseWeeksAhead * 7); day = day.AddDays(1))
+            {
+                if (day.DayOfWeek != course.Weekday || day.DayNumber / 7 % course.EveryWeeks != 0
+                    || IsChristmas(day) || IsChristmas(day.AddDays(course.Days - 1)))
+                {
+                    continue;
+                }
+
+                var startUtc = SlotCalculator.ToUtc(day, course.From);
+                if (existing.Contains(startUtc))
+                {
+                    continue;
+                }
+
+                dbContext.CourseDates.Add(new CourseDate
+                {
+                    Id = Guid.NewGuid(),
+                    ServiceId = service.Id,
+                    EmployeeId = employee.Id,
+                    StartUtc = startUtc,
+                    EndUtc = SlotCalculator.ToUtc(day.AddDays(course.Days - 1), course.To),
+                    Days = course.Days,
+                    CreatedUtc = nowUtc
+                });
+                added++;
+            }
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return added;
+    }
+
     // The logo and gallery photos of the example pages, saved like a business's own uploads. Only for a page that has
     // none yet, so it also fills a page that was made before its photos existed. Returns how many were added
     public static async Task<int> EnsureShowcaseImagesAsync(AppDbContext dbContext, IBusinessImageService images,
@@ -380,6 +500,10 @@ public static class DemoData
 
         return added;
     }
+
+    // No example courses in the Christmas holidays (24 December – 1 January), like a real course provider
+    private static bool IsChristmas(DateOnly day) =>
+        day is { Month: 12, Day: >= 24 } or { Month: 1, Day: 1 };
 
     private static IEnumerable<OpeningHours> Weekdays(TimeOnly opens, TimeOnly closes, TimeOnly thursdayCloses,
         bool lunch) =>
