@@ -569,3 +569,16 @@
     color: var(--color-muted);
     font: 400 0.875rem var(--font-small);
 }
+
+/* "Maks deltakere": the short explanation under the field */
+.fieldHint {
+    color: var(--color-muted);
+    font: 400 0.875rem var(--font-small);
+}
+/* Kurs: the way to the course dates, right under the service name */
+.courseLink {
+    display: block;
+    margin-top: 8px;
+    color: #72d6bd;
+    font: 600 0.9375rem var(--font-heading);
+}

@@ -22,7 +22,11 @@ public record PanelBookingDto(
     string? Attendance = null, // "Bekreft at du kommer": Kommer, Spurt (no answer yet) or null (not asked)
     int WaitlistCount = 0, // an unanswered visit: customers on the venteliste that day for this business
     int? SeriesWeeks = null, // "Fast time": every N weeks (null = a single visit)
-    string? VisitAddress = null // "Vi kommer til deg": where the job is done
+    string? VisitAddress = null, // "Vi kommer til deg": where the job is done
+    Guid? CourseDateId = null, // kurs: the course date of this place (the calendar shows one block per date)
+    int CourseCapacity = 1, // kurs: places on the date
+    int CourseDays = 1, // kurs: days in a row with the same hours
+    Guid? ServiceId = null
 );
 
 // BESTI sammen seen by the business: how many places, how many said yes, until when the others can answer.

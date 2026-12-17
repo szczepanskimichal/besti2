@@ -23,11 +23,16 @@ public class WaitlistService(AppDbContext dbContext, IAvailabilityService availa
 
         var service = await dbContext.Services
             .Where(s => s.Id == request.ServiceId && !s.IsDeleted && !s.Business.IsHidden)
-            .Select(s => new { s.Id, s.BusinessId })
+            .Select(s => new { s.Id, s.BusinessId, s.MaxParticipants })
             .FirstOrDefaultAsync(cancellationToken);
         if (service is null)
         {
             return "Fant ikke tjenesten.";
+        }
+        // Kurs: the customer picks another course date (there is no free time to wait for)
+        if (service.MaxParticipants > 1)
+        {
+            return "Kurs har ingen venteliste. Velg en annen kursdato.";
         }
         if (await DemoData.IsDemoAsync(dbContext, service.BusinessId, cancellationToken))
         {

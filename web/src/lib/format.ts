@@ -195,3 +195,12 @@ export function monthGrid(month: string): { gridStart: string; gridEnd: string }
 export function mapsLink(address: string): string {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }
+
+// Kurs: "lørdag 20. februar, kl. 10:00–15:00", or over several days
+// "lørdag 20. februar – søndag 21. februar, kl. 10:00–15:00"
+export function formatCourseDate(startUtc: string, endUtc: string): string {
+    const hours = `kl. ${formatTime(startUtc)}–${formatTime(endUtc)}`;
+    return osloDay(startUtc) === osloDay(endUtc)
+        ? `${formatDate(startUtc)}, ${hours}`
+        : `${formatDate(startUtc)} – ${formatDate(endUtc)}, ${hours}`;
+}

@@ -21,7 +21,10 @@ export async function createBookingAction(_previous: FormState, formData: FormDa
         // Come back to the same time after logging in
         const source = String(formData.get("source") ?? "");
         const tips = String(formData.get("tipsCode") ?? "");
-        const back = `/${businessSlug}/bestill?${new URLSearchParams({ tjeneste: serviceId, ansatt: employeeId, dato: date, tid: startUtc, antall: String(units), ...(source ? { kilde: source } : {}), ...(tips ? { tips } : {}) })}`;
+        const course = String(formData.get("courseDateId") ?? "");
+        const back = course
+            ? `/${businessSlug}/bestill?${new URLSearchParams({ tjeneste: serviceId, kurs: course, ...(source ? { kilde: source } : {}) })}`
+            : `/${businessSlug}/bestill?${new URLSearchParams({ tjeneste: serviceId, ansatt: employeeId, dato: date, tid: startUtc, antall: String(units), ...(source ? { kilde: source } : {}), ...(tips ? { tips } : {}) })}`;
         redirect(`/logg-inn?neste=${encodeURIComponent(back)}`);
     }
     // Name and email come from the account in the API
@@ -39,6 +42,7 @@ export async function createBookingAction(_previous: FormState, formData: FormDa
         source: String(formData.get("source") ?? "") || undefined,
         tipsCode: String(formData.get("tipsCode") ?? "") || undefined,
         visitAddress: String(formData.get("visitAddress") ?? "") || undefined,
+        courseDateId: String(formData.get("courseDateId") ?? "") || undefined,
     }, token);
     const basePath = `/${businessSlug}/bestill`;
 

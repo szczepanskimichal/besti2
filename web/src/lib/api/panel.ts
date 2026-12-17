@@ -1,4 +1,4 @@
-import type {Referral, BookingDayCount, BusinessDetails, CustomerCard, CustomerImportResult, CustomerRow, PanelBooking, ServiceTemplate, StaffAccess, TimeOff} from "@/lib/types";
+import type {Referral, BookingDayCount, BusinessDetails, CustomerCard, CustomerImportResult, CustomerRow, PanelBooking, PanelCourseDate, ServiceTemplate, StaffAccess, TimeOff} from "@/lib/types";
 import {API_URL, UPLOAD_TIMEOUT_MS, GENERIC_ERROR, apiFetch, safeFetch, toResult, type ApiResult} from "./client";
 // The business panel: calendar, blocked time, services, employees, profile, photos
 
@@ -80,6 +80,26 @@ export async function createTimeOff(token: string, input: object): Promise<{ ok:
 export async function deleteTimeOff(token: string, id: string): Promise<boolean> {
     const res = await apiFetch(`/api/panel/timeoff/${id}`, { method: "DELETE", token });
     return res.ok;
+}
+
+// Kurs: the dates of one service with the participants; null = not this business's service
+export async function getPanelCourseDates(token: string, serviceId: string): Promise<PanelCourseDate[] | null> {
+    const res = await apiFetch(`/api/panel/services/${serviceId}/course-dates`, { token });
+    if (res.status === 401 || res.status === 403 || res.status === 404) {
+        return null;
+    }
+    if (!res.ok) {
+        throw new Error(`Kunne ikke hente kursdatoer (${res.status})`);
+    }
+    return res.json();
+}
+
+export async function createCourseDate(token: string, serviceId: string, input: object): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/panel/services/${serviceId}/course-dates`, { method: "POST", token, body: input }));
+}
+
+export async function deleteCourseDate(token: string, id: string): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/panel/course-dates/${id}`, { method: "DELETE", token }));
 }
 
 // "tooLate" = the API refused because the visit has started (409), so the panel can say why

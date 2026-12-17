@@ -86,12 +86,13 @@ function serviceInput(formData: FormData) {
         priceNok: price === "" ? null : Number(price),
         priceType: String(formData.get("priceType") ?? ""),
         atCustomer: formData.get("atCustomer") === "on",
+        maxParticipants: Number(formData.get("maxParticipants") ?? 1) || 1,
     };
 }
 // What the owner typed, so the form can show it again after an error
 function typedValues(formData: FormData): Record<string, string> {
     const values: Record<string, string> = {};
-    for (const field of ["name", "description", "durationMinutes", "priceType", "priceNok"]) {
+    for (const field of ["name", "description", "durationMinutes", "priceType", "priceNok", "maxParticipants"]) {
         values[field] = String(formData.get(field) ?? "");
     }
     values.atCustomer = formData.get("atCustomer") === "on" ? "on" : "";
