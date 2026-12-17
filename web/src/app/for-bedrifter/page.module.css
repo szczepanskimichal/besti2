@@ -107,9 +107,37 @@
     color: var(--color-muted);
     font: 400 1rem var(--font-small);
 }
+.demoLink p {
+    margin: 0 0 10px;
+}
 .demoLink a {
     color: #9ff5dc;
     font-weight: 600;
+}
+/* The example pages as small glass pills, same frame as the chips above */
+.demoPages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.demoPages a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1.5px solid rgba(166, 242, 221, 0.35);
+    border-radius: 999px;
+    background: rgba(114, 214, 189, 0.06);
+    font: 700 0.875rem var(--font-heading);
+    text-decoration: none;
+}
+.demoPages a:hover,
+.demoPages a:focus-visible {
+    border-color: rgba(166, 242, 221, 0.75);
+    background: rgba(114, 214, 189, 0.14);
 }
 
 /* Two phones, the booking screen in front, slightly turned like they lie on the counter */

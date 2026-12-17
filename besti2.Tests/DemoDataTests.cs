@@ -54,24 +54,48 @@ public class DemoDataTests
         Assert.Equal(0, await DemoData.RemoveAsync(db));
     }
 
-    // check if the example page is created once, with services, staff and opening hours, and never again
+    // check if the five example pages are created once, with services, staff and opening hours, and never again
     [Fact]
     public async Task EnsureShowcaseAsync_CreatesOnce()
     {
         await using var db = await CreateSeededDbAsync();
 
-        Assert.True(await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
-        Assert.False(await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
+        Assert.Equal(5, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
+        Assert.Equal(0, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
 
-        var showcase = await db.Businesses.SingleAsync(b => b.IsDemo);
+        Assert.Equal(5, await db.Businesses.CountAsync(b => b.IsDemo));
+        Assert.Equal(5, await db.Businesses.Where(b => b.IsDemo).Select(b => b.OrgNumber).Distinct().CountAsync());
+        var showcase = await db.Businesses.SingleAsync(b => b.Slug == DemoData.ShowcaseSlug);
         Assert.Equal(DemoData.ShowcaseSlug, showcase.Slug);
         Assert.False(showcase.IsHidden);
         Assert.Equal(5, await db.Services.CountAsync(s => s.BusinessId == showcase.Id));
         Assert.Equal(3, await db.Employees.CountAsync(e => e.BusinessId == showcase.Id));
         Assert.Equal(6, await db.OpeningHours.CountAsync(h => h.BusinessId == showcase.Id));
+        var cleaning = await db.Businesses.SingleAsync(b => b.Slug == "besti-demo-renhold");
+        Assert.Equal(BusinessCategory.Rengjoring, cleaning.Category);
+        Assert.Null(cleaning.LoyaltyStartUtc);
+        Assert.Contains(await db.Services.Where(s => s.BusinessId == cleaning.Id).ToListAsync(),
+            s => s.PriceType == PriceType.PerTime);
     }
 
-    // check if the example page gets its logo and six photos once (they are built into the program)
+    // check if a server that already has the salon example page (made before the other kinds existed) gets the
+    // four new ones, and the salon page stays as it is
+    [Fact]
+    public async Task EnsureShowcaseAsync_AddsTheNewKindsNextToAnOldSalonPage()
+    {
+        await using var db = await CreateSeededDbAsync();
+        await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow);
+        db.Businesses.RemoveRange(db.Businesses.Where(b => b.IsDemo && b.Slug != DemoData.ShowcaseSlug));
+        await db.SaveChangesAsync();
+        var salonId = (await db.Businesses.SingleAsync(b => b.IsDemo)).Id;
+
+        Assert.Equal(4, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
+
+        Assert.Equal(salonId, (await db.Businesses.SingleAsync(b => b.Slug == DemoData.ShowcaseSlug)).Id);
+        Assert.Equal(5, await db.Businesses.CountAsync(b => b.IsDemo));
+    }
+
+    // check if every example page gets its logo and photos once (they are built into the program)
     [Fact]
     public async Task EnsureShowcaseImagesAsync_AddsLogoAndPhotosOnce()
     {
@@ -79,10 +103,12 @@ public class DemoDataTests
         await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow);
         var images = new BusinessImageService(db, new FakeImageStorage());
 
-        Assert.Equal(7, await DemoData.EnsureShowcaseImagesAsync(db, images));
+        // a logo and six photos for each of the five pages
+        Assert.Equal(35, await DemoData.EnsureShowcaseImagesAsync(db, images));
         Assert.Equal(0, await DemoData.EnsureShowcaseImagesAsync(db, images));
 
-        var showcase = await db.Businesses.SingleAsync(b => b.IsDemo);
+        Assert.Equal(5, await db.BusinessImages.CountAsync(i => i.Kind == ImageKind.Logo));
+        var showcase = await db.Businesses.SingleAsync(b => b.Slug == DemoData.ShowcaseSlug);
         Assert.Equal(6, await db.BusinessImages.CountAsync(i => i.BusinessId == showcase.Id && i.Kind == ImageKind.Galleri));
         Assert.Equal(1, await db.BusinessImages.CountAsync(i => i.BusinessId == showcase.Id && i.Kind == ImageKind.Logo));
     }

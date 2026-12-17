@@ -1,0 +1,49 @@
+// BESTI's example pages, one per kind of business (made on the server by DemoData.cs, same addresses).
+// Shown on /for-bedrifter so a car workshop sees a car workshop, not a hair salon
+export const DEMO_PAGES: { slug: string; label: string }[] = [
+    { slug: "besti-demo-studio", label: "Frisør" },
+    { slug: "besti-demo-bil", label: "Bil og dekk" },
+    { slug: "besti-demo-renhold", label: "Renhold" },
+    { slug: "besti-demo-pt", label: "PT" },
+    { slug: "besti-demo-hund", label: "Hundefrisør" },
+];
+
+export type ExampleReview = { name: string; stars: number; comment: string; reply: string | null };
+
+// An example page has no real customers, so it shows how reviews look, each one marked "Eksempel"
+const EXAMPLE_REVIEWS: Record<string, ExampleReview[]> = {
+    "besti-demo-studio": [
+        { name: "Kari", stars: 5, comment: "Superfornøyd med ny farge! Sara tok seg god tid og forklarte alt underveis.",
+          reply: "Tusen takk, Kari! Velkommen tilbake." },
+        { name: "Ole", stars: 5, comment: "Rask og fin herreklipp. Bestilte på to minutter i lunsjpausen.", reply: null },
+        { name: "Ingrid", stars: 4, comment: "Hyggelig stemning og flinke folk. Litt vanskelig å finne parkering.", reply: null },
+    ],
+    "besti-demo-bil": [
+        { name: "Per", stars: 5, comment: "Bestilte dekkskift kvelden før og var ferdig på en halvtime. Slapp å ringe.",
+          reply: "Takk, Per! Vi ses til våren." },
+        { name: "Anita", stars: 5, comment: "Fikk påminnelse om EU-kontrollen dagen før. Greit og ryddig.", reply: null },
+        { name: "Jon", stars: 4, comment: "Fin vask innvendig. Litt kø ved innleveringen, men god service.", reply: null },
+    ],
+    "besti-demo-renhold": [
+        { name: "Maria", stars: 5, comment: "Flyttevasken ble godkjent med en gang. Fast pris, ingen overraskelser.",
+          reply: "Så fint å høre, Maria! Lykke til i den nye leiligheten." },
+        { name: "Lars", stars: 5, comment: "Bestiller hjemmevask annenhver uke rett på nettet. Alltid presise.", reply: null },
+        { name: "Sofie", stars: 4, comment: "Skinnende vinduer! Kom litt sent, men sa fra på forhånd.", reply: null },
+    ],
+    "besti-demo-pt": [
+        { name: "Thomas", stars: 5, comment: "Prøvetimen var gratis og veldig nyttig. Nå booker jeg neste økt selv.",
+          reply: "Takk, Thomas! Sterk innsats i dag." },
+        { name: "Camilla", stars: 5, comment: "Elsker at jeg kan ta PT kl. 06 før jobb og booke på mobilen.", reply: null },
+        { name: "Henrik", stars: 4, comment: "Gode øvelser og tydelig plan. Skulle gjerne hatt flere kveldstimer.", reply: null },
+    ],
+    "besti-demo-hund": [
+        { name: "Eva", stars: 5, comment: "Bella kom hjem nyklippet og glad. Rolige og snille med engstelige hunder.",
+          reply: "Takk, Eva! Hils Bella fra oss." },
+        { name: "Mats", stars: 5, comment: "Rask kloklipp mellom to møter. Bestilte på to minutter.", reply: null },
+        { name: "Silje", stars: 4, comment: "Fint resultat på puddelen. Litt lang ventetid på ledige lørdager.", reply: null },
+    ],
+};
+
+export function exampleReviewsFor(slug: string): ExampleReview[] {
+    return EXAMPLE_REVIEWS[slug] ?? EXAMPLE_REVIEWS["besti-demo-studio"];
+}
