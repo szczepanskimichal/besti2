@@ -3,6 +3,7 @@ import NextLink from "next/link";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import { getReferrer } from "@/lib/api";
 import RegisterBusinessForm from "./RegisterBusinessForm";
+import { DEMO_PAGES } from "@/lib/demoPages";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -27,9 +28,12 @@ export default async function RegisterBusinessPage({ searchParams }: RegisterBus
                 <CrystalIcon name="stjerne"/>
                 {referrer ? `${referrer} anbefalte BESTI. Vi gleder oss til å ha dere med!` : "Vi gleder oss til å ha deg med i BESTI!"}
             </p>
-            {/* BESTI's example page: see how a business page looks before signing up */}
+            {/* BESTI's example pages (one per kind of business): see how a business page looks before signing up */}
             <p className={styles.demo}>
-                Vil du se hvordan det ser ut først? <NextLink href="/besti-demo-studio">Se en eksempelside</NextLink>
+                Vil du se hvordan det ser ut først? Se en eksempelside:{" "}
+                {DEMO_PAGES.map((demo, i) => (
+                    <span key={demo.slug}>{i > 0 && ", "}<NextLink href={`/${demo.slug}`}>{demo.label}</NextLink></span>
+                ))}
                 {" "}eller <NextLink href="/for-bedrifter">les hva dere får</NextLink>.
             </p>
             <RegisterBusinessForm referralCode={referrer ? verv!.trim().toUpperCase() : undefined}/>
