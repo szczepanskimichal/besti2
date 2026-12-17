@@ -54,17 +54,17 @@ public class DemoDataTests
         Assert.Equal(0, await DemoData.RemoveAsync(db));
     }
 
-    // check if the five example pages are created once, with services, staff and opening hours, and never again
+    // check if the eight example pages are created once, with services, staff and opening hours, and never again
     [Fact]
     public async Task EnsureShowcaseAsync_CreatesOnce()
     {
         await using var db = await CreateSeededDbAsync();
 
-        Assert.Equal(5, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
+        Assert.Equal(8, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
         Assert.Equal(0, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
 
-        Assert.Equal(5, await db.Businesses.CountAsync(b => b.IsDemo));
-        Assert.Equal(5, await db.Businesses.Where(b => b.IsDemo).Select(b => b.OrgNumber).Distinct().CountAsync());
+        Assert.Equal(8, await db.Businesses.CountAsync(b => b.IsDemo));
+        Assert.Equal(8, await db.Businesses.Where(b => b.IsDemo).Select(b => b.OrgNumber).Distinct().CountAsync());
         var showcase = await db.Businesses.SingleAsync(b => b.Slug == DemoData.ShowcaseSlug);
         Assert.Equal(DemoData.ShowcaseSlug, showcase.Slug);
         Assert.False(showcase.IsHidden);
@@ -79,7 +79,7 @@ public class DemoDataTests
     }
 
     // check if a server that already has the salon example page (made before the other kinds existed) gets the
-    // four new ones, and the salon page stays as it is
+    // seven new ones, and the salon page stays as it is
     [Fact]
     public async Task EnsureShowcaseAsync_AddsTheNewKindsNextToAnOldSalonPage()
     {
@@ -89,10 +89,10 @@ public class DemoDataTests
         await db.SaveChangesAsync();
         var salonId = (await db.Businesses.SingleAsync(b => b.IsDemo)).Id;
 
-        Assert.Equal(4, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
+        Assert.Equal(7, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
 
         Assert.Equal(salonId, (await db.Businesses.SingleAsync(b => b.Slug == DemoData.ShowcaseSlug)).Id);
-        Assert.Equal(5, await db.Businesses.CountAsync(b => b.IsDemo));
+        Assert.Equal(8, await db.Businesses.CountAsync(b => b.IsDemo));
     }
 
     // check if every example page gets its logo and photos once (they are built into the program)
@@ -103,11 +103,11 @@ public class DemoDataTests
         await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow);
         var images = new BusinessImageService(db, new FakeImageStorage());
 
-        // a logo and six photos for each of the five pages
-        Assert.Equal(35, await DemoData.EnsureShowcaseImagesAsync(db, images));
+        // a logo and six photos for each of the eight pages
+        Assert.Equal(56, await DemoData.EnsureShowcaseImagesAsync(db, images));
         Assert.Equal(0, await DemoData.EnsureShowcaseImagesAsync(db, images));
 
-        Assert.Equal(5, await db.BusinessImages.CountAsync(i => i.Kind == ImageKind.Logo));
+        Assert.Equal(8, await db.BusinessImages.CountAsync(i => i.Kind == ImageKind.Logo));
         var showcase = await db.Businesses.SingleAsync(b => b.Slug == DemoData.ShowcaseSlug);
         Assert.Equal(6, await db.BusinessImages.CountAsync(i => i.BusinessId == showcase.Id && i.Kind == ImageKind.Galleri));
         Assert.Equal(1, await db.BusinessImages.CountAsync(i => i.BusinessId == showcase.Id && i.Kind == ImageKind.Logo));
