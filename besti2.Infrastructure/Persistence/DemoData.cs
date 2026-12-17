@@ -42,7 +42,7 @@ public static class DemoData
     }
 
     // BESTI's own example pages for businesses: one per kind of business we talk to (salon, car, cleaning, PT, dog
-    // groomer, tattoo, driving school, photographer), with services, staff, opening hours and free times. Not in the search or the sitemap, and every
+    // groomer, tattoo, driving school, photographer, craftsman, gardener), with services, staff, opening hours and free times. Not in the search or the sitemap, and every
     // booking, group invite and waitlist is refused there
     public const string ShowcaseSlug = "besti-demo-studio";
 
@@ -235,6 +235,50 @@ public static class DemoData
                 Day(DayOfWeek.Saturday, new TimeOnly(10, 0), new TimeOnly(16, 0)),
             ],
             "fotograf-", 6),
+
+        new("besti-demo-handverk", "BESTI Demo Håndverk", "000000008", BusinessCategory.Bygg,
+            Example + "gratis befaring, småjobber per time, maling og oppussing, og kundene booker selv en tid " +
+            "som passer. Her kan du ikke bestille.",
+            "3015", "Drammen", null, null,
+            [
+                NewService("Gratis befaring", "Vi kommer hjem til deg, ser på jobben og gir et fast pristilbud", 45,
+                    0m),
+                NewService("Småjobber", "Montering, lister, dører og små reparasjoner. Pris per time", 60, 750m,
+                    PriceType.PerTime),
+                NewService("Maling innvendig", "Vegger og tak, inkludert sparkling og maling. Pris per m²", 240,
+                    120m, PriceType.PerKvadratmeter),
+                NewService("Bad og oppussing", "Totalrenovering av bad og rom. Fast pris etter befaring", 60, 0m,
+                    PriceType.EtterAvtale),
+                NewService("Terrasse og platting", "Ny terrasse eller utbedring av den gamle. Pris etter befaring",
+                    60, 0m, PriceType.EtterAvtale),
+            ],
+            [("Thomas", "Eriksen"), ("Jakub", "Kowalski"), ("Martin", "Holm")],
+            // Monday to Friday 07–16
+            [..Weekdays(new TimeOnly(7, 0), new TimeOnly(16, 0), new TimeOnly(16, 0), lunch: false)],
+            "handverk-", 6),
+
+        new("besti-demo-gartner", "BESTI Demo Gartner", "000000009", BusinessCategory.Hage,
+            Example + "befaring, plenklipp, hekk, beskjæring og vårrydding, og kundene booker selv en tid. " +
+            "Her kan du ikke bestille.",
+            "1383", "Asker", 10, "Gratis plenklipp",
+            [
+                NewService("Gratis befaring hage", "Vi ser på hagen sammen med deg og gir et pristilbud", 30, 0m),
+                NewService("Plenklipp", "Klipp, kantklipp og oppsamling av gress. Pris per time", 60, 650m,
+                    PriceType.PerTime),
+                NewService("Hekkklipp", "Pris etter lengde og høyde, avfallet tar vi med oss", 120, 0m,
+                    PriceType.EtterAvtale),
+                NewService("Beskjæring av trær", "Frukttrær og prydtrær, riktig tid på året. Pris per time", 120,
+                    750m, PriceType.PerTime),
+                NewService("Vårrydding", "Raking, beskjæring av busker og bortkjøring av hageavfall, opptil 3 timer",
+                    180, 2990m),
+            ],
+            [("Ingrid", "Solberg"), ("Petter", "Aas")],
+            // Monday to Friday 07:30–17, Saturday 09–14
+            [
+                ..Weekdays(new TimeOnly(7, 30), new TimeOnly(17, 0), new TimeOnly(17, 0), lunch: false),
+                Day(DayOfWeek.Saturday, new TimeOnly(9, 0), new TimeOnly(14, 0)),
+            ],
+            "gartner-", 6),
     ];
 
     // Safe to run on every start: creates each example page that is missing (by its address) and never changes one
