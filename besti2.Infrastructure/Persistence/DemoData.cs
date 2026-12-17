@@ -42,7 +42,7 @@ public static class DemoData
     }
 
     // BESTI's own example pages for businesses: one per kind of business we talk to (salon, car, cleaning, PT, dog
-    // groomer), with services, staff, opening hours and free times. Not in the search or the sitemap, and every
+    // groomer, tattoo, driving school, photographer), with services, staff, opening hours and free times. Not in the search or the sitemap, and every
     // booking, group invite and waitlist is refused there
     public const string ShowcaseSlug = "besti-demo-studio";
 
@@ -171,6 +171,70 @@ public static class DemoData
                 Day(DayOfWeek.Saturday, new TimeOnly(10, 0), new TimeOnly(15, 0)),
             ],
             "hund-", 6),
+
+        new("besti-demo-tatovering", "BESTI Demo Tattoo Studio", "000000005", BusinessCategory.Tatovering,
+            Example + "gratis konsultasjon, tatoveringer etter størrelse og piercing, og kundene booker selv en ledig " +
+            "tid. Her kan du ikke bestille.",
+            "0150", "Oslo", null, null,
+            [
+                NewService("Konsultasjon", "Vi ser på ideen din, plassering og størrelse, og gir en pris", 30, 0m),
+                NewService("Liten tatovering", "Fra 1 500 kr. Enkle motiver opptil ca. 5 cm, ferdig på én time", 60,
+                    1500m),
+                NewService("Halvdagssesjon", "Tre timer for større motiver eller fortsettelse av et prosjekt", 180,
+                    4500m),
+                NewService("Heldagssesjon", "Seks timer med pauser, for sleeves og store motiver", 360, 8000m),
+                NewService("Piercing ørebrusk", "Helix eller tragus, inkludert smykke i titan", 30, 690m),
+            ],
+            [("Mikkel", "Strøm"), ("Aisha", "Rahman")],
+            // Tuesday to Saturday 11–19: the studio is closed on Mondays
+            [
+                Day(DayOfWeek.Tuesday, new TimeOnly(11, 0), new TimeOnly(19, 0)),
+                Day(DayOfWeek.Wednesday, new TimeOnly(11, 0), new TimeOnly(19, 0)),
+                Day(DayOfWeek.Thursday, new TimeOnly(11, 0), new TimeOnly(19, 0)),
+                Day(DayOfWeek.Friday, new TimeOnly(11, 0), new TimeOnly(19, 0)),
+                Day(DayOfWeek.Saturday, new TimeOnly(11, 0), new TimeOnly(17, 0)),
+            ],
+            "tatovering-", 6),
+
+        new("besti-demo-trafikkskole", "BESTI Demo Trafikkskole", "000000006", BusinessCategory.Trafikkskole,
+            Example + "kjøretimer, veiledningstime, glattkjøring og lån av bil til oppkjøring, og elevene booker neste " +
+            "time selv. Her kan du ikke bestille.",
+            "5003", "Bergen", null, null,
+            [
+                NewService("Kjøretime 45 min", "Én kjøretime med lærer i skolebil, henting etter avtale", 45, 790m),
+                NewService("Dobbeltime 90 min", "To kjøretimer etter hverandre, fint før lengre turer", 90, 1490m),
+                NewService("Veiledningstime", "Eleven og den som øvelseskjører, sammen med lærer", 90, 1290m),
+                NewService("Sikkerhetskurs på glatt føre", "Glattkjøring på bane, del av trinn 4", 240, 3900m),
+                NewService("Lån av bil til oppkjøring", "Oppvarmingstime og skolebil til førerprøven", 90, 2490m),
+            ],
+            [("Kristian", "Haugen"), ("Sara", "Ali"), ("Ole", "Myhre")],
+            // Monday to Friday 08–20 (lessons after school and work), Saturday 09–15
+            [
+                ..Weekdays(new TimeOnly(8, 0), new TimeOnly(20, 0), new TimeOnly(20, 0), lunch: false),
+                Day(DayOfWeek.Saturday, new TimeOnly(9, 0), new TimeOnly(15, 0)),
+            ],
+            "trafikkskole-", 6),
+
+        new("besti-demo-fotograf", "BESTI Demo Fotograf", "000000007", BusinessCategory.Fotograf,
+            Example + "portrett, familie, nyfødt og bryllup med faste priser, og kundene velger selv en ledig tid. " +
+            "Her kan du ikke bestille.",
+            "4611", "Kristiansand", null, null,
+            [
+                NewService("Portrett / CV-bilde", "Tre ferdig redigerte bilder, klare til CV og LinkedIn", 30, 990m),
+                NewService("Familiefotografering", "I studio eller ute. 10 redigerte bilder i høy oppløsning", 60,
+                    2490m),
+                NewService("Nyfødtfotografering", "Rolig økt i studio med god tid. 15 redigerte bilder", 120, 3490m),
+                NewService("Julefotografering mini", "Kort økt med julekulisse. 5 redigerte bilder", 20, 890m),
+                NewService("Bryllup", "Uforpliktende samtale om dagen deres og hva dere ønsker", 60, 0m,
+                    PriceType.EtterAvtale),
+            ],
+            [("Linnea", "Vik")],
+            // Monday to Friday 10–18, Saturday 10–16
+            [
+                ..Weekdays(new TimeOnly(10, 0), new TimeOnly(18, 0), new TimeOnly(18, 0), lunch: false),
+                Day(DayOfWeek.Saturday, new TimeOnly(10, 0), new TimeOnly(16, 0)),
+            ],
+            "fotograf-", 6),
     ];
 
     // Safe to run on every start: creates each example page that is missing (by its address) and never changes one

@@ -6,6 +6,9 @@ export const DEMO_PAGES: { slug: string; label: string }[] = [
     { slug: "besti-demo-renhold", label: "Renhold" },
     { slug: "besti-demo-pt", label: "PT" },
     { slug: "besti-demo-hund", label: "Hundefrisør" },
+    { slug: "besti-demo-tatovering", label: "Tatovering" },
+    { slug: "besti-demo-trafikkskole", label: "Trafikkskole" },
+    { slug: "besti-demo-fotograf", label: "Fotograf" },
 ];
 
 export type ExampleReview = { name: string; stars: number; comment: string; reply: string | null };
@@ -41,6 +44,26 @@ const EXAMPLE_REVIEWS: Record<string, ExampleReview[]> = {
           reply: "Takk, Eva! Hils Bella fra oss." },
         { name: "Mats", stars: 5, comment: "Rask kloklipp mellom to møter. Bestilte på to minutter.", reply: null },
         { name: "Silje", stars: 4, comment: "Fint resultat på puddelen. Litt lang ventetid på ledige lørdager.", reply: null },
+    ],
+    "besti-demo-tatovering": [
+        { name: "Jonas", stars: 5, comment: "Gratis konsultasjon først, så booket jeg sesjonen selv. Linjene ble perfekte.",
+          reply: "Takk, Jonas! Husk å smøre den godt de neste ukene." },
+        { name: "Emilie", stars: 5, comment: "Rent og rolig studio. Piercingen grodde uten problemer.", reply: null },
+        { name: "Andreas", stars: 4, comment: "Flott arbeid på armen. Måtte vente litt på en ledig heldag.", reply: null },
+    ],
+    "besti-demo-trafikkskole": [
+        { name: "Nora", stars: 5, comment: "Booket kjøretimer selv mellom skole og trening. Bestod på første forsøk!",
+          reply: "Gratulerer, Nora! God tur på veien." },
+        { name: "Elias", stars: 5, comment: "Glattkjøringen var lærerik og morsom. Kristian forklarer veldig godt.", reply: null },
+        { name: "Hilde", stars: 4, comment: "Fin veiledningstime for oss som øvelseskjører. Litt kort varsel på bytte av lærer.",
+          reply: null },
+    ],
+    "besti-demo-fotograf": [
+        { name: "Marte", stars: 5, comment: "Nydelige nyfødtbilder, og Linnea hadde all verdens tålmodighet.",
+          reply: "Tusen takk, Marte! Det var en fryd å fotografere lille Ella." },
+        { name: "Kim", stars: 5, comment: "Trengte nytt CV-bilde i en fart. Booket på kvelden og fikk bildene dagen etter.",
+          reply: null },
+        { name: "Familien Berg", stars: 4, comment: "Fine familiebilder ute. Litt kaldt, men verdt det.", reply: null },
     ],
 };
 
