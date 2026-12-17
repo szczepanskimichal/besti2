@@ -20,9 +20,10 @@ type BookingFormProps = {
     offersOn: boolean; // the customer already gets offers from this business
     source?: string; // "Hvor kommer kundene fra?"
     tipsCode?: string; // "Tips en venn": the code from a friend's share link
+    atCustomer: boolean; // "Vi kommer til deg": ask where the job is done
 };
 // The booking form: on an error (e.g. the time was just taken) the phone, note and consent stay
-export default function BookingForm({ businessSlug, serviceId, employeeId, startUtc, date, units, fullName, email, phone, businessName, offersOn, source, tipsCode }: BookingFormProps) {
+export default function BookingForm({ businessSlug, serviceId, employeeId, startUtc, date, units, fullName, email, phone, businessName, offersOn, source, tipsCode, atCustomer }: BookingFormProps) {
     const [state, formAction] = useActionState<FormState, FormData>(createBookingAction, {});
     const value = (field: string, fallback = "") => state.values?.[field] ?? fallback;
 
@@ -49,6 +50,14 @@ export default function BookingForm({ businessSlug, serviceId, employeeId, start
                        title="Bare tall, mellomrom og +, minst 8 sifre"
                        defaultValue={value("customerPhone", phone ?? "")}/>
             </label>
+            {atCustomer && (
+                <label className={styles.field}>
+                    Adresse for oppdraget
+                    <input name="visitAddress" required minLength={5} maxLength={200} autoComplete="street-address"
+                           placeholder="Gate og nummer, postnummer og sted" defaultValue={value("visitAddress")}/>
+                    <small className={styles.fieldHint}>{businessName} kommer hit. Bare bedriften ser adressen.</small>
+                </label>
+            )}
             <label className={styles.field}>
                 Melding til bedriften (valgfritt)
                 <textarea name="note" maxLength={500} rows={3}

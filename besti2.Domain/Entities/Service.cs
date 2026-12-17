@@ -11,6 +11,9 @@ public class Service
     public decimal? PriceNok { get; set; }
     public PriceType PriceType { get; set; }
     public bool IsDeleted { get; set; }
+    // "Vi kommer til deg": the job is done at the customer's place (craftsman, gardener, cleaner), so the customer
+    // writes the address when booking
+    public bool AtCustomer { get; set; }
 
     public Guid BusinessId { get; set; }
     public Business Business { get; set; } = null!;

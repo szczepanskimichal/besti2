@@ -51,7 +51,7 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
                     .Where(s => !s.IsDeleted)
                     .OrderBy(s => s.Name)
                     .Select(s => new ServiceDto(
-                        s.Id, s.Name, s.Description, s.DurationMinutes, s.PriceNok, s.PriceType.ToString()))
+                        s.Id, s.Name, s.Description, s.DurationMinutes, s.PriceNok, s.PriceType.ToString(), s.AtCustomer))
                     .ToList(),
                 b.Employees
                     .Where(e => !e.IsDeleted)
@@ -115,7 +115,8 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
             Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
             DurationMinutes = request.DurationMinutes,
             PriceType = priceType,
-            PriceNok = priceType == PriceType.EtterAvtale ? null : request.PriceNok
+            PriceNok = priceType == PriceType.EtterAvtale ? null : request.PriceNok,
+            AtCustomer = request.AtCustomer
         });
 
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -176,7 +177,8 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
                 Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
                 DurationMinutes = request.DurationMinutes,
                 PriceType = priceType,
-                PriceNok = priceType == PriceType.EtterAvtale ? null : request.PriceNok
+                PriceNok = priceType == PriceType.EtterAvtale ? null : request.PriceNok,
+                AtCustomer = request.AtCustomer
             });
         }
 
@@ -206,6 +208,7 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
         service.DurationMinutes = request.DurationMinutes;
         service.PriceType = priceType;
         service.PriceNok = priceType == PriceType.EtterAvtale ? null : request.PriceNok;
+        service.AtCustomer = request.AtCustomer;
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return null;

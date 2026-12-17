@@ -289,6 +289,10 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<string>("VisitAddress")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AttendanceTokenHash");
@@ -1557,6 +1561,9 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("AtCustomer")
+                        .HasColumnType("bit");
+
                     b.Property<Guid>("BusinessId")
                         .HasColumnType("uniqueidentifier");
 
@@ -1595,6 +1602,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("a1111111-0000-0000-0000-000000000001"),
+                            AtCustomer = false,
                             BusinessId = new Guid("11111111-1111-1111-1111-111111111111"),
                             Description = "Klipp, vask og styling",
                             DurationMinutes = 60,
@@ -1606,6 +1614,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("a1111111-0000-0000-0000-000000000002"),
+                            AtCustomer = false,
                             BusinessId = new Guid("11111111-1111-1111-1111-111111111111"),
                             DurationMinutes = 30,
                             IsDeleted = false,
@@ -1616,6 +1625,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("a1111111-0000-0000-0000-000000000003"),
+                            AtCustomer = false,
                             BusinessId = new Guid("11111111-1111-1111-1111-111111111111"),
                             Description = "Inkludert vask og føn",
                             DurationMinutes = 120,
@@ -1627,6 +1637,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("a2222222-0000-0000-0000-000000000001"),
+                            AtCustomer = false,
                             BusinessId = new Guid("22222222-2222-2222-2222-222222222222"),
                             Description = "Gratis befaring og tilbud",
                             DurationMinutes = 60,
@@ -1637,6 +1648,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("a2222222-0000-0000-0000-000000000002"),
+                            AtCustomer = false,
                             BusinessId = new Guid("22222222-2222-2222-2222-222222222222"),
                             Description = "Bad og kjøkken",
                             DurationMinutes = 60,
@@ -1648,6 +1660,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("a2222222-0000-0000-0000-000000000003"),
+                            AtCustomer = false,
                             BusinessId = new Guid("22222222-2222-2222-2222-222222222222"),
                             DurationMinutes = 60,
                             IsDeleted = false,
@@ -1658,6 +1671,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("a3333333-0000-0000-0000-000000000001"),
+                            AtCustomer = false,
                             BusinessId = new Guid("33333333-3333-3333-3333-333333333333"),
                             Description = "Hele kroppen, 50 minutter",
                             DurationMinutes = 50,
@@ -1669,6 +1683,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("a3333333-0000-0000-0000-000000000002"),
+                            AtCustomer = false,
                             BusinessId = new Guid("33333333-3333-3333-3333-333333333333"),
                             DurationMinutes = 60,
                             IsDeleted = false,

@@ -169,7 +169,7 @@ public class StaffService(AppDbContext dbContext, IEmailService emailService, st
                 .Select(b => new
                 {
                     b.Id, b.StartUtc, b.EndUtc, b.Status, ServiceName = b.Service.Name, b.CustomerName,
-                    b.CustomerPhone, b.CustomerNote, b.CustomerUserId
+                    b.CustomerPhone, b.CustomerNote, b.CustomerUserId, b.VisitAddress
                 })
                 .ToListAsync(cancellationToken);
             var notes = await cards.NotesAsync(employee.BusinessId,
@@ -189,7 +189,7 @@ public class StaffService(AppDbContext dbContext, IEmailService emailService, st
                     CustomerKey.For(b.CustomerUserId, b.CustomerPhone) is string key
                     && notes.TryGetValue(key, out var note)
                         ? note
-                        : null)).ToList(),
+                        : null, b.VisitAddress)).ToList(),
                 blocks));
         }
 

@@ -17,6 +17,16 @@ public static class BookingRules
     // otherwise the database reads every old booking of the employee
     public const int MaxVisitMinutes = 480;
 
+    // "Vi kommer til deg": the address where the job is done (street, number, postal code and place)
+    public const int MaxVisitAddressLength = 200;
+
+    // The address for a service "Vi kommer til deg": null when missing or too short to find the place
+    public static string? CleanVisitAddress(string? address)
+    {
+        var clean = string.Join(' ', (address ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return clean.Length is < 5 or > MaxVisitAddressLength ? null : clean;
+    }
+
     // The first time a customer can book
     public static DateTime EarliestStartUtc(DateTime nowUtc) => nowUtc.AddMinutes(MinNoticeMinutes);
 

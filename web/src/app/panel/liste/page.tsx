@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getPanelBookings } from "@/lib/api";
 import type { PanelBooking } from "@/lib/types";
 import { getToken } from "@/lib/auth";
-import { formatDate, formatTime, osloDay, shiftDay, todayInOslo } from "@/lib/format";
+import { formatDate, formatTime, mapsLink, osloDay, shiftDay, todayInOslo } from "@/lib/format";
 import { customerLabel } from "@/lib/bookingStatus";
 import PendingBadge, { OkStamp } from "../PendingBadge";
 import { cancelBookingAction, confirmBookingAction } from "../actions";
@@ -156,6 +156,13 @@ function BookingCard({ booking, showActions }: { booking: PanelBooking; showActi
             </p>
             <NoShowCount count={booking.noShowCount}/>
             <AttendanceNote booking={booking}/>
+            {booking.visitAddress && (
+                <p className={liste.contact}>
+                    <a href={mapsLink(booking.visitAddress)} target="_blank" rel="noopener noreferrer">
+                        <CrystalIcon name="pinne"/> {booking.visitAddress}
+                    </a>
+                </p>
+            )}
             {booking.customerNote && (
                 <div className={liste.note}>
                     <p>{booking.customerNote}</p>

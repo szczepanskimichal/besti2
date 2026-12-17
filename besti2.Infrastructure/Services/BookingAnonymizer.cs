@@ -51,6 +51,7 @@ public class BookingAnonymizer(AppDbContext dbContext, IImageStorage? storage = 
                 booking.MarketingConsent = false;
                 booking.MarketingConsentUtc = null;
                 booking.CustomerNote = null;
+                booking.VisitAddress = null;
                 booking.CustomerUserId = null;
             }
 

@@ -38,6 +38,7 @@ export async function createBookingAction(_previous: FormState, formData: FormDa
         units,
         source: String(formData.get("source") ?? "") || undefined,
         tipsCode: String(formData.get("tipsCode") ?? "") || undefined,
+        visitAddress: String(formData.get("visitAddress") ?? "") || undefined,
     }, token);
     const basePath = `/${businessSlug}/bestill`;
 
@@ -47,6 +48,7 @@ export async function createBookingAction(_previous: FormState, formData: FormDa
             values: {
                 customerPhone: String(formData.get("customerPhone") ?? ""),
                 note: String(formData.get("note") ?? ""),
+                visitAddress: String(formData.get("visitAddress") ?? ""),
                 offers: formData.get("offers") === "on" ? "on" : "",
             },
         };

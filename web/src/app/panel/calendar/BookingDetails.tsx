@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatDay, formatTime, osloDay } from "@/lib/format";
+import { formatDay, formatTime, mapsLink, osloDay } from "@/lib/format";
 import { statusLabels } from "@/lib/bookingStatus";
 import type { PanelBooking } from "@/lib/types";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
@@ -69,6 +69,12 @@ export default function BookingDetails({ booking, members = [], closeHref, moveH
                         <Link href={`/panel/kunder/${encodeURIComponent(booking.customerKey)}`}>
                             {booking.salonNote ? "Kundekort" : "Kundekort og notat"} →
                         </Link>
+                    </p>
+                )}
+                {booking.visitAddress && (
+                    <p>
+                        <CrystalIcon name="pinne"/>{" "}
+                        <a href={mapsLink(booking.visitAddress)} target="_blank" rel="noopener noreferrer">{booking.visitAddress}</a>
                     </p>
                 )}
                 {booking.customerNote && (

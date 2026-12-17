@@ -89,6 +89,12 @@ public partial class InviteService(
             return Invalid(DemoData.NoBookingMessage);
         }
 
+        // "Vi kommer til deg": one address per visit, so friends book their own
+        if (service.AtCustomer)
+        {
+            return Invalid("Denne tjenesten utføres hjemme hos kunden, så den kan ikke bestilles sammen.");
+        }
+
         if (AvailabilityService.VisitMinutes(service, request.Units) is not int minutes)
         {
             return Invalid("Velg en gyldig varighet.");

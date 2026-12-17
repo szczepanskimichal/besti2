@@ -71,6 +71,7 @@ public class BookingEmails(
                 $"Tjeneste: {service.Name}\n" +
                 $"Hos: {employee.Name} {employee.LastName}\n" +
                 $"Tid: {when}\n" +
+                (booking.VisitAddress is null ? "" : $"Adresse for oppdraget: {booking.VisitAddress}\n") +
                 (booking.CustomerNote is null ? "" : $"Melding fra kunden: {booking.CustomerNote}\n") +
                 (waiting
                     ? $"\nBekreft eller avlys timen her: {webBaseUrl}{panelLink}\n\n"

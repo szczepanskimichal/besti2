@@ -6,5 +6,6 @@ public record ServiceDto(
     string? Description,
     int DurationMinutes,
     decimal? PriceNok,
-    string PriceType
+    string PriceType,
+    bool AtCustomer = false // "Vi kommer til deg": the customer writes the address when booking
 );

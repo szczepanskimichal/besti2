@@ -54,7 +54,8 @@ public record ExportBooking(
     string CustomerEmail,
     string? Note,
     bool MarketingConsent,
-    DateTime? MarketingConsentUtc);
+    DateTime? MarketingConsentUtc,
+    string? VisitAddress = null);
 
 public record ExportReview(DateTime CreatedUtc, string Business, int Stars, string? Comment, string? BusinessReply,
     string? PhotoUrl, string? HiddenReason);
