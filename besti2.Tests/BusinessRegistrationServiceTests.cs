@@ -303,6 +303,13 @@ public class BusinessRegistrationServiceTests
         var coming = NewBooking(DateTime.UtcNow.AddDays(1), haircut.Id, employeeId);
         var past = NewBooking(DateTime.UtcNow.AddDays(-7), haircut.Id, employeeId);
         db.Bookings.AddRange(coming, past);
+        // A kurs date points to the employee: it must go too, or the database refuses to delete the employee
+        db.CourseDates.Add(new CourseDate
+        {
+            Id = Guid.NewGuid(), ServiceId = haircut.Id, EmployeeId = employeeId,
+            StartUtc = DateTime.UtcNow.AddDays(30), EndUtc = DateTime.UtcNow.AddDays(30).AddHours(2),
+            CreatedUtc = DateTime.UtcNow
+        });
         db.Reviews.Add(new Review
         {
             Id = Guid.NewGuid(), BookingId = past.Id, BusinessId = businessId, CustomerUserId = "kunde-1",

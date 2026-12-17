@@ -588,6 +588,9 @@ public class BusinessRegistrationService(
         dbContext.BookingMessages.RemoveRange(await dbContext.BookingMessages
             .Where(m => bookingIds.Contains(m.BookingId)).ToListAsync(cancellationToken));
         dbContext.Bookings.RemoveRange(bookings);
+        // Kurs dates point to an employee (no cascade from there), so they go by hand like the bookings
+        dbContext.CourseDates.RemoveRange(await dbContext.CourseDates.Where(c => c.Service.BusinessId == business.Id)
+            .ToListAsync(cancellationToken));
         dbContext.TimeOffs.RemoveRange(await dbContext.TimeOffs.Where(t => t.BusinessId == business.Id)
             .ToListAsync(cancellationToken));
         dbContext.BookingInvites.RemoveRange(await dbContext.BookingInvites.Where(i => i.BusinessId == business.Id)
