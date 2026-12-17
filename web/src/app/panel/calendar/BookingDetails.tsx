@@ -154,6 +154,6 @@ export function allowedActions(booking: PanelBooking) {
         // After the start time "Møtte" / "Møtte ikke" take over from "Bekreft"
         canConfirm: booking.status === "Venter" && !started,
         canCancel: open,
-        canMove: open,
+        canMove: open && !booking.courseDateId, // a place on a kurs is not moved: the customer picks another date
     };
 }

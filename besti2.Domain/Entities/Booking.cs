@@ -72,6 +72,10 @@ public class Booking
     // per m² and similar. Kept here because the business may change the service price later (Statistikk)
     public decimal? PriceNok { get; set; }
 
+    // Kurs: the course date this place belongs to (null = a normal visit). Many bookings share one course date
+    public Guid? CourseDateId { get; set; }
+    public CourseDate? CourseDate { get; set; }
+
     public Guid EmployeeId { get; set; }
     public Employee Employee { get; set; } = null!;
     public Guid ServiceId { get; set; }

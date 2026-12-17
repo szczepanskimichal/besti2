@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getPanelBusiness, getServiceTemplates } from "@/lib/api";
 import { getToken } from "@/lib/auth";
@@ -71,6 +72,14 @@ export default async function ServicesPage({ searchParams }: ServicesPageProps) 
                                     <ClockIcon/> {formatLength(service.durationMinutes)}
                                 </span>
                                 {service.atCustomer && <span className={styles.atCustomer}>Vi kommer til deg</span>}
+                                {(service.maxParticipants ?? 1) > 1 && (
+                                    <span className={styles.atCustomer}>Kurs · {service.maxParticipants} plasser</span>
+                                )}
+                                {(service.maxParticipants ?? 1) > 1 && (
+                                    <Link href={`/panel/tjenester/${service.id}/kurs`} className={styles.courseLink}>
+                                        Kursdatoer og deltakere →
+                                    </Link>
+                                )}
                                 {service.description && <p className={styles.description}>{service.description}</p>}
                             </div>
                             <Price service={service}/>
@@ -86,6 +95,7 @@ export default async function ServicesPage({ searchParams }: ServicesPageProps) 
                                                          priceType: service.priceType,
                                                          priceNok: service.priceNok === null ? "" : String(service.priceNok),
                                                          atCustomer: service.atCustomer ? "on" : "",
+                                                         maxParticipants: String(service.maxParticipants ?? 1),
                                                      }}/>
                                     </div>
                                 </details>

@@ -199,6 +199,9 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<Guid?>("CourseDateId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime>("CreatedUtc")
                         .HasColumnType("datetime2");
 
@@ -297,6 +300,8 @@ namespace besti2.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AttendanceTokenHash");
 
+                    b.HasIndex("CourseDateId");
+
                     b.HasIndex("CustomerUserId");
 
                     b.HasIndex("EndUtc")
@@ -316,7 +321,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("EmployeeId", "StartUtc")
                         .IsUnique()
-                        .HasFilter("[Status] <> 'Avlyst'");
+                        .HasFilter("[Status] <> 'Avlyst' AND [CourseDateId] IS NULL");
 
                     SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("EmployeeId", "StartUtc"), new[] { "EndUtc" });
 
@@ -759,6 +764,41 @@ namespace besti2.Infrastructure.Persistence.Migrations
                     b.HasIndex("BusinessId", "Kind");
 
                     b.ToTable("BusinessImages");
+                });
+
+            modelBuilder.Entity("besti2.Domain.Entities.CourseDate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Days")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("EndUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("ServiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("StartUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId", "StartUtc");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("EmployeeId", "StartUtc"), new[] { "EndUtc" });
+
+                    b.HasIndex("ServiceId", "StartUtc");
+
+                    b.ToTable("CourseDates");
                 });
 
             modelBuilder.Entity("besti2.Domain.Entities.CustomerNote", b =>
@@ -1576,6 +1616,9 @@ namespace besti2.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<int>("MaxParticipants")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1607,6 +1650,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                             Description = "Klipp, vask og styling",
                             DurationMinutes = 60,
                             IsDeleted = false,
+                            MaxParticipants = 1,
                             Name = "Dameklipp",
                             PriceNok = 790m,
                             PriceType = "FastPris"
@@ -1618,6 +1662,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                             BusinessId = new Guid("11111111-1111-1111-1111-111111111111"),
                             DurationMinutes = 30,
                             IsDeleted = false,
+                            MaxParticipants = 1,
                             Name = "Herreklipp",
                             PriceNok = 450m,
                             PriceType = "FastPris"
@@ -1630,6 +1675,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                             Description = "Inkludert vask og føn",
                             DurationMinutes = 120,
                             IsDeleted = false,
+                            MaxParticipants = 1,
                             Name = "Farging",
                             PriceNok = 1490m,
                             PriceType = "FastPris"
@@ -1642,6 +1688,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                             Description = "Gratis befaring og tilbud",
                             DurationMinutes = 60,
                             IsDeleted = false,
+                            MaxParticipants = 1,
                             Name = "Befaring",
                             PriceType = "EtterAvtale"
                         },
@@ -1653,6 +1700,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                             Description = "Bad og kjøkken",
                             DurationMinutes = 60,
                             IsDeleted = false,
+                            MaxParticipants = 1,
                             Name = "Fliselegging",
                             PriceNok = 950m,
                             PriceType = "PerKvadratmeter"
@@ -1664,6 +1712,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                             BusinessId = new Guid("22222222-2222-2222-2222-222222222222"),
                             DurationMinutes = 60,
                             IsDeleted = false,
+                            MaxParticipants = 1,
                             Name = "Snekkerarbeid",
                             PriceNok = 850m,
                             PriceType = "PerTime"
@@ -1676,6 +1725,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                             Description = "Hele kroppen, 50 minutter",
                             DurationMinutes = 50,
                             IsDeleted = false,
+                            MaxParticipants = 1,
                             Name = "Klassisk massasje",
                             PriceNok = 890m,
                             PriceType = "FastPris"
@@ -1687,6 +1737,7 @@ namespace besti2.Infrastructure.Persistence.Migrations
                             BusinessId = new Guid("33333333-3333-3333-3333-333333333333"),
                             DurationMinutes = 60,
                             IsDeleted = false,
+                            MaxParticipants = 1,
                             Name = "Hot stone-massasje",
                             PriceNok = 990m,
                             PriceType = "FastPris"
@@ -1952,6 +2003,11 @@ namespace besti2.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("besti2.Domain.Entities.Booking", b =>
                 {
+                    b.HasOne("besti2.Domain.Entities.CourseDate", "CourseDate")
+                        .WithMany()
+                        .HasForeignKey("CourseDateId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("besti2.Domain.Entities.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
@@ -1968,6 +2024,8 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ServiceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("CourseDate");
 
                     b.Navigation("Employee");
 
@@ -2026,6 +2084,25 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Business");
+                });
+
+            modelBuilder.Entity("besti2.Domain.Entities.CourseDate", b =>
+                {
+                    b.HasOne("besti2.Domain.Entities.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("besti2.Domain.Entities.Service", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("Service");
                 });
 
             modelBuilder.Entity("besti2.Domain.Entities.CustomerNote", b =>

@@ -46,6 +46,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<BusinessImage> BusinessImages { get; set; } = null!;
     public DbSet<Review> Reviews { get; set; } = null!;
     public DbSet<TimeOff> TimeOffs { get; set; } = null!;
+    public DbSet<CourseDate> CourseDates { get; set; } = null!;
     public DbSet<Notification> Notifications { get; set; } = null!;
     public DbSet<OutboxEmail> OutboxEmails { get; set; } = null!;
     public DbSet<BookingInvite> BookingInvites { get; set; } = null!;
@@ -257,11 +258,12 @@ public class AppDbContext : IdentityDbContext<AppUser>
         {
             e.Property(x => x.Source).HasMaxLength(20);
             e.Property(x => x.VisitAddress).HasMaxLength(besti2.Application.Bookings.BookingRules.MaxVisitAddressLength);
-            // One active booking per employee and start time; cancelled ones do not count
+            // One active booking per employee and start time; cancelled ones and places on a kurs do not count
+            // (a course date has many participants at the same time, its seats are counted in BookingService)
             // EndUtc is stored in the index too: the free-times search then never has to open the booking rows
             e.HasIndex(x => new { x.EmployeeId, x.StartUtc })
                 .IsUnique()
-                .HasFilter("[Status] <> 'Avlyst'")
+                .HasFilter("[Status] <> 'Avlyst' AND [CourseDateId] IS NULL")
                 .IncludeProperties(x => x.EndUtc);
             e.HasIndex(x => x.CustomerUserId);
             // The business calendar reads a week per service; EndUtc in the index saves opening every row
@@ -574,6 +576,27 @@ public class AppDbContext : IdentityDbContext<AppUser>
             e.HasOne(x => x.Business).WithMany()
                 .HasForeignKey(x => x.BusinessId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CourseDate>(e =>
+        {
+            // The booking page lists the coming dates of one service; the free-times search reads one employee's
+            e.HasIndex(x => new { x.ServiceId, x.StartUtc });
+            e.HasIndex(x => new { x.EmployeeId, x.StartUtc }).IncludeProperties(x => x.EndUtc);
+            e.HasOne(x => x.Service).WithMany()
+                .HasForeignKey(x => x.ServiceId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Employee).WithMany()
+                .HasForeignKey(x => x.EmployeeId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<Booking>(e =>
+        {
+            e.HasIndex(x => x.CourseDateId);
+            e.HasOne(x => x.CourseDate).WithMany()
+                .HasForeignKey(x => x.CourseDateId)
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         modelBuilder.Entity<Booking>(e =>

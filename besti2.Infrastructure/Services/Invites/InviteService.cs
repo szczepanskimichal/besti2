@@ -89,6 +89,12 @@ public partial class InviteService(
             return Invalid(DemoData.NoBookingMessage);
         }
 
+        // Kurs: each friend books a place on the course date
+        if (service.MaxParticipants > 1)
+        {
+            return Invalid("Dette er et kurs. Hver av dere bestiller sin egen plass på kursdatoen.");
+        }
+
         // "Vi kommer til deg": one address per visit, so friends book their own
         if (service.AtCustomer)
         {

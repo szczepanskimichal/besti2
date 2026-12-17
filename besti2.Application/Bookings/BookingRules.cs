@@ -17,6 +17,12 @@ public static class BookingRules
     // otherwise the database reads every old booking of the employee
     public const int MaxVisitMinutes = 480;
 
+    // Kurs and group classes: at most this many places on one course date (1 = a normal visit)
+    public const int MaxParticipants = 50;
+
+    // A course date lasts at most a week (Monday to Sunday with the same hours every day)
+    public const int MaxCourseDays = 7;
+
     // "Vi kommer til deg": the address where the job is done (street, number, postal code and place)
     public const int MaxVisitAddressLength = 200;
 

@@ -210,6 +210,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                                         {service.atCustomer && (
                                             <p className={styles.atCustomer}><CrystalIcon name="pinne"/> Vi kommer til deg</p>
                                         )}
+                                        {(service.maxParticipants ?? 1) > 1 && (
+                                            <p className={styles.atCustomer}><CrystalIcon name="stjerne"/> Kurs · maks {service.maxParticipants} deltakere</p>
+                                        )}
                                         {service.description && <p className={styles.muted}>{service.description}</p>}
                                     </div>
                                     <div className={styles.serviceMeta}>

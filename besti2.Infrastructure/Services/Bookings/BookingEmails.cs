@@ -26,7 +26,7 @@ public class BookingEmails(
             var business = await dbContext.Businesses.AsNoTracking()
                 .FirstAsync(b => b.Id == service.BusinessId, cancellationToken);
 
-            var when = OsloTime.Format(booking.StartUtc);
+            var when = OsloTime.FormatVisit(booking.StartUtc, booking.EndUtc, booking.CourseDateId != null);
 
             var confirmed = booking.Status == BookingStatus.Bekreftet;
             var body =
@@ -60,7 +60,7 @@ public class BookingEmails(
         {
             var employee = await dbContext.Employees.AsNoTracking()
                 .FirstAsync(e => e.Id == booking.EmployeeId, cancellationToken);
-            var when = OsloTime.Format(booking.StartUtc);
+            var when = OsloTime.FormatVisit(booking.StartUtc, booking.EndUtc, booking.CourseDateId != null);
             var waiting = booking.Status == BookingStatus.Venter;
             var body =
                 "Hei!\n\n" +
@@ -146,7 +146,7 @@ public class BookingEmails(
             var business = await dbContext.Businesses.AsNoTracking()
                 .FirstAsync(b => b.Id == service.BusinessId, cancellationToken);
 
-            var when = OsloTime.Format(booking.StartUtc);
+            var when = OsloTime.FormatVisit(booking.StartUtc, booking.EndUtc, booking.CourseDateId != null);
 
             // Cancelled: the business's own words (if any) and a link straight to its booking page
             var (subject, message) = booking.Status == BookingStatus.Bekreftet
@@ -180,7 +180,7 @@ public class BookingEmails(
                 .FirstAsync(s => s.Id == booking.ServiceId, cancellationToken);
             var business = await dbContext.Businesses.AsNoTracking()
                 .FirstAsync(b => b.Id == service.BusinessId, cancellationToken);
-            var when = OsloTime.Format(booking.StartUtc);
+            var when = OsloTime.FormatVisit(booking.StartUtc, booking.EndUtc, booking.CourseDateId != null);
             var body =
                 $"Hei {booking.CustomerName}!\n\n" +
                 $"{business.Name} har registrert at du ikke møtte til timen din.\n\n" +
@@ -232,7 +232,7 @@ public class BookingEmails(
                 .FirstAsync(s => s.Id == booking.ServiceId, cancellationToken);
             var business = await dbContext.Businesses.AsNoTracking()
                 .FirstAsync(b => b.Id == service.BusinessId, cancellationToken);
-            var when = OsloTime.Format(booking.StartUtc);
+            var when = OsloTime.FormatVisit(booking.StartUtc, booking.EndUtc, booking.CourseDateId != null);
             var body =
                 $"Hei {business.Name}!\n\n" +
                 (accept
@@ -262,7 +262,7 @@ public class BookingEmails(
                 .FirstAsync(s => s.Id == booking.ServiceId, cancellationToken);
             var business = await dbContext.Businesses.AsNoTracking()
                 .FirstAsync(b => b.Id == service.BusinessId, cancellationToken);
-            var when = OsloTime.Format(booking.StartUtc);
+            var when = OsloTime.FormatVisit(booking.StartUtc, booking.EndUtc, booking.CourseDateId != null);
             var body =
                 $"Hei {business.Name}!\n\n" +
                 $"{booking.CustomerName} har avbestilt timen.\n\n" +
@@ -294,7 +294,7 @@ public class BookingEmails(
                 .FirstAsync(s => s.Id == booking.ServiceId, cancellationToken);
             var business = await dbContext.Businesses.AsNoTracking()
                 .FirstAsync(b => b.Id == service.BusinessId, cancellationToken);
-            var when = OsloTime.Format(booking.StartUtc);
+            var when = OsloTime.FormatVisit(booking.StartUtc, booking.EndUtc, booking.CourseDateId != null);
             var body =
                 $"Hei {booking.CustomerName}!\n\n" +
                 $"{whoCancelled} har avbestilt sin felles time og kommer ikke.\n\n" +

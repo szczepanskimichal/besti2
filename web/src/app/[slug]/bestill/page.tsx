@@ -16,6 +16,7 @@ import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
 import { isInsideFreeCancel } from "@/lib/freeCancel";
 import DemoBanner from "@/components/DemoBanner/DemoBanner";
+import CourseBooking from "./CourseBooking";
 
 // The biggest group the API takes (InviteRules.MaxPersons)
 const MAX_PERSONS = 8;
@@ -26,12 +27,12 @@ const WAITLIST_DAYS = 60;
 
 type Props = {
     params: Promise<{ slug: string }>;
-    searchParams: Promise<{ tjeneste?: string; ansatt?: string; maned?: string; fra?: string; dato?: string; tid?: string; antall?: string; sammen?: string; selv?: string; kilde?: string; tips?: string; }>;
+    searchParams: Promise<{ tjeneste?: string; ansatt?: string; maned?: string; fra?: string; dato?: string; tid?: string; antall?: string; sammen?: string; selv?: string; kilde?: string; tips?: string; kurs?: string; }>;
 };
 
 export default async function BookingPage({params, searchParams}: Props) {
     const {slug} = await params;
-    const {tjeneste, ansatt, maned, fra, dato, tid, antall, sammen, selv, kilde, tips} = await searchParams;
+    const {tjeneste, ansatt, maned, fra, dato, tid, antall, sammen, selv, kilde, tips, kurs} = await searchParams;
     // "Tips en venn": the friend's code from the share link, kept like kilde (only letters and digits)
     const tipsCode = tips && /^[A-Za-z0-9]{5,12}$/.test(tips) ? tips.toUpperCase() : undefined;
     // "Hvor kommer kundene fra?": from the business page's link, kept in every link on this page
@@ -46,6 +47,13 @@ export default async function BookingPage({params, searchParams}: Props) {
     // A link without a service, or to a service that is gone: the business page, where the customer picks one
     if (!service) {
         redirect(`/${encodeURIComponent(slug)}#tjenester`);
+    }
+
+    // Kurs and group classes: a list of course dates instead of the calendar with free times
+    if ((service.maxParticipants ?? 1) > 1) {
+        return <CourseBooking business={business} service={service} courseDateId={kurs}
+                              source={isBookingSource(kilde) ? kilde : undefined}
+                              tipsCode={tips && /^[A-Za-z0-9]{5,12}$/.test(tips) ? tips.toUpperCase() : undefined}/>;
     }
 
     // BESTI sammen: sammen=N books N visits at the same time, one employee each ("1" from old links = two).

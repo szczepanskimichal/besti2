@@ -6,5 +6,6 @@ public record CreateServiceRequest(
     int DurationMinutes,
     decimal? PriceNok,
     string PriceType,
-    bool AtCustomer = false // "Vi kommer til deg"
+    bool AtCustomer = false, // "Vi kommer til deg"
+    int MaxParticipants = 1 // kurs or group class (1 = a normal visit)
 );

@@ -2,6 +2,7 @@ using besti2.Application.Accounts;
 using besti2.Application.Admin;
 using besti2.Application.BookingChat;
 using besti2.Application.Bookings;
+using besti2.Application.Courses;
 using besti2.Application.Businesses;
 using besti2.Application.Customers;
 using besti2.Application.Email;
@@ -126,6 +127,7 @@ public static class DependencyInjection
             webBaseUrl));
         services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<ITimeOffService, TimeOffService>();
+        services.AddScoped<ICourseService, CourseService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IBusinessStatsService, BusinessStatsService>();
