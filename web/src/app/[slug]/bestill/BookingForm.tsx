@@ -21,9 +21,10 @@ type BookingFormProps = {
     source?: string; // "Hvor kommer kundene fra?"
     tipsCode?: string; // "Tips en venn": the code from a friend's share link
     atCustomer: boolean; // "Vi kommer til deg": ask where the job is done
+    courseDateId?: string; // kurs: the place is booked on this course date
 };
 // The booking form: on an error (e.g. the time was just taken) the phone, note and consent stay
-export default function BookingForm({ businessSlug, serviceId, employeeId, startUtc, date, units, fullName, email, phone, businessName, offersOn, source, tipsCode, atCustomer }: BookingFormProps) {
+export default function BookingForm({ businessSlug, serviceId, employeeId, startUtc, date, units, fullName, email, phone, businessName, offersOn, source, tipsCode, atCustomer, courseDateId }: BookingFormProps) {
     const [state, formAction] = useActionState<FormState, FormData>(createBookingAction, {});
     const value = (field: string, fallback = "") => state.values?.[field] ?? fallback;
 
@@ -43,6 +44,7 @@ export default function BookingForm({ businessSlug, serviceId, employeeId, start
             <input type="hidden" name="units" value={units}/>
             {source && <input type="hidden" name="source" value={source}/>}
             {tipsCode && <input type="hidden" name="tipsCode" value={tipsCode}/>}
+            {courseDateId && <input type="hidden" name="courseDateId" value={courseDateId}/>}
             <label className={styles.field}>
                 Telefon
                 <input name="customerPhone" type="tel" inputMode="tel" required maxLength={20}
@@ -82,7 +84,9 @@ export default function BookingForm({ businessSlug, serviceId, employeeId, start
                 Ved å bestille godtar du <NextLink href="/vilkar">vilkårene</NextLink> og
                 bekrefter at du har lest <NextLink href="/personvern">personvernerklæringen</NextLink>.
             </p>
-            <SubmitButton className={styles.primaryButton} pendingText="Bestiller…">Bekreft bestilling</SubmitButton>
+            <SubmitButton className={styles.primaryButton} pendingText="Bestiller…">
+                {courseDateId ? "Bekreft plassen" : "Bekreft bestilling"}
+            </SubmitButton>
         </form>
     );
 }

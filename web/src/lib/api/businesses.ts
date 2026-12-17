@@ -1,4 +1,4 @@
-import type {BusinessPage, BusinessDetails, BusinessApproval, FreeDay} from "@/lib/types";
+import type {BusinessPage, BusinessDetails, BusinessApproval, CourseDate, FreeDay} from "@/lib/types";
 import {cache} from "react";
 import {apiFetch, toResult, type ApiResult} from "./client";
 
@@ -88,6 +88,18 @@ export async function getCities(): Promise<string[]> {
 // "Velg dag": free times day by day from a date (7 days, up to 42 for the month calendar);
 // without employeeId = anyone free (Hvem som helst)
 // persons 2-8: BESTI sammen, only times when that many employees are free together
+// Kurs: the coming course dates with places left (null = not a kurs)
+export async function getCourseDates(serviceId: string): Promise<CourseDate[] | null> {
+    const res = await apiFetch(`/api/services/${serviceId}/course-dates`, { forwardIp: true });
+    if (res.status === 404) {
+        return null;
+    }
+    if (!res.ok) {
+        throw new Error(`Kunne ikke hente kursdatoer (${res.status})`);
+    }
+    return res.json();
+}
+
 export async function getFreeDays(serviceId: string, employeeId: string | undefined, from: string, units = 1, persons = 1, days = 7): Promise<FreeDay[] | null> {
     const params = new URLSearchParams({serviceId, from, units: String(units), persons: String(persons), days: String(days)});
     if (employeeId) {

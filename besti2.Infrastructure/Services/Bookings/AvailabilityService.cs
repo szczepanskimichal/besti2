@@ -1,4 +1,5 @@
 using besti2.Application.Bookings;
+using besti2.Application.Courses;
 using besti2.Application.Invites;
 using besti2.Domain.Entities;
 using besti2.Domain.Enums;
@@ -33,6 +34,12 @@ public class AvailabilityService(AppDbContext dbContext) : IAvailabilityService
             return null;
         }
 
+        // A kurs is booked on its course dates, never on free times
+        if (service.MaxParticipants > 1)
+        {
+            return [];
+        }
+
         // Outside any sensible booking range (also avoids a DateTime overflow for 9999-12-31)
         if (date.Year is < 2000 or > 2100)
         {
@@ -47,12 +54,15 @@ public class AvailabilityService(AppDbContext dbContext) : IAvailabilityService
         var busy = await dbContext.Bookings
             .AsNoTracking()
             .Where(b => b.EmployeeId == employeeId
+                        && b.CourseDateId == null // places on a kurs: the course date below counts instead
                         && b.Status != BookingStatus.Avlyst
                         && b.StartUtc < toUtc
                         && b.StartUtc > startsAfterUtc
                         && b.EndUtc > fromUtc)
             .Select(b => new { b.StartUtc, b.EndUtc })
             .ToListAsync(cancellationToken);
+        // The employee holds a kurs: busy on each of its days, also when nobody has booked a place yet
+        var courses = await CourseStretchesAsync([employeeId], fromUtc, toUtc, cancellationToken);
         // Blocked time of this employee or of the whole business counts as busy too
         var blocked = await dbContext.TimeOffs
             .AsNoTracking()
@@ -77,7 +87,8 @@ public class AvailabilityService(AppDbContext dbContext) : IAvailabilityService
             hours.OpensAt,
             hours.ClosesAt,
             minutes,
-            busy.Select(b => (b.StartUtc, b.EndUtc)).Concat(blocked.Select(t => (t.StartUtc, t.EndUtc))).ToList(),
+            busy.Select(b => (b.StartUtc, b.EndUtc)).Concat(blocked.Select(t => (t.StartUtc, t.EndUtc)))
+                .Concat(courses.Select(c => (c.StartUtc, c.EndUtc))).ToList(),
             BookingRules.EarliestStartUtc(DateTime.UtcNow),
             hours.BreakStart,
             hours.BreakEnd);
@@ -148,6 +159,14 @@ public class AvailabilityService(AppDbContext dbContext) : IAvailabilityService
             return [];
         }
 
+        // A kurs is booked on its course dates (CourseService), so no day has free times
+        if (service.MaxParticipants > 1)
+        {
+            return Enumerable.Range(0, Math.Clamp(days, 1, MaxDays))
+                .Select(i => (from.AddDays(i), (IReadOnlyList<(DateTime, IReadOnlyList<Guid>)>)[]))
+                .ToList();
+        }
+
         days = Math.Clamp(days, 1, MaxDays); // never more than six weeks (one month calendar) in one request
 
         var employeeIds = await dbContext.Employees
@@ -176,12 +195,15 @@ public class AvailabilityService(AppDbContext dbContext) : IAvailabilityService
         var busy = await dbContext.Bookings
             .AsNoTracking()
             .Where(b => employeeIds.Contains(b.EmployeeId)
+                        && b.CourseDateId == null // places on a kurs: the course dates below count instead
                         && b.Status != BookingStatus.Avlyst
                         && b.StartUtc < toUtc
                         && b.StartUtc > startsAfterUtc
                         && b.EndUtc > fromUtc)
             .Select(b => new { b.EmployeeId, b.StartUtc, b.EndUtc })
             .ToListAsync(cancellationToken);
+        busy.AddRange((await CourseStretchesAsync(employeeIds, fromUtc, toUtc, cancellationToken))
+            .Select(c => new { c.EmployeeId, c.StartUtc, c.EndUtc }));
         var blocked = await dbContext.TimeOffs
             .AsNoTracking()
             .Where(t => t.BusinessId == service.BusinessId
@@ -222,6 +244,24 @@ public class AvailabilityService(AppDbContext dbContext) : IAvailabilityService
         }
 
         return result;
+    }
+
+    // Every day of the course dates these employees hold in the window (a course date lasts at most a week)
+    private async Task<List<(Guid EmployeeId, DateTime StartUtc, DateTime EndUtc)>> CourseStretchesAsync(
+        IReadOnlyCollection<Guid> employeeIds, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken)
+    {
+        var startsAfterUtc = fromUtc.AddDays(-BookingRules.MaxCourseDays);
+        var dates = await dbContext.CourseDates
+            .AsNoTracking()
+            .Where(c => employeeIds.Contains(c.EmployeeId)
+                        && c.StartUtc < toUtc
+                        && c.StartUtc > startsAfterUtc
+                        && c.EndUtc > fromUtc)
+            .Select(c => new { c.EmployeeId, c.StartUtc, c.EndUtc, c.Days })
+            .ToListAsync(cancellationToken);
+        return dates.SelectMany(c => CourseRules.DayStretches(c.StartUtc, c.EndUtc, c.Days)
+                .Select(d => (c.EmployeeId, d.StartUtc, d.EndUtc)))
+            .ToList();
     }
 
     // How long the visit is: "Per time" services may be booked several times in a row,

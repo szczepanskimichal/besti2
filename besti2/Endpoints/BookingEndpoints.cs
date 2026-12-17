@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using besti2.Application.Bookings;
+using besti2.Application.Courses;
 using besti2.Infrastructure.Identity;
 
 namespace besti2.Endpoints;
@@ -29,6 +30,14 @@ public static class BookingEndpoints
                 cancellationToken);
             return freeDays is null ? Results.NotFound() : Results.Ok(freeDays);
         }).RequireRateLimiting("search");
+        // Kurs: the coming course dates with places left (the booking page shows them instead of free times)
+        group.MapGet("/services/{serviceId:guid}/course-dates", async (Guid serviceId, ICourseService courses,
+            CancellationToken cancellationToken) =>
+        {
+            var dates = await courses.GetComingAsync(serviceId, cancellationToken);
+            return dates is null ? Results.NotFound() : Results.Ok(dates);
+        }).RequireRateLimiting("search");
+
         // Create a new booking (customers only; name and email come from the account)
         group.MapPost("/bookings",
             async (CreateBookingRequest request, ClaimsPrincipal principal, UserManager<AppUser> userManager,

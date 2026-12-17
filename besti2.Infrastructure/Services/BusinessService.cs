@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using besti2.Application.Bookings;
 using besti2.Application.Businesses;
 using besti2.Application.Common;
 using besti2.Application.Geocoding;
@@ -51,7 +52,8 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
                     .Where(s => !s.IsDeleted)
                     .OrderBy(s => s.Name)
                     .Select(s => new ServiceDto(
-                        s.Id, s.Name, s.Description, s.DurationMinutes, s.PriceNok, s.PriceType.ToString(), s.AtCustomer))
+                        s.Id, s.Name, s.Description, s.DurationMinutes, s.PriceNok, s.PriceType.ToString(), s.AtCustomer,
+                        s.MaxParticipants))
                     .ToList(),
                 b.Employees
                     .Where(e => !e.IsDeleted)
@@ -116,7 +118,8 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
             DurationMinutes = request.DurationMinutes,
             PriceType = priceType,
             PriceNok = priceType == PriceType.EtterAvtale ? null : request.PriceNok,
-            AtCustomer = request.AtCustomer
+            AtCustomer = request.AtCustomer,
+            MaxParticipants = request.MaxParticipants
         });
 
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -178,7 +181,8 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
                 DurationMinutes = request.DurationMinutes,
                 PriceType = priceType,
                 PriceNok = priceType == PriceType.EtterAvtale ? null : request.PriceNok,
-                AtCustomer = request.AtCustomer
+                AtCustomer = request.AtCustomer,
+                MaxParticipants = request.MaxParticipants
             });
         }
 
@@ -209,6 +213,19 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
         service.PriceType = priceType;
         service.PriceNok = priceType == PriceType.EtterAvtale ? null : request.PriceNok;
         service.AtCustomer = request.AtCustomer;
+
+        // Back to a normal service: coming course dates would be left without a booking page
+        if (request.MaxParticipants <= 1 && service.MaxParticipants > 1)
+        {
+            var nowUtc = DateTime.UtcNow;
+            if (await dbContext.CourseDates.AnyAsync(c => c.ServiceId == serviceId && c.EndUtc > nowUtc,
+                    cancellationToken))
+            {
+                return "Slett de kommende kursdatoene først, så kan tjenesten bli en vanlig time.";
+            }
+        }
+
+        service.MaxParticipants = request.MaxParticipants;
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return null;
@@ -496,6 +513,17 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
         if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Length > 200)
         {
             return "Fyll ut navn på tjenesten (maks 200 tegn).";
+        }
+
+        if (request.MaxParticipants < 1 || request.MaxParticipants > BookingRules.MaxParticipants)
+        {
+            return $"Maks deltakere må være mellom 1 og {BookingRules.MaxParticipants}.";
+        }
+
+        // One address per visit, but a kurs has many customers at the same time
+        if (request.MaxParticipants > 1 && request.AtCustomer)
+        {
+            return "Et kurs kan ikke være «Vi kommer til deg».";
         }
 
         if (request.DurationMinutes < 5 || request.DurationMinutes > 480)

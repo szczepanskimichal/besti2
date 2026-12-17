@@ -49,6 +49,15 @@ export default function ServiceForm({ className, action, initial = {}, serviceId
                 Pris i NOK (tom ved pris etter avtale)
                 <input name="priceNok" type="number" min={0} step={1} defaultValue={value("priceNok")} />
             </label>
+            {/* Kurs and group classes: more than 1 = customers book a place on the course dates the business adds */}
+            <label className={styles.field}>
+                Maks deltakere
+                <input name="maxParticipants" type="number" required min={1} max={50} step={1}
+                       defaultValue={value("maxParticipants", "1")} />
+                <small className={styles.fieldHint}>
+                    1 = vanlig time. Mer enn 1 = kurs eller gruppetime: kundene bestiller plass på kursdatoer du legger inn.
+                </small>
+            </label>
             {/* Craftsmen, gardeners and cleaners go to the customer: the booking then asks for the address */}
             <label className={styles.checkField}>
                 <input type="checkbox" name="atCustomer" defaultChecked={value("atCustomer") === "on"}/>

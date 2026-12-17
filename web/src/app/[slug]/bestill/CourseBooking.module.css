@@ -1,0 +1,72 @@
+/* Kurs: one row per course date, like the time buttons but wide enough for the whole date */
+.dates {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+.date {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    align-items: center;
+    padding: 14px 18px;
+    border: var(--btn-border);
+    border-radius: 16px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+}
+a.date:hover {
+    border-color: var(--color-primary);
+}
+.dateChosen,
+a.dateChosen:hover {
+    border: 2px solid var(--color-primary);
+    box-shadow: 0 0 14px rgba(114, 214, 189, 0.35);
+}
+.dateFull {
+    opacity: 0.55;
+}
+.when {
+    grid-column: 1;
+    font: 600 1rem var(--font-heading);
+}
+.when::first-letter {
+    text-transform: uppercase;
+}
+.who {
+    grid-column: 1;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+.left,
+.full {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font: 600 0.875rem var(--font-heading);
+    white-space: nowrap;
+}
+.left {
+    border: 1.5px solid rgba(114, 214, 189, 0.6);
+    color: #cfeee6;
+}
+.full {
+    border: 1.5px solid rgba(127, 178, 255, 0.6);
+    color: #cfe0ff;
+}
+@media (max-width: 480px) {
+    .date {
+        grid-template-columns: 1fr;
+    }
+    .left,
+    .full {
+        grid-column: 1;
+        grid-row: auto;
+        justify-self: start;
+    }
+}

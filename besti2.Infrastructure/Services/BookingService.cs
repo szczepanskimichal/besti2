@@ -67,10 +67,38 @@ public class BookingService(
                 Error: "Skriv adressen der jobben skal gjøres (gate, nummer og sted).");
         }
 
+        // Kurs: the customer books a place on one of the course dates (its employee and times, never free times)
+        CourseDate? courseDate = null;
+        if (service.MaxParticipants > 1)
+        {
+            if (request.CourseDateId is not Guid courseDateId)
+            {
+                return new CreateBookingResult(CreateBookingOutcome.Invalid, Error: "Velg en kursdato.");
+            }
+
+            courseDate = await dbContext.CourseDates.AsNoTracking()
+                .FirstOrDefaultAsync(c => c.Id == courseDateId && c.ServiceId == service.Id && !c.Employee.IsDeleted,
+                    cancellationToken);
+            if (courseDate is null)
+            {
+                return new CreateBookingResult(CreateBookingOutcome.NotFound);
+            }
+
+            if (courseDate.StartUtc < BookingRules.EarliestStartUtc(DateTime.UtcNow))
+            {
+                return new CreateBookingResult(CreateBookingOutcome.Invalid,
+                    Error: "Denne kursdatoen har allerede startet. Velg en annen dato.");
+            }
+
+            request = request with { EmployeeId = courseDate.EmployeeId, StartUtc = courseDate.StartUtc, Units = 1 };
+        }
+
         if (AvailabilityService.VisitMinutes(service, request.Units) is not int minutes)
         {
             return new CreateBookingResult(CreateBookingOutcome.Invalid, Error: "Velg en gyldig varighet.");
         }
+
+        var visitEndUtc = courseDate?.EndUtc ?? request.StartUtc.AddMinutes(minutes);
 
         // The day in Oslo, not in UTC (00:30 on Tuesday in Oslo is still Monday in UTC)
         var date = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(request.StartUtc, Oslo));
@@ -86,23 +114,37 @@ public class BookingService(
             return new CreateBookingResult(CreateBookingOutcome.SlotTaken);
         }
 
-        var freeSlots = await availability.GetFreeSlotsAsync(request.ServiceId, request.EmployeeId, date, request.Units,
-            cancellationToken);
-        if (freeSlots is null)
+        if (courseDate is not null)
         {
-            return new CreateBookingResult(CreateBookingOutcome.NotFound);
+            // Counted under the employee lock above, so two customers cannot both get the last place
+            var taken = await dbContext.Bookings.CountAsync(
+                b => b.CourseDateId == courseDate.Id && b.Status != BookingStatus.Avlyst, cancellationToken);
+            if (taken >= service.MaxParticipants)
+            {
+                return new CreateBookingResult(CreateBookingOutcome.Invalid,
+                    Error: "Kurset er dessverre fullt. Velg en annen dato.");
+            }
         }
-
-        if (!freeSlots.Contains(request.StartUtc))
+        else
         {
-            return new CreateBookingResult(CreateBookingOutcome.SlotTaken);
+            var freeSlots = await availability.GetFreeSlotsAsync(request.ServiceId, request.EmployeeId, date,
+                request.Units, cancellationToken);
+            if (freeSlots is null)
+            {
+                return new CreateBookingResult(CreateBookingOutcome.NotFound);
+            }
+
+            if (!freeSlots.Contains(request.StartUtc))
+            {
+                return new CreateBookingResult(CreateBookingOutcome.SlotTaken);
+            }
         }
 
         // The same customer account cannot have two visits at the same time (any business);
         // booking for someone else comes later with BESTI sammen
         if (customerUserId is not null)
         {
-            var endUtc = request.StartUtc.AddMinutes(minutes);
+            var endUtc = visitEndUtc;
             var customerBusy = await dbContext.Bookings.AnyAsync(b =>
                 b.CustomerUserId == customerUserId
                 && b.Status != BookingStatus.Avlyst
@@ -140,7 +182,8 @@ public class BookingService(
             ServiceId = request.ServiceId,
             EmployeeId = request.EmployeeId,
             StartUtc = request.StartUtc,
-            EndUtc = request.StartUtc.AddMinutes(minutes),
+            EndUtc = visitEndUtc,
+            CourseDateId = courseDate?.Id,
             CustomerName = request.CustomerName.Trim(),
             CustomerPhone = request.CustomerPhone.Trim(),
             CustomerEmail = request.CustomerEmail.Trim().ToLowerInvariant(),
@@ -220,6 +263,13 @@ public class BookingService(
         if (service is null || !employeeExists)
         {
             return new CreateBookingResult(CreateBookingOutcome.NotFound);
+        }
+
+        // Kurs: the customers book their places on the booking page (the course dates are under Tjenester)
+        if (service.MaxParticipants > 1)
+        {
+            return new CreateBookingResult(CreateBookingOutcome.Invalid,
+                Error: "Dette er et kurs. Kundene bestiller plass på kursdatoene under Tjenester.");
         }
 
         if (AvailabilityService.VisitMinutes(service, request.Units) is not int minutes)
@@ -340,9 +390,13 @@ public class BookingService(
             : DateTime.UtcNow.AddDays(-14);
         // Visits are max 8 hours: older ones cannot reach into the period (keeps the index read short)
         var startsAfterUtc = fromUtc.AddMinutes(-BookingRules.MaxVisitMinutes);
+        var courseStartsAfterUtc = fromUtc.AddDays(-BookingRules.MaxCourseDays);
         var query = dbContext.Bookings
             .AsNoTracking()
-            .Where(b => b.Service.BusinessId == businessId && b.StartUtc > startsAfterUtc && b.EndUtc > fromUtc);
+            .Where(b => b.Service.BusinessId == businessId && b.EndUtc > fromUtc
+                        && (b.StartUtc > startsAfterUtc
+                            // a kurs may last several days: its places are shown on every day of it
+                            || (b.CourseDateId != null && b.StartUtc > courseStartsAfterUtc)));
         if (to is DateOnly lastDay)
         {
             // ... until midnight after the last day (a visit is shown on every day it touches)
@@ -375,7 +429,11 @@ public class BookingService(
                 : b.AttendanceTokenHash != null ? Attendance.Asked : null,
                 0,
                 b.Series != null ? b.Series.WeeksBetween : null,
-                b.VisitAddress))
+                b.VisitAddress,
+                b.CourseDateId,
+                b.Service.MaxParticipants,
+                b.CourseDate != null ? b.CourseDate.Days : 1,
+                b.ServiceId))
             .ToListAsync(cancellationToken);
         bookings = await AddGroupsAsync(bookings, cancellationToken);
         bookings = await AddWaitlistAsync(businessId, bookings, cancellationToken);
@@ -682,6 +740,13 @@ public class BookingService(
         {
             return new MoveBookingResult(MoveBookingOutcome.Invalid,
                 "Timen er avlyst eller har allerede startet, og kan ikke flyttes.");
+        }
+
+        // A place on a kurs belongs to its course date: the customer books another date instead
+        if (booking.CourseDateId is not null)
+        {
+            return new MoveBookingResult(MoveBookingOutcome.Invalid,
+                "En plass på et kurs kan ikke flyttes. Avlys plassen, så kan kunden bestille en annen kursdato.");
         }
 
         if (request.Date.Year is < 2000 or > 2100)

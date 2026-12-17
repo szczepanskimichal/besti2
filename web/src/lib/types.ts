@@ -41,6 +41,7 @@ export type Service = {
     priceType: string;
     // "Vi kommer til deg": the job is done at the customer's place, the customer writes the address
     atCustomer?: boolean;
+    maxParticipants?: number; // kurs or group class: places on each course date (1 = a normal visit)
 };
 
 export type Employee = {
@@ -130,6 +131,7 @@ export type CreateBookingInput = {
     source?: string; // "Hvor kommer kundene fra?" (lib/bookingSources)
     tipsCode?: string; // "Tips en venn": the code from a friend's share link
     visitAddress?: string; // "Vi kommer til deg": where the job is done
+    courseDateId?: string; // kurs: a place on this course date
 };
 
 export type PanelBooking = {
@@ -144,6 +146,10 @@ export type PanelBooking = {
     customerEmail: string;
     customerNote: string | null;
     visitAddress: string | null; // "Vi kommer til deg": where the job is done
+    courseDateId: string | null; // kurs: the calendar shows one block per course date
+    courseCapacity: number;
+    courseDays: number;
+    serviceId: string | null;
     employeeId: string; // the calendar puts the booking in this employee's column
     previousStartUtc: string | null; // set while a moved visit waits for the customer ("VenterKunde")
     noShowCount: number; // "Møtte ikke" for this customer at this business
@@ -171,6 +177,23 @@ export type PanelGroup = {
     names: string[]; // everyone booked, in the order they said yes
 };
 // Blocked time in the calendar; employeeId null = the whole business is closed
+// Kurs: a coming course date on the booking page
+export type CourseDate = {
+    id: string;
+    startUtc: string;
+    endUtc: string; // the end of the last day
+    days: number; // days in a row with the same hours
+    employeeId: string;
+    employeeName: string;
+    capacity: number;
+    placesLeft: number;
+};
+
+// The same date in the panel, with everyone who has a place
+export type PanelCourseDate = Omit<CourseDate, "placesLeft"> & {
+    participants: { bookingId: string; name: string; phone: string; email: string; status: string; note: string | null }[];
+};
+
 export type TimeOff = {
     id: string;
     employeeId: string | null;

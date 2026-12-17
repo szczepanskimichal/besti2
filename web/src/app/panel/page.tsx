@@ -21,6 +21,8 @@ import YearGrid from "./calendar/YearGrid";
 import PhoneList from "./calendar/PhoneList";
 import BookingDetails, { allowedActions } from "./calendar/BookingDetails";
 import { GroupStrip } from "./calendar/GroupSummary";
+import { courseBlocks } from "./calendar/courseBlocks";
+import type { PanelBooking } from "@/lib/types";
 import CalendarLegend from "./calendar/CalendarLegend";
 import PauseDetails from "./calendar/PauseDetails";
 import TimeOffDetails from "./calendar/TimeOffDetails";
@@ -78,10 +80,10 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
     }
 
     const employeeFilter = view && business.employees.some((e) => e.id === employeeAsked) ? employeeAsked : undefined;
-    const bookings = allBookings
+    const bookings = courseBlocks(allBookings
         // Cancelled visits are gone from the calendar (a link from a notification can still open one)
         .filter((b) => b.status !== "Avlyst")
-        .filter((b) => !employeeFilter || b.employeeId === employeeFilter);
+        .filter((b) => !employeeFilter || b.employeeId === employeeFilter), first, last);
     // Week or month view with one employee: that employee's blocks and the closed days of the whole business
     const blocks = allBlocks.filter((t) => !employeeFilter || !t.employeeId || t.employeeId === employeeFilter);
     const columns = view ? dayColumns(first, last, bookings, blocks) : employeeColumns(business, bookings, blocks, day);
@@ -96,6 +98,10 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
         }
         return `/panel?${params}`;
     };
+    // Kurs: the block opens the course page with all the participants
+    const hrefFor = (booking: PanelBooking) => booking.courseDateId && booking.serviceId
+        ? `/panel/tjenester/${booking.serviceId}/kurs`
+        : link({ bestilling: booking.id });
     const step = week ? 7 : plan ? PLAN_DAYS : 1;
     const previous = year ? `${Number(day.slice(0, 4)) - 1}${day.slice(4)}` : month ? shiftMonth(day, -1) : shiftDay(day, -step);
     const next = year ? `${Number(day.slice(0, 4)) + 1}${day.slice(4)}` : month ? shiftMonth(day, 1) : shiftDay(day, step);
@@ -211,7 +217,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
                 <DaySummary bookings={bookings}/>
             )}
 
-            <GroupStrip bookings={bookings} hrefFor={(booking) => link({ bestilling: booking.id })}/>
+            <GroupStrip bookings={bookings} hrefFor={hrefFor}/>
 
             {!year && <CalendarLegend place="top"/>}
 
@@ -223,10 +229,10 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
                 <MonthGrid days={columns} month={day.slice(0, 7)} business={business}
                            dayHref={(date) => link({ dag: date, visning: undefined, ansatt: undefined })}
                            newHref={(date) => link({ dag: date, ny: "1" })}
-                           hrefFor={(booking) => link({ bestilling: booking.id })}/>
+                           hrefFor={hrefFor}/>
             ) : (
                 <TimeGrid columns={columns} range={range} showEmployee={week} openingHours={business.openingHours}
-                          hrefFor={(booking) => link({ bestilling: booking.id })}
+                          hrefFor={hrefFor}
                           blockHref={(block) => link({ blokkering: block.id })}
                           pauseHref={(column) => link(week ? { dag: column.id, pause: "1" } : { pause: column.id })}
                           newHref={(column, minute) => link({
@@ -241,7 +247,7 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
             {!year && (
                 <PhoneList columns={month ? columns.filter((c) => c.day.startsWith(day.slice(0, 7)))
                     : week || plan ? columns : [{ id: day, title: formatDay(day), day, bookings, blocks: blocksOn(blocks, day) }]}
-                           hrefFor={(booking) => link({ bestilling: booking.id })}
+                           hrefFor={hrefFor}
                            blockHref={(block) => link({ blokkering: block.id })} always={plan}
                            openingHours={business.openingHours}
                            pauseHref={month || plan ? undefined : (column) => link({ dag: column.day, pause: "1" })}/>

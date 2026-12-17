@@ -43,6 +43,11 @@ public class BookingSeriesService(
             return (null, "Timen er allerede en fast time.");
         }
 
+        if (first.CourseDateId is not null)
+        {
+            return (null, "En plass på et kurs kan ikke bli fast time.");
+        }
+
         if (first.Status is BookingStatus.Avlyst or BookingStatus.MotteIkke)
         {
             return (null, "En avlyst time kan ikke bli fast time.");
