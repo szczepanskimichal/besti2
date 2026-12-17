@@ -53,7 +53,7 @@ public class ProfileService(
             .OrderBy(b => b.StartUtc)
             .Select(b => new ExportBooking(b.StartUtc, b.EndUtc, b.Status.ToString(), b.Service.Business.Name,
                 b.Service.Name, b.Employee.Name + " " + b.Employee.LastName, b.CustomerName, b.CustomerPhone,
-                b.CustomerEmail, b.CustomerNote, b.MarketingConsent, b.MarketingConsentUtc))
+                b.CustomerEmail, b.CustomerNote, b.MarketingConsent, b.MarketingConsentUtc, b.VisitAddress))
             .ToListAsync(cancellationToken);
         var reviews = await dbContext.Reviews.AsNoTracking()
             .Where(r => r.CustomerUserId == userId)
@@ -294,6 +294,7 @@ public class ProfileService(
             booking.CustomerPhone = "-";
             booking.CustomerEmail = BookingAnonymizer.AnonymizedEmail;
             booking.CustomerNote = null;
+            booking.VisitAddress = null;
             booking.MarketingConsent = false;
             booking.MarketingConsentUtc = null;
             booking.NewTimeTokenHash = null;

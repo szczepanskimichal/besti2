@@ -207,6 +207,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                                 <li key={service.id} className={styles.service}>
                                     <div className={styles.serviceText}>
                                         <h3 className={styles.serviceName}>{service.name}</h3>
+                                        {service.atCustomer && (
+                                            <p className={styles.atCustomer}><CrystalIcon name="pinne"/> Vi kommer til deg</p>
+                                        )}
                                         {service.description && <p className={styles.muted}>{service.description}</p>}
                                     </div>
                                     <div className={styles.serviceMeta}>

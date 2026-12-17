@@ -376,6 +376,17 @@
 .length svg {
     color: #f0fffa;
 }
+/* "Vi kommer til deg": a quiet outline pill next to the length */
+.atCustomer {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+    padding: 3px 10px;
+    border: 1.5px solid rgba(166, 242, 221, 0.5);
+    border-radius: 999px;
+    color: #cfeee6;
+    font: 600 0.875rem var(--font-heading);
+}
 /* Price: crystal number in a dark glass box, like the visits box on Kunder */
 .price {
     display: flex;
@@ -534,4 +545,27 @@
     padding: 18px;
     background: rgba(5, 17, 24, 0.82);
     backdrop-filter: var(--glass-blur);
+}
+
+/* "Vi kommer til deg": a tick box with a short explanation under it */
+.checkField {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #cfeee6;
+    font: 600 0.9375rem var(--font-heading);
+    cursor: pointer;
+}
+.checkField input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: #72d6bd;
+}
+.checkField small {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-muted);
+    font: 400 0.875rem var(--font-small);
 }

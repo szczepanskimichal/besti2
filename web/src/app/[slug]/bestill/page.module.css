@@ -48,6 +48,12 @@
     font-weight: 600;
 }
 
+/* A short line under a field: "Bare bedriften ser adressen" */
+.fieldHint {
+    color: var(--color-muted);
+    font: 400 0.875rem var(--font-small);
+}
+
 .field select,
 .field input {
     font: inherit;

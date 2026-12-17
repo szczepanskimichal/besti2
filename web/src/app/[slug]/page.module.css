@@ -297,6 +297,20 @@
     font-size: 1.05rem;
     margin: 0;
 }
+/* "Vi kommer til deg": the business comes to the customer's address */
+.atCustomer {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 2px;
+    color: #9ff5dc;
+    font: 600 0.875rem var(--font-heading);
+}
+.atCustomer svg,
+.atCustomer img {
+    width: 16px;
+    height: 16px;
+}
 
 .serviceMeta {
     display: flex;
