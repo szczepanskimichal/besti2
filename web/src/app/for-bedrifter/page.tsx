@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import { getReferrer } from "@/lib/api";
+import { DEMO_PAGES } from "@/lib/demoPages";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ const INCLUDED: { icon: IconName; title: string; text: string }[] = [
     { icon: "bjelle", title: "Påminnelser", text: "E-post dagen før og varsel på telefonen to timer før." },
     { icon: "tommel", title: "«Kommer du?»", text: "Kunden bekrefter med ett trykk. Dere ser hvem som ikke har svart." },
     { icon: "advarsel", title: "Venteliste", text: "Blir en tid ledig, får kundene som venter beskjed med en gang." },
-    { icon: "snakkeboble", title: "Meldinger", text: "Snakk med kunden om timen, med bilde av ønsket frisyre." },
+    { icon: "snakkeboble", title: "Meldinger", text: "Snakk med kunden om timen, også med bilde." },
     { icon: "stempelkort", title: "Stempelkort", text: "Faste kunder samler stempler av seg selv." },
     { icon: "gave", title: "Tilbud på e-post", text: "Til kundene som har sagt ja, høyst to i måneden." },
     { icon: "del", title: "Story-bilde med ledige tider", text: "Ferdig bilde til Instagram med dagens ledige tider og QR-kode." },
@@ -84,7 +85,9 @@ const FAQ: { q: string; a: ReactNode }[] = [
     {
         q: "Hva ser kundene?",
         a: <>En side med navn, bilder, tjenester, priser, ansatte, åpningstider og vurderinger, og ledige tider rett
-            under. <Link href="/besti-demo-studio">Se eksempelsiden</Link>.</>,
+            under. Se eksempler: {DEMO_PAGES.map((demo, i) => (
+                <span key={demo.slug}>{i > 0 && ", "}<Link href={`/${demo.slug}`}>{demo.label}</Link></span>
+            ))}.</>,
     },
 ];
 
@@ -124,9 +127,15 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
                         <Link href={register} className={styles.primary}>Registrer bedriften gratis</Link>
                         <a href="#vi-setter-opp" className={styles.secondary}>Vi setter opp alt for dere</a>
                     </div>
-                    <p className={styles.demoLink}>
-                        Vil du se hvordan det ser ut? <Link href="/besti-demo-studio">Se en eksempelside →</Link>
-                    </p>
+                    {/* One example page per kind of business, so everyone sees a page like their own */}
+                    <div className={styles.demoLink}>
+                        <p>Vil du se hvordan det ser ut? Se en eksempelside:</p>
+                        <ul className={styles.demoPages}>
+                            {DEMO_PAGES.map((demo) => (
+                                <li key={demo.slug}><Link href={`/${demo.slug}`}>{demo.label} →</Link></li>
+                            ))}
+                        </ul>
+                    </div>
                 </div>
                 {/* What the customer sees behind, what the business sees in front */}
                 <div className={styles.phones} aria-hidden="true">
@@ -204,7 +213,7 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
 
             <section className={styles.feature}>
                 <div className={styles.featureText}>
-                    <h2 className={styles.h2}>Færre tomme stoler</h2>
+                    <h2 className={styles.h2}>Færre tomme timer</h2>
                     <ul className={styles.points}>
                         <li>«Kommer du?» dagen før: kunden svarer med ett trykk, og dere ser hvem som ikke har svart.</li>
                         <li>Avlyser noen, får kundene på ventelisten beskjed med en gang.</li>

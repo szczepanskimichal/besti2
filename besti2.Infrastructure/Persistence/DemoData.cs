@@ -7,7 +7,7 @@ namespace besti2.Infrastructure.Persistence;
 
 // The three demo businesses come from the migrations (HasData), so every new database gets them.
 // On bestiapp.no they must not exist: customers would see fake businesses and could book there.
-// The one example page that does exist there is the showcase below (IsDemo, no bookings, not in the search).
+// The example pages that do exist there are the showcases below (IsDemo, no bookings, not in the search).
 public static class DemoData
 {
     public static readonly Guid[] BusinessIds =
@@ -41,8 +41,9 @@ public static class DemoData
         return businesses.Count;
     }
 
-    // BESTI's own example page for businesses: a hair salon with services, staff, opening hours and free times.
-    // Not in the search or the sitemap, and every booking, group invite and waitlist is refused there
+    // BESTI's own example pages for businesses: one per kind of business we talk to (salon, car, cleaning, PT, dog
+    // groomer), with services, staff, opening hours and free times. Not in the search or the sitemap, and every
+    // booking, group invite and waitlist is refused there
     public const string ShowcaseSlug = "besti-demo-studio";
 
     public const string NoBookingMessage =
@@ -52,126 +53,252 @@ public static class DemoData
         CancellationToken cancellationToken = default) =>
         dbContext.Businesses.AnyAsync(b => b.Id == businessId && b.IsDemo, cancellationToken);
 
-    // Safe to run on every start: creates the example page once and never changes it after that.
-    // Returns true when it was created now
-    public static async Task<bool> EnsureShowcaseAsync(AppDbContext dbContext, DateTime nowUtc,
+    // One example page. ImagePrefix = the start of its file names in DemoImages ("" for the salon, made first)
+    private sealed record Showcase(
+        string Slug,
+        string Name,
+        // Not real org numbers (the sign-up checks real ones in Brønnøysund, so nobody can take them)
+        string OrgNumber,
+        BusinessCategory Category,
+        string Description,
+        string PostalCode,
+        string City,
+        int? LoyaltyVisits,
+        string? LoyaltyReward,
+        Service[] Services,
+        (string Name, string LastName)[] Employees,
+        OpeningHours[] Hours,
+        string ImagePrefix,
+        int Photos);
+
+    private const string Example = "Dette er BESTIs eksempelside. Slik kan siden til bedriften din se ut: ";
+
+    private static Showcase[] Showcases() =>
+    [
+        new(ShowcaseSlug, "BESTI Demo Studio", "000000000", BusinessCategory.Frisor,
+            Example + "tjenester, priser, ansatte, åpningstider og ledige tider, alt på ett sted. Her kan du ikke bestille.",
+            "0150", "Oslo", 10, "Gratis vask og føn",
+            [
+                NewService("Dameklipp", "Klipp, vask og styling", 60, 690m),
+                NewService("Herreklipp", "Klipp og vask", 30, 450m),
+                NewService("Barneklipp", "For barn under 12 år", 30, 350m),
+                NewService("Farge og klipp", "Hel farge, klipp og styling", 120, 1490m),
+                NewService("Vask og føn", "Vask, føn og enkel styling", 30, 390m),
+            ],
+            [("Sara", "Berg"), ("Jonas", "Lie"), ("Mia", "Hansen")],
+            // Monday to Friday 09–17 (Thursday until 19) with a lunch break, Saturday 10–15
+            [
+                ..Weekdays(new TimeOnly(9, 0), new TimeOnly(17, 0), new TimeOnly(19, 0), lunch: true),
+                Day(DayOfWeek.Saturday, new TimeOnly(10, 0), new TimeOnly(15, 0)),
+            ],
+            "", 6),
+
+        new("besti-demo-bil", "BESTI Demo Bil & Dekk", "000000001", BusinessCategory.Dekkskift,
+            Example + "dekkskift, EU-kontroll, service og bilvask med faste priser, og kundene velger selv en ledig tid. " +
+            "Her kan du ikke bestille.",
+            "7010", "Trondheim", 5, "Gratis utvendig vask",
+            [
+                NewService("Dekkskift", "Skift av fire hjul, med kontroll av mønster og lufttrykk", 30, 599m),
+                NewService("Dekkskift med dekkhotell", "Skift, vask og lagring av hjulene til neste sesong", 30, 1490m),
+                NewService("EU-kontroll", "Periodisk kjøretøykontroll. Ta med vognkortet", 60, 990m),
+                NewService("Service", "Oljeskift, filtre og sjekk etter serviceheftet", 120, 2990m),
+                NewService("Utvendig bilvask", "Håndvask, felger og tørk", 45, 449m),
+                NewService("Innvendig og utvendig vask", "Støvsuging, vinduer, dashbord og håndvask", 120, 1290m),
+            ],
+            [("Ahmed", "Rustad"), ("Line", "Moen")],
+            // Monday to Friday 07:30–16:30 (Thursday until 18), Saturday 10–14
+            [
+                ..Weekdays(new TimeOnly(7, 30), new TimeOnly(16, 30), new TimeOnly(18, 0), lunch: false),
+                Day(DayOfWeek.Saturday, new TimeOnly(10, 0), new TimeOnly(14, 0)),
+            ],
+            "bil-", 6),
+
+        new("besti-demo-renhold", "BESTI Demo Renhold", "000000002", BusinessCategory.Rengjoring,
+            Example + "hjemmevask, flyttevask og vindusvask med klare priser, og kundene bestiller selv. Her kan du ikke bestille.",
+            "5003", "Bergen", null, null,
+            [
+                NewService("Gratis befaring", "Vi ser på jobben og gir en fast pris. Helt uforpliktende", 30, 0m),
+                NewService("Hjemmevask", "Pris per time for én renholder. Vi tar med utstyr og midler", 120, 590m,
+                    PriceType.PerTime),
+                NewService("Storrengjøring", "Grundig vask av hele boligen, også skap og lister", 240, 590m,
+                    PriceType.PerTime),
+                NewService("Flyttevask, 2-roms", "Med garanti: vi kommer tilbake gratis hvis noe ikke blir godkjent",
+                    300, 4900m),
+                NewService("Vindusvask", "Innvendig og utvendig, opptil 10 vinduer", 90, 1290m),
+            ],
+            [("Ewa", "Nowak"), ("Tobias", "Strand"), ("Hanna", "Lund")],
+            // Monday to Friday 08–16, Saturday 09–14
+            [
+                ..Weekdays(new TimeOnly(8, 0), new TimeOnly(16, 0), new TimeOnly(16, 0), lunch: false),
+                Day(DayOfWeek.Saturday, new TimeOnly(9, 0), new TimeOnly(14, 0)),
+            ],
+            "renhold-", 6),
+
+        new("besti-demo-pt", "BESTI Demo PT", "000000003", BusinessCategory.PersonligTrener,
+            Example + "PT-timer, prøvetime og kostholdsveiledning, og kundene booker neste økt selv. Her kan du ikke bestille.",
+            "4006", "Stavanger", 10, "Én gratis PT-time",
+            [
+                NewService("Prøvetime", "Bli kjent, kort test og en plan for de neste ukene", 45, 0m),
+                NewService("PT-time 60 min", "Trening én til én med program tilpasset deg", 60, 790m),
+                NewService("PT for to", "Tren sammen med en venn, prisen gjelder for dere begge", 60, 990m),
+                NewService("Kostholdsveiledning", "Gjennomgang av kosten din og en enkel ukeplan", 45, 690m),
+            ],
+            [("Marius", "Dahl"), ("Ida", "Kristiansen")],
+            // Monday to Friday 06–20, Saturday 09–14 (early and late for those who work)
+            [
+                ..Weekdays(new TimeOnly(6, 0), new TimeOnly(20, 0), new TimeOnly(20, 0), lunch: false),
+                Day(DayOfWeek.Saturday, new TimeOnly(9, 0), new TimeOnly(14, 0)),
+            ],
+            "pt-", 6),
+
+        new("besti-demo-hund", "BESTI Demo Hundesalong", "000000004", BusinessCategory.Hundefrisor,
+            Example + "klipp, bad og kloklipp etter hundens størrelse, og kundene velger selv en ledig tid. " +
+            "Her kan du ikke bestille.",
+            "0150", "Oslo", 8, "Gratis kloklipp",
+            [
+                NewService("Klipp, liten hund", "Under 10 kg. Bad, føn, klipp og kloklipp", 90, 850m),
+                NewService("Klipp, stor hund", "Over 10 kg. Bad, føn, klipp og kloklipp", 150, 1350m),
+                NewService("Bad og føn", "Bad, balsam, føn og børsting", 60, 590m),
+                NewService("Kloklipp", "Rask kloklipp, uten bad", 15, 199m),
+            ],
+            [("Nora", "Bakke"), ("Emil", "Sund")],
+            // Tuesday to Saturday: the salon is closed on Mondays
+            [
+                Day(DayOfWeek.Tuesday, new TimeOnly(9, 0), new TimeOnly(17, 0)),
+                Day(DayOfWeek.Wednesday, new TimeOnly(9, 0), new TimeOnly(17, 0)),
+                Day(DayOfWeek.Thursday, new TimeOnly(9, 0), new TimeOnly(19, 0)),
+                Day(DayOfWeek.Friday, new TimeOnly(9, 0), new TimeOnly(17, 0)),
+                Day(DayOfWeek.Saturday, new TimeOnly(10, 0), new TimeOnly(15, 0)),
+            ],
+            "hund-", 6),
+    ];
+
+    // Safe to run on every start: creates each example page that is missing (by its address) and never changes one
+    // after that. Returns how many were created now
+    public static async Task<int> EnsureShowcaseAsync(AppDbContext dbContext, DateTime nowUtc,
         CancellationToken cancellationToken = default)
     {
-        if (await dbContext.Businesses.AnyAsync(b => b.IsDemo || b.Slug == ShowcaseSlug, cancellationToken))
+        var showcases = Showcases();
+        var slugs = showcases.Select(s => s.Slug).ToArray();
+        var orgNumbers = showcases.Select(s => s.OrgNumber).ToArray();
+        var existing = await dbContext.Businesses
+            .Where(b => slugs.Contains(b.Slug) || orgNumbers.Contains(b.OrgNumber))
+            .Select(b => new { b.Slug, b.OrgNumber })
+            .ToListAsync(cancellationToken);
+
+        var created = 0;
+        foreach (var showcase in showcases)
         {
-            return false;
-        }
-
-        var business = new Business
-        {
-            Id = Guid.NewGuid(),
-            Name = "BESTI Demo Studio",
-            Slug = ShowcaseSlug,
-            // Not a real org number (the sign-up checks real ones in Brønnøysund, so nobody can take it)
-            OrgNumber = "000000000",
-            Category = BusinessCategory.Frisor,
-            Description = "Dette er BESTIs eksempelside. Slik kan siden til bedriften din se ut: tjenester, priser, " +
-                          "ansatte, åpningstider og ledige tider, alt på ett sted. Her kan du ikke bestille.",
-            PhoneNumber = "+4700000000",
-            Address = "Eksempelgata 1",
-            PostalCode = "0150",
-            City = "Oslo",
-            IsDemo = true,
-            ApprovedUtc = nowUtc,
-            CreatedUtc = nowUtc,
-            AutoConfirm = true,
-            FreeCancelHours = 24,
-            WeeklyReportOff = true,
-            LoyaltyVisits = 10,
-            LoyaltyReward = "Gratis vask og føn",
-            LoyaltyStartUtc = nowUtc,
-        };
-
-        business.Services.AddRange(
-        [
-            NewService("Dameklipp", "Klipp, vask og styling", 60, 690m),
-            NewService("Herreklipp", "Klipp og vask", 30, 450m),
-            NewService("Barneklipp", "For barn under 12 år", 30, 350m),
-            NewService("Farge og klipp", "Hel farge, klipp og styling", 120, 1490m),
-            NewService("Vask og føn", "Vask, føn og enkel styling", 30, 390m),
-        ]);
-
-        business.Employees.AddRange(
-        [
-            new Employee { Id = Guid.NewGuid(), Name = "Sara", LastName = "Berg" },
-            new Employee { Id = Guid.NewGuid(), Name = "Jonas", LastName = "Lie" },
-            new Employee { Id = Guid.NewGuid(), Name = "Mia", LastName = "Hansen" },
-        ]);
-
-        // Monday to Friday 09–17 (Thursday until 19) with a lunch break, Saturday 10–15
-        foreach (var day in new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
-                     DayOfWeek.Friday })
-        {
-            business.OpeningHours.Add(new OpeningHours
-            {
-                Id = Guid.NewGuid(),
-                DayOfWeek = day,
-                OpensAt = new TimeOnly(9, 0),
-                ClosesAt = day == DayOfWeek.Thursday ? new TimeOnly(19, 0) : new TimeOnly(17, 0),
-                BreakStart = new TimeOnly(12, 0),
-                BreakEnd = new TimeOnly(12, 30),
-            });
-        }
-
-        business.OpeningHours.Add(new OpeningHours
-        {
-            Id = Guid.NewGuid(), DayOfWeek = DayOfWeek.Saturday, OpensAt = new TimeOnly(10, 0),
-            ClosesAt = new TimeOnly(15, 0),
-        });
-
-        dbContext.Businesses.Add(business);
-        await dbContext.SaveChangesAsync(cancellationToken);
-        return true;
-    }
-
-    // The logo and gallery photos of the example page, saved like a business's own uploads. Only when the page has
-    // none yet, so it also fills an example page that was made before the photos existed. Returns how many were added
-    public static async Task<int> EnsureShowcaseImagesAsync(AppDbContext dbContext, IBusinessImageService images,
-        CancellationToken cancellationToken = default)
-    {
-        var showcaseId = await dbContext.Businesses.Where(b => b.IsDemo).Select(b => (Guid?)b.Id)
-            .FirstOrDefaultAsync(cancellationToken);
-        if (showcaseId is not Guid id || await dbContext.BusinessImages.AnyAsync(i => i.BusinessId == id, cancellationToken))
-        {
-            return 0;
-        }
-
-        var assembly = typeof(DemoData).Assembly;
-        var added = 0;
-        // The first gallery photo is the big cover picture at the top of the page
-        foreach (var name in new[] { "logo.png", "galleri-1.jpg", "galleri-2.jpg", "galleri-3.jpg", "galleri-4.jpg",
-                     "galleri-5.jpg", "galleri-6.jpg" })
-        {
-            await using var stream = assembly.GetManifestResourceStream($"DemoImages/{name}");
-            if (stream is null)
+            if (existing.Any(b => b.Slug == showcase.Slug || b.OrgNumber == showcase.OrgNumber))
             {
                 continue;
             }
 
-            var error = name == "logo.png"
-                ? await images.SetLogoAsync(id, stream, stream.Length, cancellationToken)
-                : await images.AddGalleryImageAsync(id, stream, stream.Length, cancellationToken);
-            if (error is null)
+            var business = new Business
             {
-                added++;
+                Id = Guid.NewGuid(),
+                Name = showcase.Name,
+                Slug = showcase.Slug,
+                OrgNumber = showcase.OrgNumber,
+                Category = showcase.Category,
+                Description = showcase.Description,
+                PhoneNumber = "+4700000000",
+                Address = "Eksempelgata 1",
+                PostalCode = showcase.PostalCode,
+                City = showcase.City,
+                IsDemo = true,
+                ApprovedUtc = nowUtc,
+                CreatedUtc = nowUtc,
+                AutoConfirm = true,
+                FreeCancelHours = 24,
+                WeeklyReportOff = true,
+                LoyaltyVisits = showcase.LoyaltyVisits,
+                LoyaltyReward = showcase.LoyaltyReward,
+                LoyaltyStartUtc = showcase.LoyaltyVisits is null ? null : nowUtc,
+            };
+            business.Services.AddRange(showcase.Services);
+            business.Employees.AddRange(showcase.Employees.Select(e =>
+                new Employee { Id = Guid.NewGuid(), Name = e.Name, LastName = e.LastName }));
+            business.OpeningHours.AddRange(showcase.Hours);
+            dbContext.Businesses.Add(business);
+            created++;
+        }
+
+        if (created > 0)
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        return created;
+    }
+
+    // The logo and gallery photos of the example pages, saved like a business's own uploads. Only for a page that has
+    // none yet, so it also fills a page that was made before its photos existed. Returns how many were added
+    public static async Task<int> EnsureShowcaseImagesAsync(AppDbContext dbContext, IBusinessImageService images,
+        CancellationToken cancellationToken = default)
+    {
+        var assembly = typeof(DemoData).Assembly;
+        var added = 0;
+        foreach (var showcase in Showcases())
+        {
+            var id = await dbContext.Businesses.Where(b => b.IsDemo && b.Slug == showcase.Slug)
+                .Select(b => (Guid?)b.Id).FirstOrDefaultAsync(cancellationToken);
+            if (id is not Guid businessId
+                || await dbContext.BusinessImages.AnyAsync(i => i.BusinessId == businessId, cancellationToken))
+            {
+                continue;
+            }
+
+            // The first gallery photo is the big cover picture at the top of the page
+            var names = new[] { "logo.png" }
+                .Concat(Enumerable.Range(1, showcase.Photos).Select(n => $"galleri-{n}.jpg"));
+            foreach (var name in names)
+            {
+                await using var stream = assembly.GetManifestResourceStream($"DemoImages/{showcase.ImagePrefix}{name}");
+                if (stream is null)
+                {
+                    continue;
+                }
+
+                var error = name == "logo.png"
+                    ? await images.SetLogoAsync(businessId, stream, stream.Length, cancellationToken)
+                    : await images.AddGalleryImageAsync(businessId, stream, stream.Length, cancellationToken);
+                if (error is null)
+                {
+                    added++;
+                }
             }
         }
 
         return added;
     }
 
-    private static Service NewService(string name, string description, int minutes, decimal price) => new()
+    private static IEnumerable<OpeningHours> Weekdays(TimeOnly opens, TimeOnly closes, TimeOnly thursdayCloses,
+        bool lunch) =>
+        new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday }
+            .Select(day => new OpeningHours
+            {
+                Id = Guid.NewGuid(),
+                DayOfWeek = day,
+                OpensAt = opens,
+                ClosesAt = day == DayOfWeek.Thursday ? thursdayCloses : closes,
+                BreakStart = lunch ? new TimeOnly(12, 0) : null,
+                BreakEnd = lunch ? new TimeOnly(12, 30) : null,
+            });
+
+    private static OpeningHours Day(DayOfWeek day, TimeOnly opens, TimeOnly closes) => new()
+    {
+        Id = Guid.NewGuid(), DayOfWeek = day, OpensAt = opens, ClosesAt = closes,
+    };
+
+    private static Service NewService(string name, string description, int minutes, decimal price,
+        PriceType priceType = PriceType.FastPris) => new()
     {
         Id = Guid.NewGuid(),
         Name = name,
         Description = description,
         DurationMinutes = minutes,
-        PriceType = PriceType.FastPris,
+        PriceType = priceType,
         PriceNok = price,
     };
 }
