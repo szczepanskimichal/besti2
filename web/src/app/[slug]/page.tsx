@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { Fragment } from "react";
 import NextLink from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getBusinessBySlug, getBusinessReviews, getMe, getMyFavoriteIds, getMyLoyalty, getTipsInvite } from "@/lib/api";
 import { headers } from "next/headers";
 import { getToken } from "@/lib/auth";
@@ -28,6 +28,7 @@ import { businessJsonLd } from "@/lib/structuredData";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
 import DemoBanner, { DemoBar } from "@/components/DemoBanner/DemoBanner";
 import { exampleReviewsFor } from "@/lib/demoPages";
+import { gluedLinkTarget } from "@/lib/gluedLinks";
 
 
 type Props = {
@@ -72,6 +73,14 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     const allReviews = query.vurderinger === "alle";
     const business = await getBusinessBySlug(slug);
     if (!business) {
+        // A shared link with the next line glued on (e.g. /for-bedrifterSpørsmål): send to the right page
+        const target = gluedLinkTarget(slug);
+        if (target) {
+            const search = new URLSearchParams(
+                Object.entries(query).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+            permanentRedirect(`/${target}${search.size > 0 ? `?${search}` : ""}`);
+        }
+
         notFound();
     }
 
