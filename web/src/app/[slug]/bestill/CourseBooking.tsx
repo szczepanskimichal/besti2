@@ -5,7 +5,7 @@ import { formatCourseDate, formatPrice, osloDay } from "@/lib/format";
 import type { BusinessDetails, Service } from "@/lib/types";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
 import { isInsideFreeCancel } from "@/lib/freeCancel";
-import DemoBanner from "@/components/DemoBanner/DemoBanner";
+import DemoBanner, { DemoBar } from "@/components/DemoBanner/DemoBanner";
 import BookingForm from "./BookingForm";
 import styles from "./page.module.css";
 import kurs from "./CourseBooking.module.css";
@@ -47,7 +47,7 @@ export default async function CourseBooking({ business, service, courseDateId, s
     return (
         <main className={styles.main}>
             <NextLink href={`/${business.slug}`} className={styles.back}>← Tilbake til {business.name}</NextLink>
-            {business.isDemo && <DemoBanner/>}
+            {business.isDemo && <DemoBanner slug={business.slug}/>}
 
             <h1 className={styles.title}>Bestill {service.name}</h1>
             <p className={styles.muted}>
@@ -124,6 +124,7 @@ export default async function CourseBooking({ business, service, courseDateId, s
                     )}
                 </section>
             )}
+            {business.isDemo && <DemoBar slug={business.slug}/>}
         </main>
     );
 }

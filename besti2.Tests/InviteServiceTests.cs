@@ -187,7 +187,8 @@ public class InviteServiceTests
         Assert.NotEqual(BookingStatus.Avlyst, ola.Status);
         Assert.Contains(db.Notifications, n => n.UserId == OlaId && n.Text.StartsWith("Kari har avbestilt"));
         Assert.Contains(mail.Sent, m => m.To == "ola@test.example" && m.Subject.StartsWith("Kari har avbestilt"));
-        Assert.DoesNotContain(mail.Sent, m => m.To == "kari@test.example");
+        // Kari only gets the receipt for her own cancellation, not the group message
+        Assert.Equal("Avbestilt", Assert.Single(mail.Sent, m => m.To == "kari@test.example").Subject.Split(':')[0]);
         var seenByOla = await Invites(db).GetAsync(token, OlaId);
         Assert.Equal(["Kari"], seenByOla!.CancelledNames);
         Assert.False(seenByOla.ViewerCancelled);

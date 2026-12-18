@@ -626,6 +626,7 @@ public class BookingService(
         // The customer's optional reason goes to the business in the e-mail and the bell
         var note = ShortNote(message);
         await emails.SendCancelledByCustomerAsync(booking, note, CancellationToken.None);
+        await emails.SendCancelReceiptAsync(booking, 1, CancellationToken.None);
         await notifier.NotifyAsync(booking, toBusiness: true,
             $"{booking.CustomerName} har avbestilt timen {OsloTime.Format(booking.StartUtc)}" +
             (note is null ? "" : $": {note}"),

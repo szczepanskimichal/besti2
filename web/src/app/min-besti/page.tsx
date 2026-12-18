@@ -186,7 +186,11 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
                             ) : (
                                 <li key={booking.id} id={`time-${booking.id}`} className={mine.card}>
                                     <div className={mine.besideStamp}>
-                                        <p className={mine.date}>{formatDate(booking.startUtc)}</p>
+                                        {/* A course over several days: first and last day, the time is the same each day */}
+                                        <p className={mine.date}>
+                                            {formatDate(booking.startUtc)}
+                                            {!sameDay(booking.startUtc, booking.endUtc) && ` – ${formatDate(booking.endUtc)}`}
+                                        </p>
                                         <div className={mine.timeRow}>
                                             <span className={mine.time}>{formatTime(booking.startUtc)}–{formatTime(booking.endUtc)}</span>
                                             <Countdown startUtc={booking.startUtc}/>
