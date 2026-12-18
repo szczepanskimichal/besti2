@@ -64,7 +64,7 @@
 
 /* The bottom bar: dark glass with a lilac top line, centred and never wider than the page */
 .barSpace {
-    height: 84px;
+    height: 112px;
 }
 
 .bar {
@@ -74,14 +74,28 @@
     left: 0;
     z-index: 40;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 14px;
-    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    gap: 6px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
     border-top: 1.5px solid rgba(201, 191, 255, 0.6);
     background: rgba(8, 10, 26, 0.88);
     backdrop-filter: var(--glass-blur);
     box-shadow: 0 -6px 20px rgba(150, 128, 255, 0.18);
+}
+
+.barMain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.barLink {
+    color: #d9d2ff;
+    font: 600 0.875rem var(--font-small);
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .barText {
@@ -95,9 +109,23 @@
     white-space: nowrap;
 }
 
-/* Very narrow phones: only the button */
-@media (max-width: 359px) {
-    .barText {
+/* Phones: only the button, the page above already says what it is */
+@media (max-width: 480px) {
+    .barMain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.barLink {
+    color: #d9d2ff;
+    font: 600 0.875rem var(--font-small);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.barText {
         display: none;
     }
 }

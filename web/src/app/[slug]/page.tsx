@@ -140,7 +140,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         <main className={styles.main}>
             {!business.isDemo && <JsonLd data={businessJsonLd(business, reviews)}/>}
             <NextLink href="/" className={styles.back}>← Tilbake til alle bedrifter</NextLink>
-            {business.isDemo && <DemoBanner/>}
+            {business.isDemo && <DemoBanner slug={business.slug}/>}
             {tipsFrom && (
                 <p className={styles.tipsBanner} role="status">
                     <CrystalIcon name="hjerte"/>
@@ -395,7 +395,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                     </NextLink>
                 </p>
             )}
-            {business.isDemo && <DemoBar/>}
+            {business.isDemo && <DemoBar slug={business.slug}/>}
         </main>
     );
 }

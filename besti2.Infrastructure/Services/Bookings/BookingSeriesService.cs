@@ -239,6 +239,7 @@ public class BookingSeriesService(
         {
             var note = cancelled.Count == 1 ? null : $"Avbestilte den faste timen: {cancelled.Count} timer";
             await emails.SendCancelledByCustomerAsync(cancelled[0], note, CancellationToken.None);
+            await emails.SendCancelReceiptAsync(cancelled[0], cancelled.Count, CancellationToken.None);
             await notifier.NotifyAsync(cancelled[0], toBusiness: true,
                 $"{cancelled[0].CustomerName} har avbestilt den faste timen ({cancelled.Count} timer fra " +
                 $"{OsloTime.Format(cancelled[0].StartUtc)})",
