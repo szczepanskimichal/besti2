@@ -77,10 +77,14 @@ public class CustomerCancelTests
         var outcome = await service.CancelByCustomerAsync(created.Booking!.Id, "kunde-1");
         Assert.Equal(UpdateBookingStatusOutcome.Updated, outcome);
         Assert.Equal(BookingStatus.Avlyst, (await db.Bookings.SingleAsync()).Status);
-        // "Bestilling mottatt" to the customer, "Ny bestilling" and then the cancellation to the business
-        Assert.Equal(3, email.Sent.Count);
-        Assert.StartsWith("Avbestilling", email.Sent[^1].Subject);
-        Assert.Equal("eier@klippogstil.example", email.Sent[^1].To);
+        // "Bestilling mottatt" to the customer, "Ny bestilling", the cancellation to the business and a receipt
+        Assert.Equal(4, email.Sent.Count);
+        Assert.StartsWith("Avbestilling", email.Sent[^2].Subject);
+        Assert.Equal("eier@klippogstil.example", email.Sent[^2].To);
+        var receipt = email.Sent[^1];
+        Assert.Equal((await db.Bookings.SingleAsync()).CustomerEmail, receipt.To);
+        Assert.StartsWith("Avbestilt: Herreklipp", receipt.Subject);
+        Assert.Contains("Du har avbestilt timen din hos Klipp & Stil Frisør", receipt.Body);
     }
 
     // check if the customer's reason reaches the business in the e-mail and the bell
@@ -100,7 +104,7 @@ public class CustomerCancelTests
 
         await service.CancelByCustomerAsync(created.Booking!.Id, "kunde-1", "  Jeg er syk.  ");
 
-        Assert.Contains("Melding fra kunden: Jeg er syk.\n", email.Sent[^1].Body);
+        Assert.Contains(email.Sent, m => m.Body.Contains("Melding fra kunden: Jeg er syk.\n"));
         var bell = await db.Notifications.SingleAsync(n => n.BusinessId == KlippOgStil && n.Text.Contains("avbestilt"));
         Assert.EndsWith(": Jeg er syk.", bell.Text);
     }

@@ -279,6 +279,40 @@ public class BookingEmails(
         }
     }
 
+    // A receipt to the customer who cancelled, so they know it went through (and how to book again).
+    // visits > 1: a whole "Fast time" series was cancelled, the first visit is the one given
+    public async Task SendCancelReceiptAsync(Booking booking, int visits, CancellationToken cancellationToken)
+    {
+        if (booking.CustomerEmail.Length == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var service = await dbContext.Services.AsNoTracking()
+                .FirstAsync(s => s.Id == booking.ServiceId, cancellationToken);
+            var business = await dbContext.Businesses.AsNoTracking()
+                .FirstAsync(b => b.Id == service.BusinessId, cancellationToken);
+            var when = OsloTime.FormatVisit(booking.StartUtc, booking.EndUtc, booking.CourseDateId != null);
+            var body =
+                $"Hei {booking.CustomerName}!\n\n" +
+                (visits > 1
+                    ? $"Du har avbestilt den faste timen din hos {business.Name} ({visits} timer).\n\n"
+                    : $"Du har avbestilt timen din hos {business.Name}.\n\n") +
+                $"Tjeneste: {service.Name}\n" +
+                $"Tid: {when}" + (visits > 1 ? " (den første)" : "") + "\n\n" +
+                $"Vil du bestille en ny tid? {webBaseUrl}/{business.Slug}\n\n" +
+                "Hilsen BESTI";
+            await emailService.SendAsync(booking.CustomerEmail, $"Avbestilt: {service.Name} hos {business.Name}",
+                body, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not send cancel receipt for booking {BookingId}", booking.Id);
+        }
+    }
+
     // BESTI sammen: someone in the group cancelled, to each of the others (their own visit stays booked)
     public async Task SendGroupMemberCancelledAsync(Booking booking, string whoCancelled,
         CancellationToken cancellationToken)
