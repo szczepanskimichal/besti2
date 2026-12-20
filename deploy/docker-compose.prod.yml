@@ -32,6 +32,8 @@ services:
       # "Fortsett med Google" (from /opt/besti/.env; empty = the button is hidden)
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # Android app in Google Play: key fingerprints for /.well-known/assetlinks.json (from Play Console, comma separated)
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
     depends_on:
       - api
     networks: [besti]
