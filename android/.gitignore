@@ -1,0 +1,9 @@
+# Bubblewrap regenerates the Android project from twa-manifest.json, so only the settings are kept in git
+*
+!.gitignore
+!twa-manifest.json
+!README.md
+!create-upload-key.sh
+# Never commit the signing key
+*.keystore
+*.jks
