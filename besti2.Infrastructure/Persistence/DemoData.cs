@@ -43,7 +43,7 @@ public static class DemoData
     }
 
     // BESTI's own example pages for businesses: one per kind of business we talk to (salon, car, cleaning, PT, dog
-    // groomer, tattoo, driving school, photographer, craftsman, gardener), with services, staff, opening hours and free times. Not in the search or the sitemap, and every
+    // groomer, tattoo, driving school, photographer, craftsman, gardener, courses, vet), with services, staff, opening hours and free times. Not in the search or the sitemap, and every
     // booking, group invite and waitlist is refused there
     public const string ShowcaseSlug = "besti-demo-studio";
 
@@ -295,6 +295,27 @@ public static class DemoData
             // Monday to Friday 09–21 (evening courses)
             [..Weekdays(new TimeOnly(9, 0), new TimeOnly(21, 0), new TimeOnly(21, 0), lunch: false)],
             "kurs-", 6),
+
+        new("besti-demo-dyrlege", "BESTI Demo Dyreklinikk", "000000011", BusinessCategory.Dyrlege,
+            Example + "konsultasjon, vaksinering, helsesjekk og hjemmebesøk med klare priser, og dyreeierne " +
+            "booker selv en ledig tid, også til hjemmebesøk med adresse. Her kan du ikke bestille.",
+            "2317", "Hamar", null, null,
+            [
+                NewService("Konsultasjon", "Undersøkelse og samtale om det du lurer på, hund eller katt", 30, 690m),
+                NewService("Vaksinering hund", "Årlig vaksine med kort helsesjekk og oppdatert vaksinekort", 20, 790m),
+                NewService("Vaksinering katt", "Vaksine med kort helsesjekk og oppdatert vaksinekort", 20, 690m),
+                NewService("Valpekontroll", "Første besøk: helsesjekk, ormekur og råd om fôr og stell", 30, 890m),
+                NewService("Kloklipp", "Rask kloklipp for hund, katt eller kanin", 15, 250m),
+                NewService("Hjemmebesøk", "Dyrlegen kommer hjem til deg, fint for engstelige eller eldre dyr. Tillegg for behandling",
+                    60, 1490m, atCustomer: true),
+            ],
+            [("Silje", "Nygård"), ("Henrik", "Berge")],
+            // Monday to Friday 08–16 (Thursday until 19), Saturday 10–14
+            [
+                ..Weekdays(new TimeOnly(8, 0), new TimeOnly(16, 0), new TimeOnly(19, 0), lunch: false),
+                Day(DayOfWeek.Saturday, new TimeOnly(10, 0), new TimeOnly(14, 0)),
+            ],
+            "dyrlege-", 6),
     ];
 
     // Safe to run on every start: creates each example page that is missing (by its address) and never changes one

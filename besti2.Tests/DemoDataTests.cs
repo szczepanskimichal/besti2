@@ -60,11 +60,11 @@ public class DemoDataTests
     {
         await using var db = await CreateSeededDbAsync();
 
-        Assert.Equal(11, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
+        Assert.Equal(12, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
         Assert.Equal(0, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
 
-        Assert.Equal(11, await db.Businesses.CountAsync(b => b.IsDemo));
-        Assert.Equal(11, await db.Businesses.Where(b => b.IsDemo).Select(b => b.OrgNumber).Distinct().CountAsync());
+        Assert.Equal(12, await db.Businesses.CountAsync(b => b.IsDemo));
+        Assert.Equal(12, await db.Businesses.Where(b => b.IsDemo).Select(b => b.OrgNumber).Distinct().CountAsync());
         var showcase = await db.Businesses.SingleAsync(b => b.Slug == DemoData.ShowcaseSlug);
         Assert.Equal(DemoData.ShowcaseSlug, showcase.Slug);
         Assert.False(showcase.IsHidden);
@@ -89,10 +89,10 @@ public class DemoDataTests
         await db.SaveChangesAsync();
         var salonId = (await db.Businesses.SingleAsync(b => b.IsDemo)).Id;
 
-        Assert.Equal(10, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
+        Assert.Equal(11, await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow));
 
         Assert.Equal(salonId, (await db.Businesses.SingleAsync(b => b.Slug == DemoData.ShowcaseSlug)).Id);
-        Assert.Equal(11, await db.Businesses.CountAsync(b => b.IsDemo));
+        Assert.Equal(12, await db.Businesses.CountAsync(b => b.IsDemo));
     }
 
     // check if every example page gets its logo and photos once (they are built into the program)
@@ -103,11 +103,11 @@ public class DemoDataTests
         await DemoData.EnsureShowcaseAsync(db, DateTime.UtcNow);
         var images = new BusinessImageService(db, new FakeImageStorage());
 
-        // a logo and six photos for each of the ten pages
-        Assert.Equal(77, await DemoData.EnsureShowcaseImagesAsync(db, images));
+        // a logo and six photos for each of the twelve pages
+        Assert.Equal(84, await DemoData.EnsureShowcaseImagesAsync(db, images));
         Assert.Equal(0, await DemoData.EnsureShowcaseImagesAsync(db, images));
 
-        Assert.Equal(11, await db.BusinessImages.CountAsync(i => i.Kind == ImageKind.Logo));
+        Assert.Equal(12, await db.BusinessImages.CountAsync(i => i.Kind == ImageKind.Logo));
         var showcase = await db.Businesses.SingleAsync(b => b.Slug == DemoData.ShowcaseSlug);
         Assert.Equal(6, await db.BusinessImages.CountAsync(i => i.BusinessId == showcase.Id && i.Kind == ImageKind.Galleri));
         Assert.Equal(1, await db.BusinessImages.CountAsync(i => i.BusinessId == showcase.Id && i.Kind == ImageKind.Logo));
