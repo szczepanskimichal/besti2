@@ -37,6 +37,11 @@ export default async function Header() {
                     <span className={styles.logoWord}>BESTI</span>
                 </NextLink>
                 <nav className={styles.nav}>
+                    {/* The crystal magnifier: one tap from any page to the search card on the home page */}
+                    <NextLink href="/#sok" className={styles.searchLink} aria-label="Søk etter BESTI-time" title="Søk">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- small icon, next/image not needed */}
+                        <img src="/ikoner/lupe.svg" alt="" width={30} height={30} className={styles.searchIcon}/>
+                    </NextLink>
                     {me ? (
                         <>
                             {/* Computer: links in a row. Phone: the same links behind the ☰ button */}

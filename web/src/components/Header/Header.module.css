@@ -54,6 +54,31 @@
     gap: 8px;
 }
 
+/* The magnifier in the header: same size as the bell, so the two sit evenly side by side */
+.searchLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 12px;
+    text-decoration: none;
+}
+
+.searchIcon {
+    display: block;
+    width: 30px;
+    height: 30px;
+    filter: drop-shadow(0 0 6px rgba(114, 242, 207, 0.35));
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.searchLink:hover .searchIcon,
+.searchLink:focus-visible .searchIcon {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 9px rgba(114, 242, 207, 0.6));
+}
+
 .navLink {
     display: inline-flex;
     align-items: center;
@@ -191,6 +216,15 @@
 
     .nav {
         gap: 4px;
+    }
+
+    .searchLink {
+        min-width: 28px;
+    }
+
+    .searchIcon {
+        width: 24px;
+        height: 24px;
     }
 
     .ctaLink,
