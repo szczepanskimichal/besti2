@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
+import GoogleButton from "@/components/GoogleButton/GoogleButton";
 import { getReferrer } from "@/lib/api";
 import RegisterBusinessForm from "./RegisterBusinessForm";
+import HelpBox from "./HelpBox";
+import { registerAction } from "./actions";
 import { DEMO_PAGES } from "@/lib/demoPages";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
     title: "Registrer bedriften din",
     alternates: { canonical: "/registrer-bedrift" },
-    description: "Få kundene dine til å bestille time på nett.",
+    description: "Få kundene dine til å bestille time på nett. Gratis, tar 2 minutter.",
 };
 
 type RegisterBusinessProps = {
@@ -20,10 +23,13 @@ export default async function RegisterBusinessPage({ searchParams }: RegisterBus
     // "Anbefal BESTI": ?verv=CODE from a colleague's link; only a code that belongs to an open business is kept
     const { verv } = await searchParams;
     const referrer = verv ? await getReferrer(verv) : null;
+    const referralCode = referrer ? verv!.trim().toUpperCase() : undefined;
+    // The colleague's code survives the trip to Google and back
+    const afterGoogle = `/registrer-bedrift/fullfor${referralCode ? `?verv=${encodeURIComponent(referralCode)}` : ""}`;
     return (
         <main className={styles.main}>
             <h1 className={styles.title}>Registrer bedriften din</h1>
-            <p className={styles.lead}>Få kundene dine til å bestille time på nett.</p>
+            <p className={styles.lead}>Gratis, og det tar 2 minutter.</p>
             <p className={styles.glad}>
                 <CrystalIcon name="stjerne"/>
                 {referrer ? `${referrer} anbefalte BESTI. Vi gleder oss til å ha dere med!` : "Vi gleder oss til å ha deg med i BESTI!"}
@@ -32,11 +38,14 @@ export default async function RegisterBusinessPage({ searchParams }: RegisterBus
             <p className={styles.demo}>
                 Vil du se hvordan det ser ut først? Se en eksempelside:{" "}
                 {DEMO_PAGES.map((demo, i) => (
-                    <span key={demo.slug}>{i > 0 && ", "}<NextLink href={`/${demo.slug}`}>{demo.label}</NextLink></span>
+                    <span key={demo.slug}>{i > 0 && ", "}<NextLink href={`/${demo.slug}`} data-umami-event="reg-demo"
+                                                                   data-umami-event-bransje={demo.label}>{demo.label}</NextLink></span>
                 ))}
                 {" "}eller <NextLink href="/for-bedrifter">les hva dere får</NextLink>.
             </p>
-            <RegisterBusinessForm referralCode={referrer ? verv!.trim().toUpperCase() : undefined}/>
+            <GoogleButton next={afterGoogle} business event="reg-google"/>
+            <RegisterBusinessForm action={registerAction} withLogin method="epost" referralCode={referralCode}/>
+            <HelpBox/>
         </main>
     );
 }

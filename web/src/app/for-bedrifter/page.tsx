@@ -14,6 +14,12 @@ export const metadata: Metadata = {
 
 // Every promise on this page must be true in the code and in the terms (vilkår). No prices and no names of
 // other booking systems here: when prices come, the terms say how businesses are told first
+// "Skriv til oss": a question to post@ (no phone number, everything goes through e-mail)
+const QUESTION_MAIL = `mailto:post@bestiapp.no?${new URLSearchParams({
+    subject: "Spørsmål om BESTI",
+    body: "Hei!\n\nBedrift:\nSpørsmål:\n",
+}).toString().replace(/\+/g, "%20")}`;
+
 // code = "Anbefal BESTI": the colleague's code goes with the mail, so we can link the two when we set it up
 function priceListMail(code: string | null) {
     return `mailto:post@bestiapp.no?${new URLSearchParams({
@@ -86,7 +92,8 @@ const FAQ: { q: string; a: ReactNode }[] = [
         q: "Hva ser kundene?",
         a: <>En side med navn, bilder, tjenester, priser, ansatte, åpningstider og vurderinger, og ledige tider rett
             under. Se eksempler: {DEMO_PAGES.map((demo, i) => (
-                <span key={demo.slug}>{i > 0 && ", "}<Link href={`/${demo.slug}`}>{demo.label}</Link></span>
+                <span key={demo.slug}>{i > 0 && ", "}<Link href={`/${demo.slug}`} data-umami-event="fb-demo"
+                    data-umami-event-bransje={demo.label} data-umami-event-plass="faq">{demo.label}</Link></span>
             ))}.</>,
     },
 ];
@@ -124,15 +131,17 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
                         <li>Ingen bindingstid</li>
                     </ul>
                     <div className={styles.ctas}>
-                        <Link href={register} className={styles.primary}>Registrer bedriften gratis</Link>
-                        <a href="#vi-setter-opp" className={styles.secondary}>Vi setter opp alt for dere</a>
+                        <Link href={register} className={styles.primary} data-umami-event="fb-registrer"
+                              data-umami-event-plass="topp">Registrer bedriften gratis</Link>
+                        <a href="#vi-setter-opp" className={styles.secondary} data-umami-event="fb-vi-setter-opp">Vi setter opp alt for dere</a>
                     </div>
                     {/* One example page per kind of business, so everyone sees a page like their own */}
                     <div className={styles.demoLink}>
                         <p>Vil du se hvordan det ser ut? Se en eksempelside:</p>
                         <ul className={styles.demoPages}>
                             {DEMO_PAGES.map((demo) => (
-                                <li key={demo.slug}><Link href={`/${demo.slug}`}>{demo.label} →</Link></li>
+                                <li key={demo.slug}><Link href={`/${demo.slug}`} data-umami-event="fb-demo" data-umami-event-bransje={demo.label}
+                                                         data-umami-event-plass="topp">{demo.label} →</Link></li>
                             ))}
                         </ul>
                     </div>
@@ -170,8 +179,9 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
                     </li>
                 </ol>
                 <div className={styles.ctas}>
-                    <a href={mail} className={styles.primary}>Send prislisten på e-post</a>
-                    <a href={INSTAGRAM} className={styles.secondary} target="_blank" rel="noopener noreferrer">
+                    <a href={mail} className={styles.primary} data-umami-event="fb-prisliste" data-umami-event-plass="midt">Send prislisten på e-post</a>
+                    <a href={INSTAGRAM} className={styles.secondary} target="_blank" rel="noopener noreferrer"
+                       data-umami-event="fb-instagram">
                         Send på Instagram
                     </a>
                 </div>
@@ -258,9 +268,15 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
                 <h2 className={styles.h2}>Klare til å prøve?</h2>
                 <p className={styles.sectionLead}>Registrer dere på et par minutter, eller send oss prislisten.</p>
                 <div className={styles.ctas}>
-                    <Link href={register} className={styles.primary}>Registrer bedriften gratis</Link>
-                    <a href={mail} className={styles.secondary}>Send oss prislisten</a>
+                    <Link href={register} className={styles.primary} data-umami-event="fb-registrer"
+                          data-umami-event-plass="bunn">Registrer bedriften gratis</Link>
+                    <a href={mail} className={styles.secondary} data-umami-event="fb-prisliste"
+                       data-umami-event-plass="bunn">Send oss prislisten</a>
                 </div>
+                <p className={styles.ask}>
+                    Lurer dere på noe? <a href={QUESTION_MAIL} data-umami-event="fb-skriv-til-oss">Skriv til oss</a>,
+                    så svarer vi samme dag.
+                </p>
             </section>
         </main>
     );
