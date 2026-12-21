@@ -37,7 +37,7 @@ export default async function PanelMessagesPage({ params }: { params: Promise<{ 
                 {formatDate(chat.startUtc)} kl. {formatTime(chat.startUtc)}
             </p>
             <p className={styles.hint}>Bare dere og {firstName} ser disse meldingene.</p>
-            <BookingChat chat={chat} otherName={firstName} action={sendPanelMessageAction}/>
+            <BookingChat chat={chat} otherName={firstName} action={sendPanelMessageAction} side="panel"/>
         </main>
     );
 }

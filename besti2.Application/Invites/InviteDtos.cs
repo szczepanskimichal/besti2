@@ -97,7 +97,11 @@ public record InviteDto(
     IReadOnlyList<InviteChatLineDto>? Chat = null, // null = the viewer may not read the chat
     IReadOnlyList<FriendMessageDto>? FriendMessages = null, // only for the inviter
     IReadOnlyList<string>? CancelledNames = null,
-    bool ViewerCancelled = false);
+    bool ViewerCancelled = false,
+    IReadOnlyList<BlockedPersonDto>? Blocked = null); // people in this chat the viewer blocked
+
+// "Blokker" in the BESTI-chat: Id is the block (for "Opphev"), Name the first name
+public record BlockedPersonDto(Guid Id, string Name);
 
 // One invitation in Min Besti (sent by me, or one I joined)
 public record CustomerInviteDto(

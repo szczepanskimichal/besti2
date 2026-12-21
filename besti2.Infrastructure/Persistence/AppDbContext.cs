@@ -67,6 +67,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<FriendTip> FriendTips { get; set; } = null!;
     public DbSet<BookingSeries> BookingSeries { get; set; } = null!;
     public DbSet<Feedback> Feedbacks { get; set; } = null!;
+    public DbSet<ContentReport> ContentReports { get; set; } = null!;
+    public DbSet<UserBlock> UserBlocks { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -569,6 +571,29 @@ public class AppDbContext : IdentityDbContext<AppUser>
             e.HasOne(x => x.Business).WithMany()
                 .HasForeignKey(x => x.BusinessId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ContentReport>(e =>
+        {
+            e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.ReporterUserId).IsRequired().HasMaxLength(450);
+            e.Property(x => x.ReporterEmail).IsRequired().HasMaxLength(256);
+            e.Property(x => x.AuthorUserId).HasMaxLength(450);
+            e.Property(x => x.AuthorLabel).IsRequired().HasMaxLength(300);
+            e.Property(x => x.Reason).IsRequired().HasMaxLength(30);
+            e.Property(x => x.Details).HasMaxLength(500);
+            e.Property(x => x.ContentText).IsRequired().HasMaxLength(2000);
+            e.HasIndex(x => new { x.ReporterUserId, x.CreatedUtc });
+            e.HasIndex(x => new { x.Kind, x.TargetId });
+            e.HasIndex(x => x.HandledUtc);
+        });
+
+        modelBuilder.Entity<UserBlock>(e =>
+        {
+            e.Property(x => x.BlockerUserId).IsRequired().HasMaxLength(450);
+            e.Property(x => x.BlockedUserId).IsRequired().HasMaxLength(450);
+            e.HasIndex(x => new { x.BlockerUserId, x.BlockedUserId }).IsUnique();
+            e.HasIndex(x => x.BlockedUserId);
         });
 
         modelBuilder.Entity<BookingSeries>(e =>

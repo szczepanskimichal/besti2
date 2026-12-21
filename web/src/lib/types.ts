@@ -275,6 +275,7 @@ export type Invite = {
     chat?: { id: string; name: string; text: string; mine: boolean; canDelete: boolean; time: string; reactions: ChatReaction[] }[] | null;
     cancelledNames?: string[] | null; // first names of the others who booked and then cancelled
     viewerCancelled?: boolean; // the visitor booked and then cancelled
+    blocked?: { id: string; name: string }[] | null; // people in this chat the visitor blocked ("Blokker")
 };
 
 // Crystal reactions on a BESTI-chat message, in the house style instead of emoji
@@ -734,3 +735,14 @@ export type Referral = {
     waiting: number;
     freeMonths: number;
 };
+
+// "Rapporter": what can be reported and why (the same keys as ReportRules in the API)
+export type ReportKind = "vurdering" | "melding" | "sammen";
+export const REPORT_REASONS: { key: string; label: string }[] = [
+    { key: "trakassering", label: "Trakassering eller hets" },
+    { key: "upassende", label: "Upassende eller seksuelt innhold" },
+    { key: "spam", label: "Spam eller svindel" },
+    { key: "personopplysninger", label: "Deler personopplysninger" },
+    { key: "falsk", label: "Falsk eller misvisende" },
+    { key: "annet", label: "Annet" },
+];

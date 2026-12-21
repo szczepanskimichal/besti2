@@ -4,6 +4,7 @@ import type { BookingChat as Chat } from "@/lib/types";
 import type { FormState } from "@/lib/formState";
 import { MaxSendBytes, shrinkImage } from "@/app/panel/profil/LogoUploadForm";
 import LiveRefresh from "./LiveRefresh";
+import ReportButton from "@/components/Report/ReportButton";
 import styles from "./BookingChat.module.css";
 
 const TIME = new Intl.DateTimeFormat("nb-NO", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Oslo" });
@@ -19,10 +20,12 @@ function when(iso: string): string {
 // "Meldinger" on one visit, the same for the customer and the business: own messages aurora green on the
 // right, the other side BESTI blue on the left (like the BESTI-chat). Ready lines send with one tap,
 // one photo per message (shrunk in the browser first)
-export default function BookingChat({ chat, otherName, action }: {
+export default function BookingChat({ chat, otherName, action, side = "me" }: {
     chat: Chat;
     otherName: string;
     action: (previous: FormState, formData: FormData) => Promise<FormState>;
+    // Who is looking: the customer (Min BESTI) or the business (panel), for "Rapporter"
+    side?: "me" | "panel";
 }) {
     const formRef = useRef<HTMLFormElement>(null);
     const listRef = useRef<HTMLUListElement>(null);
@@ -95,6 +98,7 @@ export default function BookingChat({ chat, otherName, action }: {
                                     {m === lastMine && m.read && " · Sett"}
                                 </span>
                             </div>
+                            {!m.mine && <ReportButton kind="melding" targetId={m.id} side={side} className={styles.report}/>}
                         </li>
                     ))}
                 </ul>

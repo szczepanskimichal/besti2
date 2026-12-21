@@ -18,6 +18,7 @@ import VerifiedBadge from "@/components/VerifiedBadge/VerifiedBadge";
 import FavoriteButton from "./FavoriteButton";
 import ShareButton from "@/components/ShareButton/ShareButton";
 import HelpfulButton from "./HelpfulButton";
+import ReportButton from "@/components/Report/ReportButton";
 import StampCard from "@/components/StampCard/StampCard";
 import TipsShare from "@/components/TipsShare/TipsShare";
 
@@ -303,8 +304,18 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                                             </p>
                                         )}
                                         {!me?.isBusiness && (
-                                            <HelpfulButton reviewId={review.id} slug={business.slug} count={review.helpful}
-                                                           marked={review.markedHelpful} loggedIn={customer !== null}/>
+                                            <div className={styles.reviewActions}>
+                                                <HelpfulButton reviewId={review.id} slug={business.slug} count={review.helpful}
+                                                               marked={review.markedHelpful} loggedIn={customer !== null}/>
+                                                {customer !== null ? (
+                                                    <ReportButton kind="vurdering" targetId={review.id}/>
+                                                ) : (
+                                                    <NextLink href={`/logg-inn?neste=${encodeURIComponent(`/${business.slug}#vurderinger`)}`}
+                                                              className={styles.reportLink}>
+                                                        Rapporter
+                                                    </NextLink>
+                                                )}
+                                            </div>
                                         )}
                                     </li>
                                 ))}

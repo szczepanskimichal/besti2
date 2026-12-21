@@ -48,6 +48,35 @@ export async function setFeedbackHandled(token: string, id: string, handled: boo
         { method: "POST", token }));
 }
 
+// "Rapporter" from customers and businesses
+export type AdminReport = {
+    id: string;
+    kind: string;
+    reason: string;
+    details: string | null;
+    contentText: string;
+    authorLabel: string;
+    reporterEmail: string;
+    businessName: string | null;
+    link: string | null;
+    createdUtc: string;
+    handledUtc: string | null;
+    contentRemovedUtc: string | null;
+};
+
+export function getAdminReports(token: string): Promise<AdminReport[] | null> {
+    return adminGet("/api/admin/rapporter", token);
+}
+
+export async function setReportHandled(token: string, id: string, handled: boolean): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/admin/rapporter/${encodeURIComponent(id)}/behandlet${handled ? "" : "?angre=true"}`,
+        { method: "POST", token }));
+}
+
+export async function removeReportedContent(token: string, id: string): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/admin/rapporter/${encodeURIComponent(id)}/fjern`, { method: "POST", token }));
+}
+
 export function getAdminReviews(token: string): Promise<AdminReview[] | null> {
     return adminGet("/api/admin/reviews", token);
 }
