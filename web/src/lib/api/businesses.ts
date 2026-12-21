@@ -120,6 +120,11 @@ export async function registerBusiness(input: Record<string, string | boolean>):
     return toResult(await apiFetch("/api/businesses/register", { method: "POST", body: input, forwardIp: true }));
 }
 
+// After "Fortsett med Google": the business goes on the logged-in account (no e-mail or password in the form)
+export async function registerBusinessForMe(token: string, input: Record<string, string | boolean>): Promise<ApiResult> {
+    return toResult(await apiFetch("/api/me/business", { method: "POST", token, body: input, forwardIp: true }));
+}
+
 // "Hent fra Brønnøysund": name and address of an active business in Enhetsregisteret
 export type RegistryBusiness = { name: string | null; address: string | null; postalCode: string | null; city: string | null };
 

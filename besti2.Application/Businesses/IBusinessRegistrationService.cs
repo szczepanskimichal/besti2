@@ -5,6 +5,11 @@ public interface IBusinessRegistrationService
     Task<RegisterBusinessResult> RegisterAsync(RegisterBusinessRequest request,
         CancellationToken cancellationToken = default);
 
+    // "Fortsett med Google": adds the business to the logged-in account (Email and Password in the request are
+    // not used) and asks BESTI for approval at once
+    Task<RegisterBusinessResult> RegisterForAccountAsync(string userId, RegisterBusinessRequest request,
+        CancellationToken cancellationToken = default);
+
     Task ShowBusinessOfOwnerAsync(string userId, CancellationToken cancellationToken = default);
 
     // The approval link BESTI gets by e-mail: null when the link is wrong

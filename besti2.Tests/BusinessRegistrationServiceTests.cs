@@ -445,4 +445,50 @@ public class BusinessRegistrationServiceTests
         var business = await db.Businesses.SingleAsync(b => b.OrgNumber == "912345688");
         Assert.Null(business.Email);
     }
+
+    // "Fortsett med Google": a confirmed account without bookings gets the business and goes straight to approval
+    [Fact]
+    public async Task RegisterForAccountAsync_GoogleAccount_GetsBusinessAndWaitsForApproval()
+    {
+        var (service, db, users) = CreateService();
+        var user = new AppUser { UserName = "eier@gmail.example", Email = "eier@gmail.example", EmailConfirmed = true };
+        Assert.True((await users.CreateAsync(user)).Succeeded);
+
+        var result = await service.RegisterForAccountAsync(user.Id, TestFrisor() with { Email = "", Password = "" });
+
+        Assert.True(result.Success);
+        var business = await db.Businesses.SingleAsync(b => b.OrgNumber == "912345688");
+        Assert.Equal(business.Id, (await users.FindByIdAsync(user.Id))!.BusinessId);
+        Assert.True(business.IsHidden);
+        Assert.NotNull(business.ApprovalTokenHash);
+        Assert.Single(db.Employees.Where(e => e.BusinessId == business.Id));
+        Assert.Equal(5, db.OpeningHours.Count(h => h.BusinessId == business.Id));
+
+        // A second business on the same account is refused
+        var again = await service.RegisterForAccountAsync(user.Id, TestFrisor() with { OrgNumber = "974760673" });
+        Assert.False(again.Success);
+    }
+
+    // check if a customer account with bookings, or an unconfirmed one, cannot become a business account
+    [Fact]
+    public async Task RegisterForAccountAsync_UsedOrUnconfirmedAccount_Fails()
+    {
+        var (service, db, users) = CreateService();
+        var customer = new AppUser { UserName = "kunde@test.example", Email = "kunde@test.example", EmailConfirmed = true };
+        var unconfirmed = new AppUser { UserName = "ny@test.example", Email = "ny@test.example" };
+        await users.CreateAsync(customer);
+        await users.CreateAsync(unconfirmed);
+        db.Bookings.Add(new Booking
+        {
+            Id = Guid.NewGuid(), StartUtc = DateTime.UtcNow, EndUtc = DateTime.UtcNow.AddMinutes(30),
+            CreatedUtc = DateTime.UtcNow, CustomerName = "Kari", CustomerPhone = "+4790000000",
+            CustomerEmail = "kunde@test.example", CustomerUserId = customer.Id, Status = BookingStatus.Bekreftet,
+            ServiceId = Guid.NewGuid(), EmployeeId = Guid.NewGuid()
+        });
+        await db.SaveChangesAsync();
+
+        Assert.False((await service.RegisterForAccountAsync(customer.Id, TestFrisor())).Success);
+        Assert.False((await service.RegisterForAccountAsync(unconfirmed.Id, TestFrisor())).Success);
+        Assert.False(await db.Businesses.AnyAsync(b => b.OrgNumber == "912345688"));
+    }
 }

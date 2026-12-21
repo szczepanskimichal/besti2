@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { privatePage } from "@/lib/site";
 import GoogleButton from "@/components/GoogleButton/GoogleButton";
+import TrackOnce from "@/components/TrackOnce/TrackOnce";
 import LoginForm from "./LoginForm";
 import { GOOGLE_ERROR_COOKIE } from "./google/googleLogin";
 import styles from "./page.module.css";
@@ -21,6 +22,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     return (
         <main className={styles.main}>
             <h1 className={styles.welcome}>Velkommen til BESTI</h1>
+            {registrert && <TrackOnce event="reg-ferdig" data={{ metode: "epost" }}/>}
             {registrert && (
                 <p className={styles.success} role="status">
                     Bedriften er registrert. Sjekk e-posten din og klikk på lenken for å bekrefte, så kan du logge inn.
