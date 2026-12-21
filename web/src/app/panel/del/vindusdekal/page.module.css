@@ -1,0 +1,232 @@
+.main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+}
+
+/* The tools in a dark glass card, like the other panel pages */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 12px;
+    margin-bottom: 24px;
+    padding: 16px 18px 18px;
+    border: 1.5px solid rgba(191, 248, 232, 0.28);
+    border-radius: 22px;
+    background: rgba(5, 17, 24, 0.82);
+    backdrop-filter: var(--glass-blur);
+}
+.toolbarTop {
+    display: flex;
+    flex-basis: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.title {
+    margin: 0;
+    color: #8ff0d6;
+    font: 700 1.75rem/1.2 var(--font-heading);
+    text-shadow: 0 0 12px rgba(143, 240, 214, 0.5);
+}
+.back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1.5px solid rgba(143, 240, 214, 0.55);
+    border-radius: 999px;
+    color: #e6f7f2;
+    font: 600 0.9375rem var(--font-heading);
+    text-decoration: none;
+}
+
+/* Nordlys / Lys: the chosen one lit mint */
+.styles {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1.5px solid rgba(143, 240, 214, 0.42);
+    border-radius: 999px;
+    background: var(--color-input-bg);
+}
+.styles a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    color: #c3dad3;
+    font: 600 0.9375rem var(--font-heading);
+    text-decoration: none;
+}
+.styles a[aria-current="page"] {
+    border-color: #8ff0d6;
+    background: rgba(80, 225, 190, 0.2);
+    color: #e6fff8;
+    box-shadow: 0 0 8px rgba(143, 240, 214, 0.6), 0 0 18px rgba(114, 230, 200, 0.3);
+    text-shadow: 0 0 8px rgba(143, 240, 214, 0.6);
+}
+
+.printButton {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--btn-main-bg);
+    color: var(--color-on-primary);
+    box-shadow: var(--neon-glow);
+    font: 600 1rem var(--font-heading);
+    cursor: pointer;
+}
+.back:focus-visible,
+.styles a:focus-visible,
+.printButton:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+.hint {
+    flex-basis: 100%;
+    margin: 0;
+    color: #a9bdb8;
+    font: 500 0.9375rem/1.5 var(--font-small);
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* The 15 × 15 cm sticker; on screen a square with the same proportions.
+   Sizes are in % of the width or cqw, so the screen preview and the print look the same */
+.sheet {
+    container-type: inline-size;
+    width: 100%;
+    max-width: 150mm;
+    aspect-ratio: 1;
+    margin: 0 auto;
+    padding: 4.5cqw 6cqw 3.5cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background: #fff;
+    color: #06201f;
+    border: 0.6cqw solid #06201f;
+    border-radius: 6cqw;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.logo,
+.initials {
+    width: 11cqw;
+    height: 11cqw;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0d3b3a;
+    color: #e6fff8;
+    font: 700 5.2cqw/1 var(--font-heading);
+}
+.name {
+    margin: 1.6cqw 0 0;
+    font: 700 6.4cqw/1.1 var(--font-heading);
+    overflow-wrap: anywhere;
+}
+.heading {
+    margin: 1cqw 0 0;
+    color: #0f4b57;
+    font: 600 4.4cqw/1.2 var(--font-small);
+}
+/* About 8 cm of code on the printed sticker: scans from 1–1.5 m */
+.qrBox {
+    margin-top: 2cqw;
+    padding: 1.8cqw;
+    border: 0.5cqw solid #06201f;
+    border-radius: 3cqw;
+    background: #fff;
+}
+.qr {
+    display: block;
+    width: 53cqw;
+    height: 53cqw;
+}
+.scan {
+    margin: 2cqw 0 0;
+    font: 600 3.3cqw/1.3 var(--font-small);
+}
+.link {
+    margin: 0.6cqw 0 0;
+    color: #34505a;
+    font: 600 2.9cqw/1.3 var(--font-small);
+    overflow-wrap: anywhere;
+}
+/* BESTI small at the very bottom, like a printer's mark on a flyer */
+.besti {
+    display: flex;
+    align-items: center;
+    gap: 0.8cqw;
+    margin: auto 0 0;
+    color: #4a5a6a;
+    font: 500 2.1cqw/1 var(--font-small);
+}
+.bestiIcon {
+    width: 2.6cqw;
+    height: 2.6cqw;
+}
+
+/* Mørk: BESTI's night sky with aurora, the QR code in a white box */
+.dark {
+    border-color: transparent;
+    background: #04101a url("/bg/plakat-nordlys.jpg") center / cover no-repeat;
+    color: #eef7f4;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+.dark .heading {
+    color: #8ff0d6;
+    text-shadow: 0 0 10px rgba(143, 240, 214, 0.5);
+}
+.dark .qrBox {
+    border-color: #8ff0d6;
+    box-shadow: 0 0 10px rgba(143, 240, 214, 0.6);
+}
+.dark .link,
+.dark .besti {
+    color: #c3dad3;
+}
+
+/* The printed sticker is exactly 15 × 15 cm (its own page size, the poster keeps A5) */
+@page sticker {
+    size: 150mm 150mm;
+    margin: 0;
+}
+
+@media print {
+    .main {
+        max-width: none;
+        padding: 0;
+    }
+    .toolbar {
+        display: none;
+    }
+    .sheet {
+        page: sticker;
+        width: 150mm;
+        max-width: none;
+        height: 150mm;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .dark {
+        border: 0;
+    }
+}
