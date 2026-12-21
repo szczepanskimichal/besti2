@@ -1002,3 +1002,79 @@
 .nowrap {
     white-space: nowrap;
 }
+
+/* "Rapporter" and "Blokker" under the others' lines: quiet links, the question opens right below */
+.chatSafety {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding-left: 6px;
+}
+
+.chatBlock {
+    min-height: 32px;
+    padding: 0.25rem 0;
+    border: none;
+    background: none;
+    color: var(--color-muted);
+    font-family: var(--font-small);
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.chatBlock:hover,
+.chatBlock:focus-visible {
+    color: var(--color-text);
+}
+
+.chatBlockAsk {
+    max-width: 26rem;
+    margin-top: 6px;
+    padding: 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card-base);
+    font-family: var(--font-small);
+    font-size: 0.85rem;
+}
+
+.chatBlockAsk p {
+    margin: 0;
+}
+
+.chatBlockButtons {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+}
+
+.chatBlockYes,
+.chatBlockNo {
+    min-height: 36px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.chatBlockYes {
+    border: 1px solid var(--color-danger);
+    background: none;
+    color: var(--color-danger);
+}
+
+.chatBlockNo {
+    border: 1px solid var(--color-input-border);
+    background: none;
+    color: var(--color-text);
+}
+
+.chatBlocked {
+    margin: 0.5rem 0 0;
+    color: var(--color-muted);
+    font-family: var(--font-small);
+    font-size: 0.8rem;
+}

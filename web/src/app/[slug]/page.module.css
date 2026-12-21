@@ -719,3 +719,22 @@
     margin: 32px 0 0;
     text-align: center;
 }
+
+/* "Nyttig" and "Rapporter" under a review: the report link stays quiet on the right */
+.reviewActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.reportLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--color-muted);
+    font-family: var(--font-small);
+    font-size: 0.8rem;
+    text-underline-offset: 2px;
+}

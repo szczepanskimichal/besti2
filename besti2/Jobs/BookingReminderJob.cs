@@ -1,5 +1,6 @@
 using besti2.Application.Bookings;
 using besti2.Application.Invites;
+using besti2.Application.Reports;
 using besti2.Infrastructure.Services.Email;
 using besti2.Infrastructure.Services;
 
@@ -58,6 +59,10 @@ public class BookingReminderJob(
                 // BESTI-chat: gone 30 days after the visit
                 await scope.ServiceProvider.GetRequiredService<IInviteService>()
                     .DeleteOldChatsAsync(DateTime.UtcNow, stoppingToken);
+
+                // Handled reports hold copies of private messages: gone after 180 days
+                await scope.ServiceProvider.GetRequiredService<IReportService>()
+                    .DeleteOldAsync(DateTime.UtcNow, stoppingToken);
 
                 JobHeartbeats.Ran("Påminnelser", true);
             }

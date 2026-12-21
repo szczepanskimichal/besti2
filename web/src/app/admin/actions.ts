@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createAdminBusiness, decideBusiness, deleteUnclaimedBusiness, hideReview, inviteBusinessOwner, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, showReview, suspendBusiness } from "@/lib/api";
+import { revalidatePath } from "next/cache";
+import { createAdminBusiness, decideBusiness, deleteUnclaimedBusiness, hideReview, inviteBusinessOwner, removeReportedContent, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, setReportHandled, showReview, suspendBusiness } from "@/lib/api";
 import type { FormState } from "@/lib/formState";
 import { getToken } from "@/lib/auth";
 
@@ -61,6 +62,23 @@ export async function feedbackHandledAction(formData: FormData) {
     const id = String(formData.get("id") ?? "");
     await setFeedbackHandled(token, id, formData.get("angre") !== "1");
     redirect(`/admin/tilbakemeldinger#t-${id}`);
+}
+
+// "Rapporter": mark one as handled (or open again), or hide the review / delete the message
+export async function reportHandledAction(formData: FormData) {
+    const token = await adminToken();
+    const id = String(formData.get("id") ?? "");
+    await setReportHandled(token, id, formData.get("angre") !== "1");
+    revalidatePath("/admin/rapporter");
+    redirect(`/admin/rapporter#r-${id}`);
+}
+
+export async function removeReportedAction(formData: FormData) {
+    const token = await adminToken();
+    const id = String(formData.get("id") ?? "");
+    await removeReportedContent(token, id);
+    revalidatePath("/admin/rapporter");
+    redirect(`/admin/rapporter#r-${id}`);
 }
 
 // "Send ny bekreftelseslenke" to a customer who never got the first e-mail

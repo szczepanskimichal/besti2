@@ -15,7 +15,7 @@ export default function PrivacyPage() {
     return (
         <main className={styles.main}>
             <h1>Personvernerklæring</h1>
-            <p className={styles.updated}>Sist oppdatert: 16. desember 2026</p>
+            <p className={styles.updated}>Sist oppdatert: 21. desember 2026</p>
 
             <p className={styles.intro}>
                 Her forklarer vi hvilke personopplysninger BESTI behandler, hvorfor, hvor lenge og hvilke rettigheter
@@ -59,6 +59,15 @@ export default function PrivacyPage() {
                         besøket, som vises på bedriftens side. Ikke last opp bilder der andre personer kan kjennes igjen
                         uten at de har sagt ja. Andre kunder kan markere en vurdering som «Nyttig»: vi lagrer hvem som
                         markerte, men viser bare antallet.</li>
+                    <li><strong>Rapporter og blokkering:</strong> rapporterer du en vurdering eller en melding, lagrer vi
+                        hva du rapporterte, en kopi av teksten, grunnen du valgte, det du eventuelt skrev og hvem du er,
+                        og vi sender det på e-post til BESTI. Den du rapporterer får ikke vite hvem som sendte rapporten.
+                        Blokkerer du noen i BESTI-chatten, lagrer vi hvem du har blokkert, slik at vi kan skjule det
+                        vedkommende skriver for deg. Dette gjør vi for å holde BESTI trygt og fjerne innhold som bryter
+                        vilkårene (berettiget interesse).</li>
+                    <li><strong>«Nær meg»:</strong> trykker du på «Nær meg», spør nettleseren deg om lov til å bruke
+                        posisjonen din. Posisjonen avrundes til omtrent 100 meter, brukes bare til å sortere søket etter
+                        avstand, og blir ikke lagret.</li>
                     <li><strong>Varsler i tjenesten</strong> (bjellen): korte meldinger om dine timer.</li>
                     <li><strong>Varsler på telefonen</strong> (bare hvis du slår det på): en adresse fra nettleserens
                         push-tjeneste og to nøkler, slik at vi kan sende bjellens meldinger til enheten din.</li>
@@ -182,6 +191,9 @@ export default function PrivacyPage() {
                         kontoen.</li>
                     <li><strong>Vurderinger:</strong> 3 år etter timen fjernes navnet ditt, og vurderingen vises som
                         «Tidligere kunde». Stjernene og teksten blir stående, slik at bedriftens snitt forblir riktig.</li>
+                    <li><strong>Rapporter:</strong> slettes 180 dager etter at BESTI har behandlet dem, eller med en
+                        gang når kontoen til den som rapporterte eller den som ble rapportert slettes.
+                        <strong> Blokkering:</strong> til du opphever den eller en av kontoene slettes.</li>
                     <li><strong>Varsler:</strong> til du sletter dem, men aldri lenger enn 7 dager for kunder og 14 dager
                         for bedrifter.</li>
                     <li><strong>Venteliste:</strong> til dagen er over. <strong>Favoritter og «Tid for ny time?»:</strong>

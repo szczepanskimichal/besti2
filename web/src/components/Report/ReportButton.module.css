@@ -1,0 +1,137 @@
+/* "Rapporter": a quiet link, the form opens right under it */
+.link {
+    background: none;
+    border: none;
+    padding: 0.25rem 0;
+    color: var(--color-muted);
+    font-family: var(--font-small);
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    min-height: 32px;
+}
+
+.link:hover,
+.link:focus-visible {
+    color: var(--color-text);
+}
+
+.box {
+    margin-top: 0.5rem;
+    padding: 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card-base);
+    font-family: var(--font-small);
+    text-align: left;
+    color: var(--color-text);
+    max-width: 26rem;
+}
+
+.title {
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.reason {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--color-input-border);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    min-height: 32px;
+}
+
+.reason input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.reason:has(input:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.picked {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+}
+
+.details {
+    width: 100%;
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--color-input-border);
+    border-radius: 10px;
+    background: var(--color-input-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.85rem;
+    resize: vertical;
+}
+
+.buttons {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+}
+
+.send,
+.cancel {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 36px;
+}
+
+.send {
+    border: none;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.send:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.cancel {
+    border: 1px solid var(--color-input-border);
+    background: none;
+    color: var(--color-text);
+}
+
+.error {
+    margin: 0.5rem 0 0;
+    color: var(--color-danger);
+    font-size: 0.85rem;
+}
+
+.note {
+    margin: 0.6rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+}
+
+.thanks {
+    margin: 0.25rem 0 0;
+    color: var(--color-success);
+    font-family: var(--font-small);
+    font-size: 0.8rem;
+}

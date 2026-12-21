@@ -232,6 +232,7 @@ app.MapStaffEndpoints();
 app.MapOwnerInviteEndpoints();
 app.MapOfferEndpoints();
 app.MapBookingChatEndpoints();
+app.MapReportEndpoints();
 app.MapPanelEndpoints();
 app.MapAdminEndpoints();
 app.MapAuthEndpoints();

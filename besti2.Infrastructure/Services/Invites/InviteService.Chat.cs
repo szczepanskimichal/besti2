@@ -49,6 +49,11 @@ public partial class InviteService
                         && n.CreatedUtc > quietSince)
             .Select(n => n.UserId!)
             .ToListAsync(cancellationToken);
+        // Who blocked the writer gets no bell either
+        recentlyRung.AddRange(await dbContext.UserBlocks
+            .Where(b => b.BlockedUserId == userId && recipients.Contains(b.BlockerUserId))
+            .Select(b => b.BlockerUserId)
+            .ToListAsync(cancellationToken));
         var author = (await FirstNamesAsync([userId], cancellationToken)).GetValueOrDefault(userId, "En venn");
         var preview = text.Length <= 60 ? text : text[..59] + "…";
         foreach (var recipient in recipients.Except(recentlyRung))
@@ -149,12 +154,15 @@ public partial class InviteService
         return old.Count;
     }
 
-    // The chat as the viewer sees it: names, "mine", reactions with "Du" for the viewer
+    // The chat as the viewer sees it: names, "mine", reactions with "Du" for the viewer.
+    // Lines from people the viewer blocked are left out
     private async Task<IReadOnlyList<InviteChatLineDto>> ChatAsync(BookingInvite invite, string viewerUserId,
         bool viewerIsInviter, CancellationToken cancellationToken)
     {
+        var blocked = await BlockedIdsAsync(viewerUserId, cancellationToken);
         var lines = await dbContext.InviteMessages.AsNoTracking()
-            .Where(m => m.InviteId == invite.Id && m.Kind == InviteMessageKind.Chat)
+            .Where(m => m.InviteId == invite.Id && m.Kind == InviteMessageKind.Chat
+                        && (m.UserId == null || !blocked.Contains(m.UserId)))
             .OrderBy(m => m.CreatedUtc)
             .Select(m => new
             {
@@ -181,17 +189,40 @@ public partial class InviteService
     }
 
     // "Skriv en liten hilsen": what the friends wrote with their answer, newest last (only for the inviter)
-    private async Task<IReadOnlyList<FriendMessageDto>> GreetingsAsync(Guid inviteId,
+    private async Task<IReadOnlyList<FriendMessageDto>> GreetingsAsync(Guid inviteId, string viewerUserId,
         CancellationToken cancellationToken)
     {
+        var blocked = await BlockedIdsAsync(viewerUserId, cancellationToken);
         var greetings = await dbContext.InviteMessages.AsNoTracking()
-            .Where(m => m.InviteId == inviteId && m.Kind == InviteMessageKind.Hilsen)
+            .Where(m => m.InviteId == inviteId && m.Kind == InviteMessageKind.Hilsen
+                        && (m.UserId == null || !blocked.Contains(m.UserId)))
             .OrderBy(m => m.CreatedUtc)
             .Select(m => new { m.UserId, m.Text, m.Icon, m.Joined })
             .ToListAsync(cancellationToken);
         var names = await FirstNamesAsync(greetings.Select(g => g.UserId).ToList(), cancellationToken);
         return greetings.Select(g => new FriendMessageDto(names.GetValueOrDefault(g.UserId ?? "", "En venn"),
             g.Text, g.Icon, g.Joined)).ToList();
+    }
+
+    // "Blokker": the people this viewer blocked
+    private async Task<List<string>> BlockedIdsAsync(string viewerUserId, CancellationToken cancellationToken) =>
+        await dbContext.UserBlocks.AsNoTracking()
+            .Where(b => b.BlockerUserId == viewerUserId)
+            .Select(b => b.BlockedUserId)
+            .ToListAsync(cancellationToken);
+
+    // The people in this invitation the viewer blocked, so the page can offer "Opphev blokkering"
+    private async Task<IReadOnlyList<BlockedPersonDto>> BlockedInInviteAsync(string viewerUserId,
+        IReadOnlyCollection<string> participants, CancellationToken cancellationToken)
+    {
+        var blocks = await dbContext.UserBlocks.AsNoTracking()
+            .Where(b => b.BlockerUserId == viewerUserId && participants.Contains(b.BlockedUserId))
+            .OrderBy(b => b.CreatedUtc)
+            .Select(b => new { b.Id, b.BlockedUserId })
+            .ToListAsync(cancellationToken);
+        var names = await FirstNamesAsync(blocks.Select(b => (string?)b.BlockedUserId).ToList(), cancellationToken);
+        return blocks.Select(b => new BlockedPersonDto(b.Id, names.GetValueOrDefault(b.BlockedUserId, "En venn")))
+            .ToList();
     }
 
     // Only the inviter and the friends who joined: invite = null and members = null means a wrong link,

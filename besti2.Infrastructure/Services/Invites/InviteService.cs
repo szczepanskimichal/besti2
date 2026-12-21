@@ -222,9 +222,12 @@ public partial class InviteService(
             isMember,
             stillFree,
             isInviter || isMember ? await ChatAsync(invite, viewerUserId!, isInviter, cancellationToken) : null,
-            isInviter ? await GreetingsAsync(invite.Id, cancellationToken) : null,
+            isInviter ? await GreetingsAsync(invite.Id, viewerUserId!, cancellationToken) : null,
             cancelled.Where(id => id != viewerUserId).Select(id => names.GetValueOrDefault(id, "Gjest")).ToList(),
-            viewerUserId is not null && cancelled.Contains(viewerUserId));
+            viewerUserId is not null && cancelled.Contains(viewerUserId),
+            isInviter || isMember
+                ? await BlockedInInviteAsync(viewerUserId!, [invite.InviterUserId, .. members], cancellationToken)
+                : null);
     }
 
     public async Task<InviteResult> AcceptAsync(string token, string friendUserId, AcceptInviteRequest request,

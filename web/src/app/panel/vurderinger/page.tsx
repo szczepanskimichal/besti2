@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/format";
 import type { Review } from "@/lib/types";
 import Stars from "@/components/Stars/Stars";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
+import ReportButton from "@/components/Report/ReportButton";
 import PanelNav from "../PanelNav";
 import panel from "../page.module.css";
 import { replyToReviewAction } from "./actions";
@@ -172,6 +173,7 @@ function ReviewCard({ review, showAll }: { review: Review; showAll: boolean }) {
                     </SubmitButton>
                 </form>
             </details>
+            {!review.hidden && <ReportButton kind="vurdering" targetId={review.id} side="panel"/>}
         </li>
     );
 }
