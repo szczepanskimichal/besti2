@@ -16,7 +16,7 @@ export default function TermsPage() {
     return (
         <main className={styles.main}>
             <h1>Vilkår for bruk</h1>
-            <p className={styles.updated}>Sist oppdatert: 16. desember 2026</p>
+            <p className={styles.updated}>Sist oppdatert: 21. desember 2026</p>
             <section className={styles.section}>
                 <h2><CrystalIcon name="stjerne"/>Om tjenesten</h2>
                 <p>
@@ -83,7 +83,22 @@ export default function TermsPage() {
                     <li>Bedrifter skal ikke skrive, kjøpe eller be om falske vurderinger, verken av seg selv eller av
                         andre. Det er også forbudt etter markedsføringsloven.</li>
                     <li>BESTI kan fjerne vurderinger som bryter disse reglene. Mener du at en vurdering bryter reglene,
-                        skriv til <a href="mailto:post@bestiapp.no">post@bestiapp.no</a>.</li>
+                        trykk «Rapporter» under den, eller skriv til <a href="mailto:post@bestiapp.no">post@bestiapp.no</a>.</li>
+                </ul>
+            </section>
+
+            <section className={styles.section}>
+                <h2 id="oppforsel"><CrystalIcon name="stjerne"/>Vurderinger, meldinger og BESTI-chat</h2>
+                <ul>
+                    <li>Det du skriver i vurderinger, i meldinger om en time og i BESTI-chatten, skal ikke inneholde
+                        trakassering, hets, trusler, seksuelt eller annet upassende innhold, spam, svindel eller andres
+                        personopplysninger uten at de har sagt ja.</li>
+                    <li>Ser du noe som bryter reglene, trykk «Rapporter». Rapporten går til BESTI, og den du rapporterer
+                        får ikke vite hvem som sendte den. Vi ser på rapporter så snart vi kan.</li>
+                    <li>I BESTI-chatten kan du også trykke «Blokker». Da ser du ikke lenger det personen skriver i
+                        BESTI-chatter, og du får ingen varsler om det. Du kan oppheve blokkeringen når du vil.</li>
+                    <li>BESTI kan skjule eller slette innhold som bryter reglene, og stenge kontoen til den som bryter
+                        dem flere ganger eller grovt.</li>
                 </ul>
             </section>
 

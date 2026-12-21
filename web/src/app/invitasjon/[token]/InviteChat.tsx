@@ -3,7 +3,8 @@ import { useOptimistic, useState, useTransition } from "react";
 import type { ChatReaction, Invite, ReactionKind } from "@/lib/types";
 import styles from "./page.module.css";
 import LiveStatus from "./LiveStatus";
-import { deleteChatMessageAction, reactChatMessageAction, sendChatMessageAction } from "../actions";
+import ReportButton from "@/components/Report/ReportButton";
+import { blockChatAuthorAction, deleteChatMessageAction, reactChatMessageAction, sendChatMessageAction, unblockPersonAction } from "../actions";
 
 type Line = NonNullable<Invite["chat"]>[number];
 
@@ -34,7 +35,8 @@ function toggle(list: ChatReaction[] = [], kind: ReactionKind): ChatReaction[] {
 type Change =
     | { type: "send"; line: Line }
     | { type: "react"; id: string; kind: ReactionKind }
-    | { type: "delete"; id: string };
+    | { type: "delete"; id: string }
+    | { type: "block"; name: string };
 
 // What the visitor just did shows at once; the server's answer then draws the page again
 function apply(lines: Line[], change: Change): Line[] {
@@ -45,14 +47,19 @@ function apply(lines: Line[], change: Change): Line[] {
             return lines.map((l) => (l.id === change.id ? { ...l, reactions: toggle(l.reactions, change.kind) } : l));
         case "delete":
             return lines.filter((l) => l.id !== change.id);
+        case "block":
+            return lines.filter((l) => l.mine || l.name !== change.name);
     }
 }
 
 // "BESTI-chat": everyone in the invitation talks right here (who brings what, where you meet, a birthday surprise)
 // instead of starting another group on social media. Only the inviter and the friends who joined see it.
 // poll = ask the server for new lines every few seconds (when the page does not do it already)
-export default function InviteChat({ token, lines, myName, pair, poll }:
-                                       { token: string; lines: Line[]; myName: string; pair: boolean; poll: boolean }) {
+// blocked = the people in this chat the visitor blocked ("Blokker"): their lines are not shown
+export default function InviteChat({ token, lines, myName, pair, poll, blocked = [] }:
+                                       { token: string; lines: Line[]; myName: string; pair: boolean; poll: boolean;
+                                         blocked?: { id: string; name: string }[] }) {
+    const [blocking, setBlocking] = useState<string | null>(null);
     const [all, change] = useOptimistic(lines, apply);
     const [, startTransition] = useTransition();
     const [text, setText] = useState("");
@@ -84,6 +91,19 @@ export default function InviteChat({ token, lines, myName, pair, poll }:
 
     function remove(id: string) {
         run({ type: "delete", id }, () => deleteChatMessageAction(token, id));
+    }
+
+    function block(line: Line) {
+        setBlocking(null);
+        run({ type: "block", name: line.name }, () => blockChatAuthorAction(token, line.id));
+    }
+
+    function unblock(id: string) {
+        setError(null);
+        startTransition(async () => {
+            const result = await unblockPersonAction(token, id);
+            if (!result.ok) setError(result.message ?? "Noe gikk galt. Prøv igjen.");
+        });
     }
 
     return (
@@ -141,9 +161,36 @@ export default function InviteChat({ token, lines, myName, pair, poll }:
                                 ))}
                             </div>
                         )}
+                        {!l.mine && !l.id.startsWith("ny-") && (
+                            <div className={styles.chatSafety}>
+                                <ReportButton kind="sammen" targetId={l.id}/>
+                                <button type="button" className={styles.chatBlock} aria-expanded={blocking === l.id}
+                                        onClick={() => setBlocking(blocking === l.id ? null : l.id)}>
+                                    Blokker
+                                </button>
+                            </div>
+                        )}
+                        {blocking === l.id && (
+                            <div className={styles.chatBlockAsk} role="dialog" aria-label={`Blokker ${l.name}`}>
+                                <p>
+                                    Blokker {l.name}? Du ser ikke det {l.name} skriver i BESTI-chatter lenger, og får ingen
+                                    varsler om det. {l.name} får ikke vite at du har blokkert.
+                                </p>
+                                <div className={styles.chatBlockButtons}>
+                                    <button type="button" className={styles.chatBlockYes} onClick={() => block(l)}>Blokker</button>
+                                    <button type="button" className={styles.chatBlockNo} onClick={() => setBlocking(null)}>Avbryt</button>
+                                </div>
+                            </div>
+                        )}
                     </li>
                 ))}
             </ul>
+            {blocked.map((b) => (
+                <p key={b.id} className={styles.chatBlocked}>
+                    Du har blokkert {b.name}, så det {b.name} skriver vises ikke her.{" "}
+                    <button type="button" className={styles.chatBlock} onClick={() => unblock(b.id)}>Opphev</button>
+                </p>
+            ))}
             {error && <p className={styles.error} role="alert">{error}</p>}
             <div className={styles.chatInput}>
                 <textarea aria-label="Skriv en melding" rows={1} maxLength={500} placeholder="Skriv en melding…"

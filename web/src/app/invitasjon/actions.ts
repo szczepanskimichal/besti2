@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { acceptInvite, declineInvite, deleteInviteMessage, reactToInviteMessage, sendInviteMessage, withdrawInvite } from "@/lib/api";
+import { acceptInvite, blockChatAuthor, declineInvite, deleteInviteMessage, reactToInviteMessage, sendInviteMessage, unblockPerson, withdrawInvite } from "@/lib/api";
 import type { ApiResult } from "@/lib/api/client";
 import { getToken } from "@/lib/auth";
 import type { FormState } from "@/lib/formState";
@@ -89,4 +89,13 @@ export async function deleteChatMessageAction(inviteToken: string, messageId: st
 
 export async function reactChatMessageAction(inviteToken: string, messageId: string, kind: string): Promise<ApiResult> {
     return chatCall(inviteToken, (auth, token) => reactToInviteMessage(token, auth, messageId, kind));
+}
+
+// "Blokker": the visitor no longer sees what this person writes in any BESTI-chat (and can take it back)
+export async function blockChatAuthorAction(inviteToken: string, messageId: string): Promise<ApiResult> {
+    return chatCall(inviteToken, (auth) => blockChatAuthor(auth, messageId));
+}
+
+export async function unblockPersonAction(inviteToken: string, blockId: string): Promise<ApiResult> {
+    return chatCall(inviteToken, (auth) => unblockPerson(auth, blockId));
 }

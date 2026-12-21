@@ -4,6 +4,7 @@ using besti2.Application.Accounts;
 using besti2.Application.Admin;
 using besti2.Application.Businesses;
 using besti2.Application.Feedbacks;
+using besti2.Application.Reports;
 using besti2.Infrastructure.Services;
 
 namespace besti2.Endpoints.Admin;
@@ -32,6 +33,23 @@ public static class AdminEndpoints
         group.MapPost("/tilbakemeldinger/{id:guid}/behandlet", async (Guid id, bool? angre, IFeedbackService feedback,
                 CancellationToken cancellationToken) =>
             await feedback.SetHandledAsync(id, angre != true, DateTime.UtcNow, cancellationToken)
+                ? Results.NoContent()
+                : Results.NotFound());
+
+        // "Rapporter" from customers and businesses: open ones first
+        group.MapGet("/rapporter", async (IReportService reports, CancellationToken cancellationToken) =>
+            Results.Ok(await reports.GetForAdminAsync(cancellationToken)));
+
+        group.MapPost("/rapporter/{id:guid}/behandlet", async (Guid id, bool? angre, IReportService reports,
+                CancellationToken cancellationToken) =>
+            await reports.SetHandledAsync(id, angre != true, DateTime.UtcNow, cancellationToken)
+                ? Results.NoContent()
+                : Results.NotFound());
+
+        // Hide the review or delete the message
+        group.MapPost("/rapporter/{id:guid}/fjern", async (Guid id, IReportService reports,
+                CancellationToken cancellationToken) =>
+            await reports.RemoveContentAsync(id, DateTime.UtcNow, cancellationToken)
                 ? Results.NoContent()
                 : Results.NotFound());
 

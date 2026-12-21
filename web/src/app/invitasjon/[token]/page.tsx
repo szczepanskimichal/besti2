@@ -86,7 +86,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
                         </ShareInvite>
                         <When invite={invite}/>
                         <Details invite={invite}/>
-                        {invite.chat && <InviteChat token={token} lines={invite.chat} myName={invite.inviterFirstName} pair={pair} poll={false}/>}
+                        {invite.chat && <InviteChat token={token} lines={invite.chat} blocked={invite.blocked ?? []} myName={invite.inviterFirstName} pair={pair} poll={false}/>}
                         {invite.status === "Venter" && (
                             <form action={withdrawInviteAction}>
                                 <input type="hidden" name="inviteId" value={invite.id}/>
@@ -200,7 +200,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
                         <When invite={invite} done/>
                         <Details invite={invite}/>
                         {invite.chat && (
-                            <InviteChat token={token} lines={invite.chat} pair={pair} poll={!open}
+                            <InviteChat token={token} lines={invite.chat} blocked={invite.blocked ?? []} pair={pair} poll={!open}
                                         myName={invite.isInviter ? invite.inviterFirstName : me?.fullName?.split(" ")[0] ?? "Meg"}/>
                         )}
                         <NextLink href="/min-besti" className={styles.primaryButton}>Se timen i Min BESTI</NextLink>

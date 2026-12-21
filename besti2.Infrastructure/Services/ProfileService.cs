@@ -328,6 +328,11 @@ public class ProfileService(
             await dbContext.InviteMessages.Where(m => m.UserId == userId).ToListAsync(cancellationToken));
         dbContext.InviteReactions.RemoveRange(
             await dbContext.InviteReactions.Where(r => r.UserId == userId).ToListAsync(cancellationToken));
+        // "Blokker" both ways, and reports I sent or that were about me (they hold copies of my messages)
+        dbContext.UserBlocks.RemoveRange(await dbContext.UserBlocks
+            .Where(b => b.BlockerUserId == userId || b.BlockedUserId == userId).ToListAsync(cancellationToken));
+        dbContext.ContentReports.RemoveRange(await dbContext.ContentReports
+            .Where(r => r.ReporterUserId == userId || r.AuthorUserId == userId).ToListAsync(cancellationToken));
 
         // BESTI sammen: own invitations go (the visits booked from them stay, anonymized above)
         dbContext.BookingInvites.RemoveRange(await dbContext.BookingInvites.Where(i => i.InviterUserId == userId)

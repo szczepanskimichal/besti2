@@ -613,6 +613,8 @@ public class BusinessRegistrationService(
             .Where(s => s.BusinessId == business.Id).ToListAsync(cancellationToken));
         dbContext.Feedbacks.RemoveRange(await dbContext.Feedbacks
             .Where(f => f.BusinessId == business.Id).ToListAsync(cancellationToken));
+        dbContext.ContentReports.RemoveRange(await dbContext.ContentReports
+            .Where(r => r.BusinessId == business.Id).ToListAsync(cancellationToken));
         // The owners' phones stop getting push messages
         dbContext.WebPushSubscriptions.RemoveRange(await dbContext.WebPushSubscriptions
             .Where(s => s.BusinessId == business.Id).ToListAsync(cancellationToken));

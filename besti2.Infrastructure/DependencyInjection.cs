@@ -8,6 +8,7 @@ using besti2.Application.Customers;
 using besti2.Application.Email;
 using besti2.Application.Favorites;
 using besti2.Application.Feedbacks;
+using besti2.Application.Reports;
 using besti2.Application.Loyalty;
 using besti2.Application.Geocoding;
 using besti2.Application.Images;
@@ -70,6 +71,13 @@ public static class DependencyInjection
             provider.GetRequiredService<ILogger<FeedbackService>>(),
             configuration["Feedback:Email"] ?? "post@bestiapp.no",
             webBaseUrl));
+        services.AddScoped<IReportService>(provider => new ReportService(
+            provider.GetRequiredService<AppDbContext>(),
+            provider.GetRequiredService<IEmailService>(),
+            provider.GetRequiredService<ILogger<ReportService>>(),
+            configuration["Feedback:Email"] ?? "post@bestiapp.no",
+            webBaseUrl,
+            provider.GetRequiredService<IImageStorage>()));
         services.AddScoped<IBookingSeriesService>(provider => new BookingSeriesService(
             provider.GetRequiredService<AppDbContext>(),
             provider.GetRequiredService<IEmailService>(),
