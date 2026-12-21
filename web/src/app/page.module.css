@@ -21,6 +21,8 @@
 /* Easier to read search card (Ada 2026-11-06): lighter fields with a clearer edge, questions in mint Syne,
    answers bigger in white Inter. The variables are read by GlassSelect and ForWhomPicker too */
 .filters {
+    /* The magnifier in the header jumps here (/#sok): stop below the sticky header, not under it */
+    scroll-margin-top: 76px;
     --color-input-bg: rgba(255, 255, 255, 0.075);
     --color-input-border: rgba(170, 245, 222, 0.5);
     --field-label-color: #8ff0d6;
