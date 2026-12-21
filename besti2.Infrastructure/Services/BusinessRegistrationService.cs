@@ -34,73 +34,18 @@ public class BusinessRegistrationService(
         CancellationToken cancellationToken = default)
     {
         // 1. Check the input
-        if (string.IsNullOrWhiteSpace(request.BusinessName)
-            || string.IsNullOrWhiteSpace(request.Address)
-            || string.IsNullOrWhiteSpace(request.PostalCode)
-            || string.IsNullOrWhiteSpace(request.City)
-            || string.IsNullOrWhiteSpace(request.Phone)
-            || string.IsNullOrWhiteSpace(request.Email)
+        if (string.IsNullOrWhiteSpace(request.Email)
             || !request.Email.Contains('@')
             || string.IsNullOrWhiteSpace(request.Password)
-            || request.BusinessName.Length > 200
-            || request.Address.Length > 200
             || request.Email.Length > 250)
         {
             return new RegisterBusinessResult(false, "Fyll ut alle feltene.");
         }
 
-        if (!PhoneNumber.IsValid(request.Phone))
+        var checkedInput = await CheckBusinessAsync(request, cancellationToken);
+        if (checkedInput.Error is not null)
         {
-            return new RegisterBusinessResult(false, "Oppgi et gyldig telefonnummer, f.eks. 912 34 567.");
-        }
-
-        if (request.PostalCode is not { Length: 4 } || !request.PostalCode.All(char.IsDigit))
-        {
-            return new RegisterBusinessResult(false, "Postnummer må være 4 siffer.");
-        }
-
-        if (request.OrgNumber is not { Length: 9 } || !request.OrgNumber.All(char.IsDigit))
-        {
-            return new RegisterBusinessResult(false, "Organisasjonsnummeret må være 9 siffer.");
-        }
-
-        if (!OrgNumber.IsValid(request.OrgNumber))
-        {
-            return new RegisterBusinessResult(false, "Ugyldig organisasjonsnummer. Sjekk at det er skrevet riktig.");
-        }
-
-        if (!Enum.TryParse<BusinessCategory>(request.Category, out var category) || !Enum.IsDefined(category))
-        {
-            return new RegisterBusinessResult(false, "Velg en gyldig kategori.");
-        }
-
-        if (!request.AcceptDataProcessing)
-        {
-            return new RegisterBusinessResult(false, "Du må godta databehandleravtalen for å registrere bedriften.");
-        }
-
-        // Only real, active businesses (when the register does not answer, the registration goes on
-        // without "Verifisert bedrift"; the weekly check adds it later)
-        DateTime? verifiedUtc = null;
-        if (registry is not null)
-        {
-            var lookup = await registry.LookupAsync(request.OrgNumber, cancellationToken);
-            if (lookup.Status == RegistryStatus.Active)
-            {
-                verifiedUtc = DateTime.UtcNow;
-            }
-
-            if (lookup.Status == RegistryStatus.NotFound)
-            {
-                return new RegisterBusinessResult(false,
-                    "Fant ikke virksomheten i Enhetsregisteret (Brønnøysund). Sjekk organisasjonsnummeret.");
-            }
-
-            if (lookup.Status == RegistryStatus.Closed)
-            {
-                return new RegisterBusinessResult(false,
-                    "Virksomheten er slettet, konkurs eller under avvikling i Enhetsregisteret.");
-            }
+            return new RegisterBusinessResult(false, checkedInput.Error);
         }
 
         // Check the password first, so a weak one never starts saving anything
@@ -115,16 +60,7 @@ public class BusinessRegistrationService(
         }
 
         var email = request.Email.Trim().ToLowerInvariant();
-        // The login e-mail is never shown: with a public one anyone could lock the owner out with wrong passwords
-        var contactEmail = string.IsNullOrWhiteSpace(request.ContactEmail)
-            ? null
-            : request.ContactEmail.Trim().ToLowerInvariant();
-        if (contactEmail is not null && (!contactEmail.Contains('@') || contactEmail.Length > 250))
-        {
-            return new RegisterBusinessResult(false, "Ugyldig e-post til kunder.");
-        }
-
-        if (contactEmail == email)
+        if (checkedInput.ContactEmail == email)
         {
             return new RegisterBusinessResult(false,
                 "Bruk en annen e-post til kunder enn den du logger inn med, eller la feltet stå tomt.");
@@ -140,17 +76,10 @@ public class BusinessRegistrationService(
         // using this org number or e-mail) must not block a new one: it is removed first
         await RemoveUnconfirmedRegistrationsAsync(request.OrgNumber, email, cancellationToken);
 
-        var existing = await dbContext.Businesses.Where(b => b.OrgNumber == request.OrgNumber)
-            .Select(b => new { b.Id })
-            .FirstOrDefaultAsync(cancellationToken);
-        if (existing is not null)
+        var taken = await OrgNumberTakenAsync(request.OrgNumber, cancellationToken);
+        if (taken is not null)
         {
-            // BESTI already set the page up for them: the owner takes it over with the link instead
-            var waitsForOwner = !await dbContext.Users.AnyAsync(u => u.BusinessId == existing.Id, cancellationToken);
-            return new RegisterBusinessResult(false, waitsForOwner
-                ? "BESTI har allerede satt opp denne bedriften for dere. Se etter e-posten fra BESTI, " +
-                  "eller skriv til post@bestiapp.no, så sender vi lenken på nytt."
-                : "Denne bedriften er allerede registrert.");
+            return new RegisterBusinessResult(false, taken);
         }
 
         if (await userManager.FindByEmailAsync(email) is not null)
@@ -158,9 +87,6 @@ public class BusinessRegistrationService(
             return new RegisterBusinessResult(false, "E-postadressen er allerede i bruk.");
         }
 
-        // Map position from the address; the business is saved without it when not found
-        var location =
-            await geocoding.GeocodeAsync(request.Address.Trim(), request.PostalCode.Trim(), cancellationToken);
         // All or nothing: business, owner account, employee and opening hours are saved together
         // (the in-memory test database has no transactions)
         await using var transaction = dbContext.Database.IsRelational()
@@ -168,28 +94,7 @@ public class BusinessRegistrationService(
             : null;
 
         // 2. Save the business
-        var business = new Business
-        {
-            Id = Guid.NewGuid(),
-            Name = request.BusinessName.Trim(),
-            Slug = await BusinessSlugs.NewAsync(dbContext, request.BusinessName, request.City, cancellationToken),
-            OrgNumber = request.OrgNumber,
-            Category = category,
-            Email = contactEmail,
-            PhoneNumber = request.Phone.Trim(),
-            Address = request.Address.Trim(),
-            PostalCode = request.PostalCode.Trim(),
-            City = request.City.Trim(),
-            Latitude = location?.Latitude,
-            Longitude = location?.Longitude,
-            IsHidden = true, // customers see it after the owner confirms the email and BESTI approves it
-            DataProcessingAcceptedUtc = DateTime.UtcNow,
-            CreatedUtc = DateTime.UtcNow,
-            VerifiedUtc = verifiedUtc,
-            ReferralSource = ReferralSources.Clean(request.ReferralSource),
-            // "Anbefal BESTI": the colleague whose link was used (an unknown code is simply ignored)
-            ReferredByBusinessId = await Referrals.FindAsync(dbContext, request.ReferralCode, cancellationToken)
-        };
+        var business = await NewBusinessAsync(request, checkedInput, cancellationToken);
         dbContext.Businesses.Add(business);
         try
         {
@@ -215,6 +120,238 @@ public class BusinessRegistrationService(
         }
 
         // 4. Defaults so the business is bookable right away: owner as employee, Mon-Fri 09-17
+        AddDefaults(business);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
+
+        await TrySendConfirmationAsync(user, cancellationToken);
+        return new RegisterBusinessResult(true);
+    }
+
+    // "Fortsett med Google" on /registrer-bedrift: the person is already logged in with a confirmed e-mail, so the
+    // business is added to that account and goes straight to BESTI's approval (no confirmation mail). Only for an
+    // account that has never been used as a customer account (its bookings would disappear from Min BESTI)
+    public async Task<RegisterBusinessResult> RegisterForAccountAsync(string userId, RegisterBusinessRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await userManager.FindByIdAsync(userId);
+        if (user is null)
+        {
+            return new RegisterBusinessResult(false, "Logg inn på nytt og prøv igjen.");
+        }
+
+        if (user.BusinessId is not null)
+        {
+            return new RegisterBusinessResult(false, "Denne kontoen har allerede en bedrift.");
+        }
+
+        if (!user.EmailConfirmed)
+        {
+            return new RegisterBusinessResult(false, "Bekreft e-postadressen din først.");
+        }
+
+        if (await dbContext.Bookings.AnyAsync(b => b.CustomerUserId == userId, cancellationToken)
+            || await dbContext.BookingInvites.AnyAsync(i => i.InviterUserId == userId, cancellationToken)
+            || await dbContext.Reviews.AnyAsync(r => r.CustomerUserId == userId, cancellationToken))
+        {
+            return new RegisterBusinessResult(false,
+                "Denne kontoen brukes allerede til å bestille timer. Registrer bedriften med en annen e-post.");
+        }
+
+        var checkedInput = await CheckBusinessAsync(request, cancellationToken);
+        if (checkedInput.Error is not null)
+        {
+            return new RegisterBusinessResult(false, checkedInput.Error);
+        }
+
+        var email = user.Email!.ToLowerInvariant();
+        if (checkedInput.ContactEmail == email)
+        {
+            return new RegisterBusinessResult(false,
+                "Bruk en annen e-post til kunder enn den du logger inn med, eller la feltet stå tomt.");
+        }
+
+        await RemoveUnconfirmedRegistrationsAsync(request.OrgNumber, email, cancellationToken);
+        var taken = await OrgNumberTakenAsync(request.OrgNumber, cancellationToken);
+        if (taken is not null)
+        {
+            return new RegisterBusinessResult(false, taken);
+        }
+
+        await using var transaction = dbContext.Database.IsRelational()
+            ? await dbContext.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+
+        var business = await NewBusinessAsync(request, checkedInput, cancellationToken);
+        dbContext.Businesses.Add(business);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
+        {
+            return new RegisterBusinessResult(false, "Denne bedriften er allerede registrert.");
+        }
+
+        user.BusinessId = business.Id;
+        if (!(await userManager.UpdateAsync(user)).Succeeded)
+        {
+            return new RegisterBusinessResult(false, "Kunne ikke opprette bedriften. Prøv igjen.");
+        }
+
+        AddDefaults(business);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
+
+        // The e-mail is already confirmed: BESTI gets the approval link at once
+        await ShowBusinessOfOwnerAsync(user.Id, cancellationToken);
+        return new RegisterBusinessResult(true);
+    }
+
+    private sealed record CheckedBusiness(
+        string? Error,
+        BusinessCategory Category = default,
+        DateTime? VerifiedUtc = null,
+        string? ContactEmail = null);
+
+    // The business part of the sign-up form, the same with a password or with Google
+    private async Task<CheckedBusiness> CheckBusinessAsync(RegisterBusinessRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.BusinessName)
+            || string.IsNullOrWhiteSpace(request.Address)
+            || string.IsNullOrWhiteSpace(request.PostalCode)
+            || string.IsNullOrWhiteSpace(request.City)
+            || string.IsNullOrWhiteSpace(request.Phone)
+            || request.BusinessName.Length > 200
+            || request.Address.Length > 200)
+        {
+            return new CheckedBusiness("Fyll ut alle feltene.");
+        }
+
+        if (!PhoneNumber.IsValid(request.Phone))
+        {
+            return new CheckedBusiness("Oppgi et gyldig telefonnummer, f.eks. 912 34 567.");
+        }
+
+        if (request.PostalCode is not { Length: 4 } || !request.PostalCode.All(char.IsDigit))
+        {
+            return new CheckedBusiness("Postnummer må være 4 siffer.");
+        }
+
+        if (request.OrgNumber is not { Length: 9 } || !request.OrgNumber.All(char.IsDigit))
+        {
+            return new CheckedBusiness("Organisasjonsnummeret må være 9 siffer.");
+        }
+
+        if (!OrgNumber.IsValid(request.OrgNumber))
+        {
+            return new CheckedBusiness("Ugyldig organisasjonsnummer. Sjekk at det er skrevet riktig.");
+        }
+
+        if (!Enum.TryParse<BusinessCategory>(request.Category, out var category) || !Enum.IsDefined(category))
+        {
+            return new CheckedBusiness("Velg en gyldig kategori.");
+        }
+
+        if (!request.AcceptDataProcessing)
+        {
+            return new CheckedBusiness("Du må godta databehandleravtalen for å registrere bedriften.");
+        }
+
+        // Only real, active businesses (when the register does not answer, the registration goes on
+        // without "Verifisert bedrift"; the weekly check adds it later)
+        DateTime? verifiedUtc = null;
+        if (registry is not null)
+        {
+            var lookup = await registry.LookupAsync(request.OrgNumber, cancellationToken);
+            if (lookup.Status == RegistryStatus.Active)
+            {
+                verifiedUtc = DateTime.UtcNow;
+            }
+
+            if (lookup.Status == RegistryStatus.NotFound)
+            {
+                return new CheckedBusiness(
+                    "Fant ikke virksomheten i Enhetsregisteret (Brønnøysund). Sjekk organisasjonsnummeret.");
+            }
+
+            if (lookup.Status == RegistryStatus.Closed)
+            {
+                return new CheckedBusiness("Virksomheten er slettet, konkurs eller under avvikling i Enhetsregisteret.");
+            }
+        }
+
+        // The login e-mail is never shown: with a public one anyone could lock the owner out with wrong passwords
+        var contactEmail = string.IsNullOrWhiteSpace(request.ContactEmail)
+            ? null
+            : request.ContactEmail.Trim().ToLowerInvariant();
+        if (contactEmail is not null && (!contactEmail.Contains('@') || contactEmail.Length > 250))
+        {
+            return new CheckedBusiness("Ugyldig e-post til kunder.");
+        }
+
+        return new CheckedBusiness(null, category, verifiedUtc, contactEmail);
+    }
+
+    // null = free; otherwise why the org number cannot be used
+    private async Task<string?> OrgNumberTakenAsync(string orgNumber, CancellationToken cancellationToken)
+    {
+        var existing = await dbContext.Businesses.Where(b => b.OrgNumber == orgNumber)
+            .Select(b => new { b.Id })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (existing is null)
+        {
+            return null;
+        }
+
+        // BESTI already set the page up for them: the owner takes it over with the link instead
+        var waitsForOwner = !await dbContext.Users.AnyAsync(u => u.BusinessId == existing.Id, cancellationToken);
+        return waitsForOwner
+            ? "BESTI har allerede satt opp denne bedriften for dere. Se etter e-posten fra BESTI, " +
+              "eller skriv til post@bestiapp.no, så sender vi lenken på nytt."
+            : "Denne bedriften er allerede registrert.";
+    }
+
+    private async Task<Business> NewBusinessAsync(RegisterBusinessRequest request, CheckedBusiness checkedInput,
+        CancellationToken cancellationToken)
+    {
+        // Map position from the address; the business is saved without it when not found
+        var location =
+            await geocoding.GeocodeAsync(request.Address.Trim(), request.PostalCode.Trim(), cancellationToken);
+        return new Business
+        {
+            Id = Guid.NewGuid(),
+            Name = request.BusinessName.Trim(),
+            Slug = await BusinessSlugs.NewAsync(dbContext, request.BusinessName, request.City, cancellationToken),
+            OrgNumber = request.OrgNumber,
+            Category = checkedInput.Category,
+            Email = checkedInput.ContactEmail,
+            PhoneNumber = request.Phone.Trim(),
+            Address = request.Address.Trim(),
+            PostalCode = request.PostalCode.Trim(),
+            City = request.City.Trim(),
+            Latitude = location?.Latitude,
+            Longitude = location?.Longitude,
+            IsHidden = true, // customers see it after the owner confirms the email and BESTI approves it
+            DataProcessingAcceptedUtc = DateTime.UtcNow,
+            CreatedUtc = DateTime.UtcNow,
+            VerifiedUtc = checkedInput.VerifiedUtc,
+            ReferralSource = ReferralSources.Clean(request.ReferralSource),
+            // "Anbefal BESTI": the colleague whose link was used (an unknown code is simply ignored)
+            ReferredByBusinessId = await Referrals.FindAsync(dbContext, request.ReferralCode, cancellationToken)
+        };
+    }
+
+    // Defaults so the business is bookable right away: owner as employee, Mon-Fri 09-17
+    private void AddDefaults(Business business)
+    {
         dbContext.Employees.Add(new Employee
         {
             Id = Guid.NewGuid(),
@@ -235,15 +372,6 @@ public class BusinessRegistrationService(
                 BusinessId = business.Id
             });
         }
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-        if (transaction is not null)
-        {
-            await transaction.CommitAsync(cancellationToken);
-        }
-
-        await TrySendConfirmationAsync(user, cancellationToken);
-        return new RegisterBusinessResult(true);
     }
 
     // After the owner has confirmed the email: an approved business becomes visible to customers,

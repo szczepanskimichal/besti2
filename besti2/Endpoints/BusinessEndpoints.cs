@@ -73,6 +73,23 @@ public static class BusinessEndpoints
                 : Results.BadRequest(new { message = result.Error });
         }).RequireRateLimiting("signup");
 
+        // The same for someone already logged in (after "Fortsett med Google" on /registrer-bedrift)
+        group.MapPost("/me/business", async (RegisterBusinessRequest request, ClaimsPrincipal principal,
+            UserManager<AppUser> userManager, IBusinessRegistrationService registrationService,
+            CancellationToken cancellationToken) =>
+        {
+            var userId = userManager.GetUserId(principal);
+            if (userId is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            var result = await registrationService.RegisterForAccountAsync(userId, request, cancellationToken);
+            return result.Success
+                ? Results.Created()
+                : Results.BadRequest(new { message = result.Error });
+        }).RequireAuthorization().RequireRateLimiting("signup");
+
         // Public: reviews of a business, newest first, with the average. A logged-in reader also learns
         // which ones they marked "Nyttig". antall = only the newest ones (the page shows 20 first), max 500
         group.MapGet("/businesses/{id:guid}/reviews", async (Guid id, int? antall, ClaimsPrincipal principal,

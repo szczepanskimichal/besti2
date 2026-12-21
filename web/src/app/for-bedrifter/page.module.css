@@ -440,3 +440,16 @@
     color: #e6fff6;
     font: 700 1rem var(--font-heading);
 }
+
+/* "Lurer dere på noe? Skriv til oss" under the last buttons */
+.ask {
+    margin: 20px 0 0;
+    text-align: center;
+    color: var(--color-muted);
+    font: 500 1rem/1.5 var(--font-small);
+}
+
+.ask a {
+    color: var(--color-primary-dark);
+    font-weight: 700;
+}

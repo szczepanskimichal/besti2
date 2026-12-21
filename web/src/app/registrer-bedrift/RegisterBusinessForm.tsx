@@ -1,78 +1,157 @@
 "use client";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useRef, useState, type ChangeEvent } from "react";
 import NextLink from "next/link";
 import { categoryOptionGroups } from "@/lib/categories";
 import { referralSources } from "@/lib/referralSources";
-import { registerAction } from "./actions";
 import type { FormState } from "@/lib/formState";
+import { track } from "@/lib/track";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import styles from "./page.module.css";
 import GlassSelect from "@/components/GlassSelect/GlassSelect";
 
-// The business sign-up form: on an error every field stays filled in, only the password is typed again
-// referralCode = "Anbefal BESTI": the code from a colleague's link, sent along unseen
-export default function RegisterBusinessForm({ referralCode }: { referralCode?: string }) {
-    const [state, formAction] = useActionState<FormState, FormData>(registerAction, {});
-    const value = (field: string) => state.values?.[field] ?? "";
-    const formRef = useRef<HTMLFormElement>(null);
-    const [registry, setRegistry] = useState<{ message: string; ok: boolean } | null>(null);
-    const [looking, setLooking] = useState(false);
+type Found = { name: string; address: string; postalCode: string; city: string };
 
-    // "Hent fra Brønnøysund": fills in name and address from Enhetsregisteret; everything can still be changed
-    async function fillFromRegistry() {
-        const form = formRef.current;
-        const orgNumber = (form?.elements.namedItem("orgNumber") as HTMLInputElement | null)?.value.trim() ?? "";
-        if (!/^\d{9}$/.test(orgNumber)) {
-            setRegistry({ ok: false, message: "Skriv inn de 9 sifrene i organisasjonsnummeret først." });
+// The short business sign-up: the org number fills in name and address from Brønnøysund by itself, so the owner
+// only types org number, category, phone and (with e-mail) the login. Everything else waits for the panel.
+// withLogin = false after "Fortsett med Google" (the account already exists). On an error every field stays
+// filled in, only the password is typed again. referralCode = "Anbefal BESTI": sent along unseen
+export default function RegisterBusinessForm({ action, withLogin, referralCode, method }: {
+    action: (previous: FormState, formData: FormData) => Promise<FormState>;
+    withLogin: boolean;
+    referralCode?: string;
+    method: "epost" | "google";
+}) {
+    const [state, formAction] = useActionState<FormState, FormData>(async (previous, formData) => {
+        track("reg-send", { metode: method });
+        const result = await action(previous, formData);
+        if (result.error) track("reg-feil", { metode: method, feil: result.error.slice(0, 80) });
+        return result;
+    }, {});
+    const value = (field: string) => state.values?.[field] ?? "";
+    const started = useRef(false);
+    const [orgNumber, setOrgNumber] = useState(value("orgNumber"));
+    const [name, setName] = useState(value("businessName"));
+    const [address, setAddress] = useState({ address: value("address"), postalCode: value("postalCode"), city: value("city") });
+    // "found": name and address came from Brønnøysund; "manual": the owner types them (not found, or "Endre")
+    const [registry, setRegistry] = useState<"idle" | "looking" | "found" | "manual">(value("address") ? "manual" : "idle");
+    const [registryMessage, setRegistryMessage] = useState<string | null>(null);
+
+    // An error from the server: show the typed values again (adjusted while drawing, React's pattern for this)
+    const [shownValues, setShownValues] = useState(state.values);
+    if (state.values && state.values !== shownValues) {
+        setShownValues(state.values);
+        setOrgNumber(state.values.orgNumber ?? "");
+        setName(state.values.businessName ?? "");
+        setAddress({ address: state.values.address ?? "", postalCode: state.values.postalCode ?? "", city: state.values.city ?? "" });
+        if (state.values.address) setRegistry("manual");
+    }
+
+    function start() {
+        if (started.current) return;
+        started.current = true;
+        track("reg-start", { metode: method });
+    }
+
+    // Nine digits typed: ask Brønnøysund at once and fill in what it knows (everything can still be changed)
+    async function changeOrgNumber(event: ChangeEvent<HTMLInputElement>) {
+        const digits = event.target.value.replace(/\D/g, "").slice(0, 9);
+        setOrgNumber(digits);
+        if (digits.length !== 9) {
+            if (registry === "found") setRegistry("idle");
+            setRegistryMessage(null);
             return;
         }
-        setLooking(true);
+        setRegistry("looking");
         try {
-            const res = await fetch(`/registrer-bedrift/brreg?orgnr=${orgNumber}`, { cache: "no-store" });
+            const res = await fetch(`/registrer-bedrift/brreg?orgnr=${digits}`, { cache: "no-store" });
             const body = await res.json();
             if (!res.ok) {
-                setRegistry({ ok: false, message: body.message });
+                setRegistry("manual");
+                setRegistryMessage(body.message ?? "Fant ikke bedriften. Skriv inn navn og adresse selv.");
+                track("reg-orgnr", { svar: "ikke-funnet" });
                 return;
             }
-            for (const [field, text] of [["businessName", body.name], ["address", body.address],
-                ["postalCode", body.postalCode], ["city", body.city]] as const) {
-                const input = form?.elements.namedItem(field) as HTMLInputElement | null;
-                if (input && text) input.value = text;
-            }
-            setRegistry({ ok: true, message: "Hentet fra Brønnøysund. Sjekk og endre om nødvendig (f.eks. adressen til salongen)." });
+            const found: Found = body;
+            setName((current) => current || found.name || "");
+            setAddress({ address: found.address ?? "", postalCode: found.postalCode ?? "", city: found.city ?? "" });
+            const complete = Boolean(found.address && found.postalCode && found.city);
+            setRegistry(complete ? "found" : "manual");
+            setRegistryMessage(complete ? null : "Fant bedriften, men ikke hele adressen. Fyll ut det som mangler.");
+            track("reg-orgnr", { svar: "funnet" });
         } catch {
-            setRegistry({ ok: false, message: "Brønnøysundregistrene svarer ikke akkurat nå. Fyll ut feltene selv." });
-        } finally {
-            setLooking(false);
+            setRegistry("manual");
+            setRegistryMessage("Brønnøysundregistrene svarer ikke akkurat nå. Skriv inn navn og adresse selv.");
+            track("reg-orgnr", { svar: "feil" });
         }
     }
 
+    const showFields = registry === "manual";
+
     return (
-        <form ref={formRef} action={formAction} className={styles.form}>
-            {/* From a colleague's link (?verv=): sent along without asking */}
+        <form action={formAction} className={styles.form} onFocus={start}>
             {referralCode && <input type="hidden" name="referralCode" value={referralCode}/>}
-            {state.error && (
-                <p className={styles.error} role="alert">
-                    {state.error}
-                </p>
-            )}
+            {state.error && <p className={styles.error} role="alert">{state.error}</p>}
+
             <label className={styles.field}>
-                Organisasjonsnummer (9 siffer)
-                <input name="orgNumber" required inputMode="numeric" pattern="[0-9]{9}" maxLength={9}
-                       defaultValue={value("orgNumber")} />
+                Organisasjonsnummer
+                <input name="orgNumber" required inputMode="numeric" pattern="[0-9]{9}" maxLength={11}
+                       autoComplete="off" placeholder="9 siffer" value={orgNumber} onChange={changeOrgNumber}/>
             </label>
-            <button type="button" className={styles.registryButton} onClick={fillFromRegistry} disabled={looking}>
-                {looking ? "Henter…" : "Hent fra Brønnøysund"}
-            </button>
-            {registry && (
-                <p className={registry.ok ? styles.hint : styles.error} role="status">{registry.message}</p>
+            {registry === "looking" && <p className={styles.hint} role="status">Henter fra Brønnøysund…</p>}
+            {registryMessage && <p className={styles.hint} role="status">{registryMessage}</p>}
+
+            {registry === "found" && (
+                <div className={styles.found} role="status">
+                    <CrystalIcon name="stjerne"/>
+                    <span>
+                        <strong>Funnet i Brønnøysund</strong>
+                        <span>{address.address}, {address.postalCode} {address.city}</span>
+                    </span>
+                    <button type="button" className={styles.foundEdit} onClick={() => setRegistry("manual")}>Endre</button>
+                </div>
             )}
-            <label className={styles.field}>
-                Bedriftsnavn
-                <input name="businessName" required maxLength={200} autoComplete="organization"
-                       defaultValue={value("businessName")} />
-            </label>
+
+            {(registry === "found" || showFields) && (
+                <label className={styles.field}>
+                    Navn på siden
+                    <input name="businessName" required maxLength={200} autoComplete="organization"
+                           value={name} onChange={(e) => setName(e.target.value)}/>
+                </label>
+            )}
+            {registry === "found" && name === name.toUpperCase() && name.length > 3 && (
+                <p className={styles.hint}>Tips: skriv navnet slik kundene kjenner dere, f.eks. «Glow Studio».</p>
+            )}
+
+            {showFields ? (
+                <>
+                    <label className={styles.field}>
+                        Adresse
+                        <input name="address" required maxLength={200} autoComplete="street-address" value={address.address}
+                               onChange={(e) => setAddress({ ...address, address: e.target.value })}/>
+                    </label>
+                    <div className={styles.pair}>
+                        <label className={styles.field}>
+                            Postnummer
+                            <input name="postalCode" required inputMode="numeric" pattern="[0-9]{4}" maxLength={4}
+                                   autoComplete="postal-code" value={address.postalCode}
+                                   onChange={(e) => setAddress({ ...address, postalCode: e.target.value })}/>
+                        </label>
+                        <label className={styles.field}>
+                            By
+                            <input name="city" required autoComplete="address-level2" value={address.city}
+                                   onChange={(e) => setAddress({ ...address, city: e.target.value })}/>
+                        </label>
+                    </div>
+                </>
+            ) : (
+                <>
+                    <input type="hidden" name="address" value={address.address}/>
+                    <input type="hidden" name="postalCode" value={address.postalCode}/>
+                    <input type="hidden" name="city" value={address.city}/>
+                </>
+            )}
+
             <label className={styles.field}>
                 Kategori
                 {/* key: the list only takes a new defaultValue when it is created again */}
@@ -80,56 +159,47 @@ export default function RegisterBusinessForm({ referralCode }: { referralCode?: 
                              defaultValue={value("category")} groups={categoryOptionGroups}/>
             </label>
             <label className={styles.field}>
-                Adresse
-                <input name="address" required maxLength={200} autoComplete="street-address" defaultValue={value("address")} />
-            </label>
-            <div className={styles.pair}>
-                <label className={styles.field}>
-                    Postnummer
-                    <input name="postalCode" required inputMode="numeric" pattern="[0-9]{4}" maxLength={4}
-                           autoComplete="postal-code" defaultValue={value("postalCode")} />
-                </label>
-                <label className={styles.field}>
-                    By
-                    <input name="city" required autoComplete="address-level2" defaultValue={value("city")} />
-                </label>
-            </div>
-            <label className={styles.field}>
                 Telefon
-                <input name="phone" type="tel" required maxLength={20} autoComplete="tel" defaultValue={value("phone")} />
+                <input name="phone" type="tel" required maxLength={20} autoComplete="tel" defaultValue={value("phone")}/>
             </label>
-            <label className={styles.field}>
-                E-post til kunder (valgfritt)
-                <input name="contactEmail" type="email" maxLength={250} defaultValue={value("contactEmail")} />
-            </label>
-            <p className={styles.hint}>Vises på siden til bedriften. La feltet stå tomt for å bare vise telefon.</p>
-            <label className={styles.field}>
-                E-post for innlogging
-                <input name="email" type="email" required maxLength={250} autoComplete="email"
-                       defaultValue={value("email")} />
-            </label>
-            <p className={styles.hint}>
-                Vises aldri for kunder. Bruk en annen adresse enn e-posten til kunder, så kan ingen andre låse kontoen.
-            </p>
-            <label className={styles.field}>
-                Passord
-                <input name="password" type="password" required minLength={6} autoComplete="new-password" />
-            </label>
-            <p className={styles.hint}>Minst 6 tegn, stor og liten bokstav, et tall og et spesialtegn.</p>
-            <label className={styles.field}>
-                Hvor hørte du om BESTI? (valgfritt)
-                <GlassSelect key={value("referralSource")} name="referralSource" defaultValue={value("referralSource")}
-                             options={[{ value: "", label: "Velg" }, ...referralSources.map((source) => ({ value: source, label: source }))]}/>
-            </label>
-            {/* Came without the link (or left the page and came back): the code can be typed in. Kept in the
-                address only, never in a cookie */}
-            {!referralCode && (
-                <label className={styles.field}>
-                    Anbefalt av en annen bedrift? Kode (valgfritt)
-                    <input name="referralCode" maxLength={12} autoComplete="off" autoCapitalize="characters"
-                           defaultValue={value("referralCode")} placeholder="F.eks. VN3HC5"/>
-                </label>
+
+            {withLogin && (
+                <>
+                    <label className={styles.field}>
+                        E-post for innlogging
+                        <input name="email" type="email" required maxLength={250} autoComplete="email"
+                               defaultValue={value("email")}/>
+                    </label>
+                    <label className={styles.field}>
+                        Passord
+                        <input name="password" type="password" required minLength={6} autoComplete="new-password"/>
+                    </label>
+                    <p className={styles.hint}>Minst 6 tegn, stor og liten bokstav, et tall og et spesialtegn.</p>
+                </>
             )}
+
+            {/* Nice to have, never needed to start: closed so the form stays short */}
+            <details className={styles.more} open={Boolean(value("contactEmail") || value("referralSource") || value("referralCode"))}>
+                <summary>Flere valg (valgfritt)</summary>
+                <label className={styles.field}>
+                    E-post til kunder
+                    <input name="contactEmail" type="email" maxLength={250} defaultValue={value("contactEmail")}/>
+                </label>
+                <p className={styles.hint}>Vises på siden. Bruk en annen adresse enn den du logger inn med.</p>
+                <label className={styles.field}>
+                    Hvor hørte du om BESTI?
+                    <GlassSelect key={value("referralSource")} name="referralSource" defaultValue={value("referralSource")}
+                                 options={[{ value: "", label: "Velg" }, ...referralSources.map((source) => ({ value: source, label: source }))]}/>
+                </label>
+                {!referralCode && (
+                    <label className={styles.field}>
+                        Anbefalt av en annen bedrift? Kode
+                        <input name="referralCode" maxLength={12} autoComplete="off" autoCapitalize="characters"
+                               defaultValue={value("referralCode")} placeholder="F.eks. VN3HC5"/>
+                    </label>
+                )}
+            </details>
+
             <label className={styles.checkbox}>
                 <input type="checkbox" name="acceptDataProcessing" required
                        defaultChecked={value("acceptDataProcessing") === "on"}/>
@@ -139,9 +209,12 @@ export default function RegisterBusinessForm({ referralCode }: { referralCode?: 
                     jeg har lest <NextLink href="/personvern">personvernerklæringen</NextLink>.
                 </span>
             </label>
-            <SubmitButton className={styles.primaryButton} pendingText="Registrerer…">
+            <SubmitButton className={styles.primaryButton} pendingText="Registrerer…" disabled={registry === "looking"}>
                 <CrystalIcon name="stjerne"/>Registrer bedrift
             </SubmitButton>
+            <p className={styles.hint}>
+                Tjenester, priser, åpningstider og bilder legger du inn etterpå i panelet, eller vi gjør det for deg.
+            </p>
         </form>
     );
 }
