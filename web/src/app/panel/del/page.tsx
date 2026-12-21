@@ -93,6 +93,9 @@ export default async function SharePage({ searchParams }: SharePageProps) {
                         <div className={styles.qrText}>
                             <p className={styles.text}>Kunden skanner koden med kameraet på mobilen og kommer rett til siden din.</p>
                             <Link href="/panel/del/plakat" className={styles.saveButton}>Skriv ut plakat (A5)</Link>
+                            <Link href="/panel/del/vindusdekal" className={`${styles.pill} ${styles.pillLit}`}>
+                                Vindusdekal (15 × 15 cm)
+                            </Link>
                             <div className={styles.actions}>
                                 <a href={qrPng} download="besti-qr.png" className={`${styles.pill} ${styles.pillLit}`}>Last ned PNG</a>
                                 <a href={qrSvg} download="besti-qr.svg" className={`${styles.pill} ${styles.pillLit}`}>Last ned SVG</a>
@@ -104,7 +107,7 @@ export default async function SharePage({ searchParams }: SharePageProps) {
                             {/* eslint-disable-next-line @next/next/no-img-element -- small SVG icon */}
                             <img src="/ikoner/lyspare.svg" alt=""/>
                         </span>
-                        <span>Tips: heng plakaten ved kassen eller i vinduet, og legg QR-koden på visittkort og timekort.
+                        <span>Tips: heng plakaten ved kassen og vindusdekalen på ruta, så kan folk som går forbi bestille med en gang. Legg QR-koden på visittkort og timekort.
                         SVG er skarp i alle størrelser (til trykkeri), PNG passer til Instagram og Facebook.</span>
                     </p>
                 </section>
