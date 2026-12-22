@@ -191,6 +191,30 @@ public class BusinessSetupTests
         Assert.Null(await s.Service.PreviewTokenAsync(id));
     }
 
+    // check if BESTI can write the description of a page nobody owns, and not after the owner took it over
+    [Fact]
+    public async Task SetDescription_OnlyBeforeTakeOver()
+    {
+        var s = CreateSetup();
+        var id = (await s.Service.CreateAsync(Salon())).BusinessId!.Value;
+        Assert.True(await s.Service.IsUnclaimedAsync(id));
+
+        Assert.Null(await s.Service.SetDescriptionAsync(id, "  Hårsalong på Hov med fokus på farge.  "));
+        var business = await s.Db.Businesses.SingleAsync(b => b.Id == id);
+        Assert.Equal("Hårsalong på Hov med fokus på farge.", business.Description);
+        Assert.Contains("1000", await s.Service.SetDescriptionAsync(id, new string('a', 1001)));
+        Assert.Null(await s.Service.SetDescriptionAsync(id, " "));
+        await s.Db.Entry(business).ReloadAsync();
+        Assert.Null(business.Description);
+
+        await s.Service.InviteOwnerAsync(id, "eier@lilis.example", DateTime.UtcNow);
+        Assert.Null(await s.Service.TakeOverAsync(TokenFrom(s.Mail), new TakeOverRequest("Test123!", true),
+            DateTime.UtcNow));
+        Assert.False(await s.Service.IsUnclaimedAsync(id));
+        Assert.Equal(BusinessSetupService.NotUnclaimed, await s.Service.SetDescriptionAsync(id, "Ny tekst"));
+        Assert.False(await s.Service.IsUnclaimedAsync(Guid.NewGuid()));
+    }
+
     // check if a wrong phone number is still refused when one is typed
     [Fact]
     public async Task CreateAsync_WrongPhone_Fails()

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAdminBusiness, getAdminReasons } from "@/lib/api";
+import { getAdminBusiness, getAdminBusinessMedia, getAdminReasons } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 import { getCategoryLabel } from "@/lib/categories";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -12,6 +12,7 @@ import { decideAction, deleteUnclaimedAction, inviteOwnerAction, noteAction, pre
 import CopyButton from "@/components/CopyButton/CopyButton";
 import { SITE_URL } from "@/lib/site";
 import NoteForm from "./NoteForm";
+import AdminMediaCard from "./AdminMediaCard";
 import styles from "../../admin.module.css";
 import GlassSelect from "@/components/GlassSelect/GlassSelect";
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: "Bedrift" };
 
 type AdminBusinessPageProps = {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ avvis?: string; lagret?: string; godkjent?: string; feil?: string; endret?: string; steng?: string; "satt-opp"?: string; sendt?: string; slett?: string }>;
+    searchParams: Promise<{ avvis?: string; lagret?: string; godkjent?: string; feil?: string; endret?: string; steng?: string; "satt-opp"?: string; sendt?: string; slett?: string; bilde?: string }>;
 };
 
 // One business: contact details for a call, what is missing in "Kom i gang", and BESTI's own note
@@ -36,6 +37,8 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
     const business = details.business;
     const waiting = business.status === "Venter";
     const unclaimed = business.status === "UtenEier";
+    // Logo, photos and description BESTI can still fill in (only for a page nobody owns)
+    const media = unclaimed && token ? await getAdminBusinessMedia(token, id) : null;
 
     return (
         <>
@@ -88,6 +91,8 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
                     )}
                 </section>
             )}
+
+            {media && <AdminMediaCard id={business.id} media={media} saved={query.bilde}/>}
 
             {unclaimed && (
                 <section className={styles.card}>
