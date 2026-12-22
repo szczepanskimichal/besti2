@@ -490,6 +490,18 @@ export type AdminWeek = { weekStart: string; newBusinesses: number; newCustomers
 export type AdminAction = { createdUtc: string; adminEmail: string; text: string; businessId: string | null };
 
 // Logo, photos (the first is the cover) and description of a page nobody owns yet; BESTI fills them in from /admin
+// "Få et forslag gratis": a business that wants BESTI to make its page
+export type AdminProposal = {
+    id: string;
+    businessName: string;
+    link: string | null;
+    orgNumber: string | null;
+    contact: string;
+    source: string | null;
+    createdUtc: string;
+    handledUtc: string | null;
+};
+
 export type AdminBusinessMedia = {
     logoUrl: string | null;
     description: string | null;

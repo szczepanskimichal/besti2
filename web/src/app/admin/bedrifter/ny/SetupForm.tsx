@@ -12,9 +12,14 @@ import styles from "../../admin.module.css";
 const example = "Herreklipp; 30; 450\nDameklipp; 45; 690\nFarge og klipp; 1 t 30 min; fra 1 290\nKonsultasjon; 15; etter avtale";
 
 // The same fields as the sign-up, without login and password, plus the price list pasted as lines
-export default function SetupForm() {
+type Props = {
+    // Filled in before the first send (e.g. from a "Få et forslag gratis" request)
+    initial?: Record<string, string>;
+};
+
+export default function SetupForm({ initial }: Props) {
     const [state, formAction] = useActionState<FormState, FormData>(setupBusinessAction, {});
-    const value = (field: string) => state.values?.[field] ?? "";
+    const value = (field: string) => state.values?.[field] ?? initial?.[field] ?? "";
     const formRef = useRef<HTMLFormElement>(null);
     const [registry, setRegistry] = useState<{ message: string; ok: boolean } | null>(null);
     const [looking, setLooking] = useState(false);

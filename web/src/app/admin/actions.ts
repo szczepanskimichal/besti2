@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createAdminBusiness, decideBusiness, deleteAdminBusinessImage, deleteUnclaimedBusiness, setAdminBusinessDescription, uploadAdminBusinessImage, hideReview, inviteBusinessOwner, makeBusinessPreviewLink, removeReportedContent, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, setReportHandled, showReview, suspendBusiness } from "@/lib/api";
+import { createAdminBusiness, decideBusiness, deleteAdminBusinessImage, deleteUnclaimedBusiness, setAdminBusinessDescription, uploadAdminBusinessImage, hideReview, inviteBusinessOwner, makeBusinessPreviewLink, removeReportedContent, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, setProposalHandled, setReportHandled, showReview, suspendBusiness } from "@/lib/api";
 import type { FormState } from "@/lib/formState";
 import { getToken } from "@/lib/auth";
 
@@ -62,6 +62,14 @@ export async function feedbackHandledAction(formData: FormData) {
     const id = String(formData.get("id") ?? "");
     await setFeedbackHandled(token, id, formData.get("angre") !== "1");
     redirect(`/admin/tilbakemeldinger#t-${id}`);
+}
+
+// "Få et forslag gratis": mark one as handled (the page is made and the link sent), or open it again
+export async function proposalHandledAction(formData: FormData) {
+    const token = await adminToken();
+    const id = String(formData.get("id") ?? "");
+    await setProposalHandled(token, id, formData.get("angre") !== "1");
+    redirect(`/admin/forslag#f-${id}`);
 }
 
 // "Rapporter": mark one as handled (or open again), or hide the review / delete the message

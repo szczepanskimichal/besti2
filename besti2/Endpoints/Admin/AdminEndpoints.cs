@@ -4,6 +4,7 @@ using besti2.Application.Accounts;
 using besti2.Application.Admin;
 using besti2.Application.Businesses;
 using besti2.Application.Feedbacks;
+using besti2.Application.Proposals;
 using besti2.Application.Images;
 using besti2.Application.Reports;
 using besti2.Infrastructure.Services;
@@ -34,6 +35,16 @@ public static class AdminEndpoints
         group.MapPost("/tilbakemeldinger/{id:guid}/behandlet", async (Guid id, bool? angre, IFeedbackService feedback,
                 CancellationToken cancellationToken) =>
             await feedback.SetHandledAsync(id, angre != true, DateTime.UtcNow, cancellationToken)
+                ? Results.NoContent()
+                : Results.NotFound());
+
+        // "Få et forslag gratis": businesses that want BESTI to make their page, open ones first
+        group.MapGet("/forslag", async (IProposalService proposals, CancellationToken cancellationToken) =>
+            Results.Ok(await proposals.GetForAdminAsync(cancellationToken)));
+
+        group.MapPost("/forslag/{id:guid}/behandlet", async (Guid id, bool? angre, IProposalService proposals,
+                CancellationToken cancellationToken) =>
+            await proposals.SetHandledAsync(id, angre != true, DateTime.UtcNow, cancellationToken)
                 ? Results.NoContent()
                 : Results.NotFound());
 
