@@ -453,3 +453,14 @@
     color: var(--color-primary-dark);
     font-weight: 700;
 }
+
+/* "Få et forslag gratis": the form inside "Vi setter opp alt for dere" (the buttons on top jump here) */
+.proposal {
+    margin: 8px 0 20px;
+    scroll-margin-top: 90px;
+}
+.orSend {
+    margin: 0 0 10px;
+    color: var(--color-muted);
+    font: 400 0.95rem var(--font-small);
+}

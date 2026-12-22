@@ -233,6 +233,7 @@ app.MapOwnerInviteEndpoints();
 app.MapOfferEndpoints();
 app.MapBookingChatEndpoints();
 app.MapReportEndpoints();
+app.MapProposalEndpoints();
 app.MapPanelEndpoints();
 app.MapAdminEndpoints();
 app.MapAuthEndpoints();

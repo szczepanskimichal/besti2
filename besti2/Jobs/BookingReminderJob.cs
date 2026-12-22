@@ -1,3 +1,4 @@
+using besti2.Application.Proposals;
 using besti2.Application.Bookings;
 using besti2.Application.Invites;
 using besti2.Application.Reports;
@@ -62,6 +63,10 @@ public class BookingReminderJob(
 
                 // Handled reports hold copies of private messages: gone after 180 days
                 await scope.ServiceProvider.GetRequiredService<IReportService>()
+                    .DeleteOldAsync(DateTime.UtcNow, stoppingToken);
+
+                // "Få et forslag gratis": requests are gone after 90 days
+                await scope.ServiceProvider.GetRequiredService<IProposalService>()
                     .DeleteOldAsync(DateTime.UtcNow, stoppingToken);
 
                 JobHeartbeats.Ran("Påminnelser", true);

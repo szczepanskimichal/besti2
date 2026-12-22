@@ -299,3 +299,26 @@ a.primaryButton {
     text-decoration: none;
     margin-top: 8px;
 }
+
+/* "Ikke tid? Vi lager siden for dere": the proposal form, closed until opened */
+.proposal {
+    margin: 0 0 20px;
+    border-radius: 16px;
+    background: var(--color-card-base);
+}
+
+.proposal > summary {
+    cursor: pointer;
+    padding: 14px 18px;
+    color: #e6fff6;
+    font: 700 16px/1.4 var(--font-heading);
+}
+
+.proposal[open] > summary {
+    padding-bottom: 6px;
+}
+
+.proposal > form {
+    margin: 0 8px 8px;
+    width: auto;
+}

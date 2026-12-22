@@ -120,6 +120,11 @@ export async function registerBusiness(input: Record<string, string | boolean>):
     return toResult(await apiFetch("/api/businesses/register", { method: "POST", body: input, forwardIp: true }));
 }
 
+// "Få et forslag gratis": the business asks BESTI to make its page and send a link (no account needed)
+export async function sendProposalRequest(input: Record<string, string>): Promise<ApiResult> {
+    return toResult(await apiFetch("/api/forslag", { method: "POST", body: input, forwardIp: true }));
+}
+
 // "Forslag til {Firma}": a hidden page BESTI set up, opened with its secret preview link (null = wrong or expired link)
 export async function getBusinessPreview(slug: string, code: string): Promise<BusinessDetails | null> {
     if (!/^[a-z0-9-]{1,80}$/.test(slug) || !/^[A-Za-z0-9_-]{20,64}$/.test(code)) {

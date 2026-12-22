@@ -1,0 +1,41 @@
+/* "Få et forslag gratis": the same glass form as the sign-up, a little wider spacing on top */
+.card {
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.heading > :first-child {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+}
+
+.title {
+    margin: 0;
+    color: #ffffff;
+    font: 700 1.25rem/1.25 var(--font-heading);
+}
+
+.optional {
+    font-family: var(--font-small);
+    font-weight: 400;
+    font-size: 14px;
+    color: #a9cfc6;
+}
+
+/* The robot field: off screen, not display:none (some robots skip hidden inputs) */
+.trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}

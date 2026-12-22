@@ -5,6 +5,7 @@ import GoogleButton from "@/components/GoogleButton/GoogleButton";
 import { getReferrer } from "@/lib/api";
 import RegisterBusinessForm from "./RegisterBusinessForm";
 import HelpBox from "./HelpBox";
+import ProposalForm from "@/components/ProposalForm/ProposalForm";
 import { registerAction } from "./actions";
 import { DEMO_PAGES } from "@/lib/demoPages";
 import styles from "./page.module.css";
@@ -43,6 +44,11 @@ export default async function RegisterBusinessPage({ searchParams }: RegisterBus
                 ))}
                 {" "}eller <NextLink href="/for-bedrifter">les hva dere får</NextLink>.
             </p>
+            {/* "Få et forslag gratis": for those who would rather not fill in anything; closed until opened */}
+            <details className={styles.proposal}>
+                <summary data-umami-event="reg-forslag-open">Ikke tid? Vi lager siden for dere, gratis</summary>
+                <ProposalForm source="registrer-bedrift" id="forslag"/>
+            </details>
             <GoogleButton next={afterGoogle} business event="reg-google"/>
             <RegisterBusinessForm action={registerAction} withLogin method="epost" referralCode={referralCode}/>
             <HelpBox/>
