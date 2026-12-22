@@ -36,11 +36,11 @@ export const metadata: Metadata = {
     // Full addresses for links shared on Facebook, Messenger etc.
     metadataBase: new URL(SITE_URL),
     title: {
-        default: "BESTI – Finn og bestill time",
+        default: "BESTI – booking på nett",
         template: "%s | BESTI",
     },
-    description: "Finn frisører, håndverkere og andre lokale bedrifter i Norge, se ledige tider og bestill time på nett.",
-    openGraph: { siteName: "BESTI", locale: "nb_NO", type: "website" },
+    description: "BESTI – booking på nett. Finn frisører, håndverkere og andre lokale bedrifter i Norge, se ledige tider og bestill time på nett.",
+    openGraph: { siteName: "BESTI – booking på nett", locale: "nb_NO", type: "website" },
     // Not in Google yet (see ALLOW_INDEXING); pages with their own robots setting keep it
     robots: ALLOW_INDEXING ? undefined : { index: false, follow: false },
 };

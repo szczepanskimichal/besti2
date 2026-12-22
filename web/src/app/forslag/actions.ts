@@ -5,7 +5,7 @@ import { sendProposalRequest } from "@/lib/api";
 import type { FormState } from "@/lib/formState";
 
 const FIELDS = ["businessName", "link", "orgNumber", "contact", "source", "website"] as const;
-const PLACES = ["topp", "midt", "bunn", "sticky"];
+const PLACES = ["topp", "midt", "bunn", "sticky", "forside"];
 
 // "Send meg et forslag": errors back to the form with what was typed, success goes to the thank-you page
 export async function sendProposalAction(_previous: FormState, formData: FormData): Promise<FormState> {
