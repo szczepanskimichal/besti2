@@ -43,7 +43,9 @@ export default function TakeOverForm({ code, email, needsPhone = false }: { code
                 <span>
                     Jeg godtar <NextLink href="/vilkar">vilkårene</NextLink>, også{" "}
                     <NextLink href="/vilkar#databehandleravtale">databehandleravtalen</NextLink>, og bekrefter at
-                    jeg har lest <NextLink href="/personvern">personvernerklæringen</NextLink>.
+                    jeg har lest <NextLink href="/personvern">personvernerklæringen</NextLink>, og at bedriften ikke
+                    tilbyr <NextLink href="/vilkar#forbudte-tjenester">forbudte tjenester</NextLink> (for eksempel
+                    seksuelle tjenester, narkotika eller vold).
                 </span>
             </label>
             <SubmitButton className={styles.primaryButton} pendingText="Tar over…">
