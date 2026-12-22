@@ -28,8 +28,17 @@ const timeWindows: Record<string, { from?: string; to?: string }> = {
     kveld: {from: "17:00"},
 };
 // Every search (?q=, ?city=, ?page= ...) is the same page for Google: only bestiapp.no/ goes in the results
+// The title and link preview say what BESTI is (people do not know the name yet)
 export const metadata: Metadata = {
     alternates: {canonical: "/"},
+    title: {absolute: "BESTI – booking på nett | Bestill time hos lokale bedrifter"},
+    openGraph: {
+        title: "BESTI – booking på nett",
+        description: "Bestill time hos frisør, negler, renhold, håndverker, bilverksted og andre lokale bedrifter. Finn ledig tid og bestill på under ett minutt.",
+        siteName: "BESTI – booking på nett",
+        locale: "nb_NO",
+        type: "website",
+    },
 };
 
 // "Nær meg" radius choices in km (0 = all distances)
@@ -61,8 +70,15 @@ export default async function Home({searchParams}: HomeProps) {
             <section className={styles.hero}>
                 {/* On a phone the title fills the first screen alone, with a button down to the search */}
                 <div className={styles.heroIntro}>
-                    <h1 className={styles.heroTitle}>Magiske opplevelser med din BESTI</h1>
-                    <p className={styles.heroLead}>Finn ledig time og bestill på under ett minutt</p>
+                    <h1 className={styles.heroTitle}>Bestill time hos lokale bedrifter</h1>
+                    <p className={styles.heroLead}>
+                        Frisør, negler, renhold, håndverker, bilverksted og mer. Finn ledig tid og bestill på under ett minutt.
+                    </p>
+                    {/* For business owners who land here first: straight to "Få et forslag gratis" (counted as plass=forside) */}
+                    <Link href="/for-bedrifter?forslag=forside#forslag" className={styles.businessLink}
+                          data-umami-event="forside-bedrift">
+                        Driver du bedrift? Få din egen bookingside gratis →
+                    </Link>
                     <JumpToSearchButton className={styles.jumpButton}/>
                 </div>
                 <Form action="/" id="sok" className={styles.filters} scroll={false}>

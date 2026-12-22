@@ -109,7 +109,7 @@ const FAQ: { q: string; a: ReactNode }[] = [
 // "For bedrifter": the page every message and e-mail to businesses links to. Same aurora, glass cards and mint
 // buttons as the rest of BESTI; the pictures are real screenshots of the app
 type ForBusinessesProps = {
-    // forslag = which button opened "Få et forslag gratis" (topp/bunn), counted when the request is sent
+    // forslag = which button opened "Få et forslag gratis" (topp/bunn/sticky, forside = link on the start page), counted when the request is sent
     searchParams: Promise<{ verv?: string; forslag?: string }>;
 };
 
@@ -122,7 +122,7 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
     const mail = priceListMail(code);
     // The form further down; the button says where it was opened from (the colleague's code stays in the address)
     const proposal = (place: string) => `/for-bedrifter?${new URLSearchParams({ ...(code ? { verv: code } : {}), forslag: place })}#forslag`;
-    const proposalPlace = forslag === "topp" || forslag === "bunn" || forslag === "sticky" ? forslag : "midt";
+    const proposalPlace = forslag === "topp" || forslag === "bunn" || forslag === "sticky" || forslag === "forside" ? forslag : "midt";
     return (
         <main className={styles.main}>
             <section className={styles.hero}>

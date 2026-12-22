@@ -11,7 +11,7 @@ type Props = {
     // Which page it is on (saved with the request, and decides the Umami event on the thank-you page)
     source: "for-bedrifter" | "registrer-bedrift";
     // Where on the page: counted with the event
-    place?: "topp" | "midt" | "bunn" | "sticky";
+    place?: "topp" | "midt" | "bunn" | "sticky" | "forside";
     id?: string;
 };
 

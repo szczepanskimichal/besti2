@@ -164,6 +164,23 @@
     margin: 8px 0 10px;
 }
 
+/* "Driver du bedrift?" under the lead: small and quiet, the search stays the main thing */
+.businessLink {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 6px 4px;
+    color: #a6f2dd;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-shadow: 0 1px 10px rgba(2, 12, 16, 0.6);
+}
+
+.businessLink:hover {
+    color: #e6fff6;
+}
+
 /* Syne like the title (Ada 2026-11-06), a little more air under the title, lines broken evenly */
 .heroLead {
     font-family: var(--font-heading);
