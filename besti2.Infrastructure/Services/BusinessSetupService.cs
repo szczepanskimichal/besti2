@@ -249,6 +249,34 @@ public class BusinessSetupService(
         return business.PreviewToken;
     }
 
+    public async Task<bool> IsUnclaimedAsync(Guid businessId, CancellationToken cancellationToken = default) =>
+        await dbContext.Businesses.AnyAsync(b => b.Id == businessId && b.IsHidden && !b.IsDemo
+                                                 && b.SuspendedUtc == null, cancellationToken)
+        && !await dbContext.Users.AnyAsync(u => u.BusinessId == businessId, cancellationToken);
+
+    public async Task<string?> SetDescriptionAsync(Guid businessId, string? description,
+        CancellationToken cancellationToken = default)
+    {
+        if (!await IsUnclaimedAsync(businessId, cancellationToken))
+        {
+            return NotUnclaimed;
+        }
+
+        var text = description?.Trim() ?? "";
+        if (text.Length > 1000)
+        {
+            return "Beskrivelsen kan ha maks 1000 tegn.";
+        }
+
+        var business = await dbContext.Businesses.FirstAsync(b => b.Id == businessId, cancellationToken);
+        business.Description = text == "" ? null : text;
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return null;
+    }
+
+    // Same wording everywhere: after the take-over the owner changes the page in the panel
+    public const string NotUnclaimed = "Dette går bare for en skjult side uten eier. Eieren endrer siden i panelet.";
+
     public async Task<OwnerInviteDto?> GetInviteAsync(string token, DateTime nowUtc,
         CancellationToken cancellationToken = default)
     {

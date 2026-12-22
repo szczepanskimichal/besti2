@@ -484,3 +484,73 @@
     font-size: 14px;
     margin: 8px 0 12px;
 }
+
+/* "Bilder og beskrivelse" for a page nobody owns yet */
+.mediaHeading {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    margin: 18px 0 8px;
+}
+
+.mediaRow {
+    margin-bottom: 8px;
+}
+
+.mediaLogo {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+}
+
+.mediaGrid {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+}
+
+.mediaItem {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mediaItem img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.mediaBadge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: var(--color-card-base);
+    color: var(--color-primary);
+}
+
+.mediaUpload {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.mediaUpload input[type="file"] {
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.mediaUpload .error {
+    flex-basis: 100%;
+}

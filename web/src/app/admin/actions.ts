@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createAdminBusiness, decideBusiness, deleteUnclaimedBusiness, hideReview, inviteBusinessOwner, makeBusinessPreviewLink, removeReportedContent, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, setReportHandled, showReview, suspendBusiness } from "@/lib/api";
+import { createAdminBusiness, decideBusiness, deleteAdminBusinessImage, deleteUnclaimedBusiness, setAdminBusinessDescription, uploadAdminBusinessImage, hideReview, inviteBusinessOwner, makeBusinessPreviewLink, removeReportedContent, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, setReportHandled, showReview, suspendBusiness } from "@/lib/api";
 import type { FormState } from "@/lib/formState";
 import { getToken } from "@/lib/auth";
 
@@ -127,4 +127,34 @@ export async function deleteUnclaimedAction(formData: FormData) {
     const id = String(formData.get("id") ?? "");
     const result = await deleteUnclaimedBusiness(token, id);
     redirect(result.ok ? "/admin/bedrifter?slettet=1" : `/admin/bedrifter/${encodeURIComponent(id)}?feil=${encodeURIComponent(result.message)}`);
+}
+
+// "Bilder og beskrivelse" on a page nobody owns yet: logo or a photo (errors back to the form, success reloads)
+export async function adminUploadImageAction(_previous: FormState, formData: FormData): Promise<FormState> {
+    const token = await adminToken();
+    const id = String(formData.get("id") ?? "");
+    const kind = formData.get("kind") === "logo" ? "logo" : "gallery";
+    const file = formData.get("image");
+    if (!(file instanceof File) || file.size === 0) {
+        return { error: "Velg et bilde." };
+    }
+    const result = await uploadAdminBusinessImage(token, id, kind, file);
+    if (!result.ok) {
+        return { error: result.message };
+    }
+    redirect(`/admin/bedrifter/${encodeURIComponent(id)}?bilde=${kind}#bilder`);
+}
+
+export async function adminDeleteImageAction(formData: FormData) {
+    const token = await adminToken();
+    const id = String(formData.get("id") ?? "");
+    const result = await deleteAdminBusinessImage(token, id, String(formData.get("imageId") ?? ""));
+    redirect(`/admin/bedrifter/${encodeURIComponent(id)}${result.ok ? "?bilde=slettet" : `?feil=${encodeURIComponent(result.message)}`}#bilder`);
+}
+
+export async function adminDescriptionAction(formData: FormData) {
+    const token = await adminToken();
+    const id = String(formData.get("id") ?? "");
+    const result = await setAdminBusinessDescription(token, id, String(formData.get("description") ?? ""));
+    redirect(`/admin/bedrifter/${encodeURIComponent(id)}${result.ok ? "?bilde=tekst" : `?feil=${encodeURIComponent(result.message)}`}#bilder`);
 }

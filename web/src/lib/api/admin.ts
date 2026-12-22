@@ -1,5 +1,5 @@
-import type {AdminAction, AdminBusinessDetails, AdminBusinessRow, AdminCustomer, AdminHealth, AdminOverview, AdminReasons, AdminReview} from "@/lib/types";
-import {apiFetch, toResult, type ApiResult} from "./client";
+import type {AdminAction, AdminBusinessDetails, AdminBusinessMedia, AdminBusinessRow, AdminCustomer, AdminHealth, AdminOverview, AdminReasons, AdminReview} from "@/lib/types";
+import {API_URL, UPLOAD_TIMEOUT_MS, apiFetch, safeFetch, toResult, type ApiResult} from "./client";
 // /admin: only for the e-mails in Admin:Emails on the server. null = not an admin (or not logged in)
 
 async function adminGet<T>(path: string, token: string): Promise<T | null> {
@@ -160,4 +160,34 @@ export async function inviteBusinessOwner(token: string, id: string, email: stri
 export async function deleteUnclaimedBusiness(token: string, id: string): Promise<ApiResult> {
     return toResult(await apiFetch(`/api/admin/businesses/${encodeURIComponent(id)}/delete-unclaimed`,
         { method: "POST", token }));
+}
+
+// Logo, photos and description for a page nobody owns yet (null = the page has an owner or is visible)
+export function getAdminBusinessMedia(token: string, id: string): Promise<AdminBusinessMedia | null> {
+    return adminGet<AdminBusinessMedia>(`/api/admin/businesses/${encodeURIComponent(id)}/media`, token);
+}
+
+// kind "logo" replaces the logo, "gallery" adds a photo (the first photo is the big picture at the top)
+export async function uploadAdminBusinessImage(token: string, id: string, kind: "logo" | "gallery", file: File): Promise<ApiResult> {
+    const body = new FormData();
+    body.append("file", file);
+    // Not apiFetch: FormData sets its own Content-Type (with the file boundary)
+    const res = await safeFetch(`${API_URL}/api/admin/businesses/${encodeURIComponent(id)}/${kind}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body,
+        cache: "no-store",
+        signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+    });
+    return toResult(res);
+}
+
+export async function deleteAdminBusinessImage(token: string, id: string, imageId: string): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/admin/businesses/${encodeURIComponent(id)}/gallery/${encodeURIComponent(imageId)}`,
+        { method: "DELETE", token }));
+}
+
+export async function setAdminBusinessDescription(token: string, id: string, description: string): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/admin/businesses/${encodeURIComponent(id)}/description`,
+        { method: "PUT", token, body: { description } }));
 }
