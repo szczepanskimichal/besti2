@@ -573,7 +573,6 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("OrgNumber")
-                        .IsRequired()
                         .HasMaxLength(9)
                         .HasColumnType("nvarchar(9)");
 
@@ -650,7 +649,8 @@ namespace besti2.Infrastructure.Persistence.Migrations
                         .HasFilter("[CalendarFeedToken] IS NOT NULL");
 
                     b.HasIndex("OrgNumber")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[OrgNumber] IS NOT NULL");
 
                     b.HasIndex("OwnerInviteTokenHash");
 

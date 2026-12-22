@@ -40,9 +40,9 @@ public class ProposalService(
 
         var contact = request.Contact?.Trim() ?? "";
         if (contact.Length == 0 || contact.Length > ProposalRules.MaxContactLength
-                                || !(IsEmail(contact) || PhoneNumber.IsValid(contact)))
+                                || !(IsEmail(contact) || PhoneNumber.IsValid(contact) || IsInstagram(contact)))
         {
-            return "Skriv en e-post eller et telefonnummer, så vi kan sende dere lenken.";
+            return "Skriv Instagram (f.eks. @salongen), telefon eller e-post, så vi kan sende dere lenken.";
         }
 
         var link = request.Link?.Trim() ?? "";
@@ -134,6 +134,14 @@ public class ProposalService(
         await dbContext.SaveChangesAsync(cancellationToken);
         return old.Count;
     }
+
+    // "@salongen", "salongen" is too loose; "@salongen" or an instagram.com link is clear enough to send a DM
+    private static bool IsInstagram(string value) =>
+        InstagramHandle.IsMatch(value)
+        || (value.Contains("instagram.com/", StringComparison.OrdinalIgnoreCase) && !value.Contains(' '));
+
+    private static readonly System.Text.RegularExpressions.Regex InstagramHandle =
+        new(@"^@[A-Za-z0-9._]{2,30}$", System.Text.RegularExpressions.RegexOptions.Compiled);
 
     private static bool IsEmail(string value) =>
         value.Contains('@') && !value.Contains(' ') && MailAddress.TryCreate(value, out var address)

@@ -57,8 +57,8 @@ export default function SetupForm({ initial }: Props) {
         <form ref={formRef} action={formAction} className={`${form.form} ${styles.setupForm}`}>
             {state.error && <p className={form.error} role="alert">{state.error}</p>}
             <label className={form.field}>
-                Organisasjonsnummer
-                <input name="orgNumber" required inputMode="numeric" maxLength={11} defaultValue={value("orgNumber")}/>
+                Organisasjonsnummer (valgfritt)
+                <input name="orgNumber" inputMode="numeric" maxLength={11} defaultValue={value("orgNumber")}/>
             </label>
             <button type="button" className={form.registryButton} onClick={fillFromRegistry} disabled={looking}>
                 {looking ? "Henter…" : "Hent fra Brønnøysund"}

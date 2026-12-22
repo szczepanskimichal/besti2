@@ -10,7 +10,8 @@ public class Business
 
     // The short page address, e.g. "klipp-og-stil-frisor-gjovik" (unique, never changes, see BusinessSlug)
     public string Slug { get; set; } = null!;
-    public string OrgNumber { get; set; } = null!;
+    // 9 digits, optional (22.12): without it there is no "Verifisert bedrift" badge, BESTI approves the page as usual
+    public string? OrgNumber { get; set; }
     public BusinessCategory Category { get; set; }
 
     // Public contact e-mail shown to customers (optional). The owner logs in with another, private address

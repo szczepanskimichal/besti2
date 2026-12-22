@@ -45,7 +45,7 @@ public record AdminSetupStep(string Title, bool Done);
 
 public record AdminBusinessDetailsDto(
     AdminBusinessRow Business,
-    string OrgNumber,
+    string? OrgNumber,
     string Address,
     string PostalCode,
     string? PublicEmail,

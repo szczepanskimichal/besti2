@@ -3,7 +3,7 @@ namespace besti2.Application.Businesses;
 // What BESTI sees on the approval page before clicking "Godkjenn"
 public record BusinessApprovalDto(
     string Name,
-    string OrgNumber,
+    string? OrgNumber,
     string Category,
     string Address,
     string PostalCode,
