@@ -104,7 +104,7 @@ export type ServiceTemplate = {
 
 export type BusinessApproval = {
     name: string;
-    orgNumber: string;
+    orgNumber: string | null;
     category: string;
     address: string;
     postalCode: string;
@@ -510,7 +510,7 @@ export type AdminBusinessMedia = {
 
 export type AdminBusinessDetails = {
     business: AdminBusinessRow;
-    orgNumber: string;
+    orgNumber: string | null;
     address: string;
     postalCode: string;
     publicEmail: string | null;

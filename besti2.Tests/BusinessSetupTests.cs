@@ -215,6 +215,18 @@ public class BusinessSetupTests
         Assert.False(await s.Service.IsUnclaimedAsync(Guid.NewGuid()));
     }
 
+    // check if BESTI can set up a page without an org number (no badge), and a wrong one is still refused
+    [Fact]
+    public async Task CreateAsync_WithoutOrgNumber_Works()
+    {
+        var s = CreateSetup();
+        var result = await s.Service.CreateAsync(Salon() with { OrgNumber = "" });
+        var business = await s.Db.Businesses.SingleAsync(b => b.Id == result.BusinessId);
+        Assert.Null(business.OrgNumber);
+        Assert.Null(business.VerifiedUtc);
+        Assert.NotNull((await s.Service.CreateAsync(Salon() with { OrgNumber = "123", BusinessName = "X" })).Error);
+    }
+
     // check if a wrong phone number is still refused when one is typed
     [Fact]
     public async Task CreateAsync_WrongPhone_Fails()

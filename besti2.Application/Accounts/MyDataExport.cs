@@ -23,7 +23,7 @@ public record MyDataExport(
 // A business owner's own business (the customers' data belongs to the business: Kunder → Eksporter CSV)
 public record ExportBusiness(
     string Name,
-    string OrgNumber,
+    string? OrgNumber,
     string Address,
     string PostalCode,
     string City,

@@ -34,7 +34,8 @@ export default async function AdminProposalsPage() {
             <ul className={styles.list}>
                 {items.map((item) => {
                     const setup = `/admin/bedrifter/ny?${new URLSearchParams({ navn: item.businessName, ...(item.orgNumber ? { orgnr: item.orgNumber } : {}) })}`;
-                    const isEmail = item.contact.includes("@");
+                    const isInstagram = item.contact.startsWith("@") || item.contact.toLowerCase().includes("instagram.com/");
+                    const isEmail = !isInstagram && item.contact.includes("@");
                     return (
                         <li key={item.id} id={`f-${item.id}`} className={styles.card}>
                             <div className={styles.cardHeader}>
@@ -42,7 +43,8 @@ export default async function AdminProposalsPage() {
                                 <span className={styles.muted}>{formatDate(item.createdUtc)} kl. {formatTime(item.createdUtc)}</span>
                             </div>
                             <p className={styles.muted}>
-                                <a href={isEmail ? `mailto:${item.contact}` : `tel:${item.contact.replace(/\s/g, "")}`}>{item.contact}</a>
+                                <a href={isInstagram ? toHref(item.contact) : isEmail ? `mailto:${item.contact}` : `tel:${item.contact.replace(/\s/g, "")}`}
+                                   target={isInstagram ? "_blank" : undefined} rel={isInstagram ? "noopener noreferrer" : undefined}>{item.contact}</a>
                                 {item.orgNumber && <> · org.nr. {item.orgNumber}</>}
                                 {item.source && <> · fra /{item.source}</>}
                                 {item.handledUtc && <> · behandlet {formatDate(item.handledUtc)}</>}

@@ -66,8 +66,8 @@ export default function PrivacyPage() {
                         vedkommende skriver for deg. Dette gjør vi for å holde BESTI trygt og fjerne innhold som bryter
                         vilkårene (berettiget interesse).</li>
                     <li><strong>«Få et forslag gratis»</strong> (for bedrifter): ber en bedrift oss lage bookingsiden,
-                        lagrer vi bedriftens navn, Instagram eller nettside, organisasjonsnummer (hvis det er oppgitt) og
-                        e-post eller telefon, og sender det på e-post til BESTI. Vi bruker det bare til å lage siden og
+                        lagrer vi bedriftens navn, Instagram, telefon eller e-post og
+                        organisasjonsnummeret (hvis det er oppgitt), og sender det på e-post til BESTI. Vi bruker det bare til å lage siden og
                         sende lenken (berettiget interesse, art. 6 nr. 1 f).</li>
                     <li><strong>«Nær meg»:</strong> trykker du på «Nær meg», spør nettleseren deg om lov til å bruke
                         posisjonen din. Posisjonen avrundes til omtrent 100 meter, brukes bare til å sortere søket etter

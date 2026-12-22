@@ -178,12 +178,14 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
                         <dd>{details.address}, {details.postalCode} {business.city}</dd>
                         <dt>Org.nr.</dt>
                         <dd>
-                            <a href={`https://virksomhet.brreg.no/nb/oppslag/enheter/${details.orgNumber}`}
-                               rel="noopener noreferrer" target="_blank">{details.orgNumber}</a>
+                            {details.orgNumber ? (
+                                <a href={`https://virksomhet.brreg.no/nb/oppslag/enheter/${details.orgNumber}`}
+                                   rel="noopener noreferrer" target="_blank">{details.orgNumber}</a>
+                            ) : "Uten org.nr. (ingen merke)"}
                             {business.verified ? " · Verifisert" : ""}
                         </dd>
                         <dt>Brønnøysund</dt>
-                        <dd><RegistryName orgNumber={details.orgNumber} name={business.name}/></dd>
+                        <dd>{details.orgNumber ? <RegistryName orgNumber={details.orgNumber} name={business.name}/> : "–"}</dd>
                         <dt>Hørte om BESTI</dt>
                         <dd>{details.referralSource ?? "Ikke oppgitt"}</dd>
                         <dt>Anbefalt av</dt>

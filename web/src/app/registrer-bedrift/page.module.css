@@ -303,8 +303,10 @@ a.primaryButton {
 /* "Ikke tid? Vi lager siden for dere": the proposal form, closed until opened */
 .proposal {
     margin: 0 0 20px;
+    border: 1.5px solid rgba(166, 242, 221, 0.6);
     border-radius: 16px;
     background: var(--color-card-base);
+    box-shadow: 0 0 16px rgba(114, 214, 189, 0.2);
 }
 
 .proposal > summary {
@@ -321,4 +323,22 @@ a.primaryButton {
 .proposal > form {
     margin: 0 8px 8px;
     width: auto;
+}
+
+/* "(valgfritt)" after a label */
+.optional {
+    font-family: var(--font-small);
+    font-weight: 400;
+    font-size: 14px;
+    color: #a9cfc6;
+}
+
+/* "Ingen organisasjonsnummer ennå? Ikke noe problem. Registrer uten" under the org number */
+.noOrg {
+    margin: -8px 0 0;
+    color: #d8f5ee;
+    font: 500 15px/1.5 var(--font-small);
+}
+.noOrg .foundEdit {
+    padding: 0 2px;
 }

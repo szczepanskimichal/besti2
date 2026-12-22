@@ -54,17 +54,25 @@ export default async function ApprovalPage({ searchParams }: ApprovalPageProps) 
             <div className={styles.card}>
                 <p className={styles.when}>{business.name}</p>
                 <p className={styles.service}>
-                    Org.nr. {business.orgNumber} · {getCategoryLabel(business.category)}
+                    {business.orgNumber ? `Org.nr. ${business.orgNumber}` : "Uten org.nr."} · {getCategoryLabel(business.category)}
                 </p>
                 <p className={styles.muted}>
                     {business.address}, {business.postalCode} {business.city}<br/>
                     {business.email} · {business.phoneNumber}
                 </p>
-                <p><RegistryName orgNumber={business.orgNumber} name={business.name}/></p>
-                <p>
-                    <a href={`https://virksomhet.brreg.no/nb/oppslag/enheter/${business.orgNumber}`}
-                       target="_blank" rel="noopener noreferrer">Se bedriften i Brønnøysundregistrene</a>
-                </p>
+                {business.orgNumber ? (
+                    <>
+                        <p><RegistryName orgNumber={business.orgNumber} name={business.name}/></p>
+                        <p>
+                            <a href={`https://virksomhet.brreg.no/nb/oppslag/enheter/${business.orgNumber}`}
+                               target="_blank" rel="noopener noreferrer">Se bedriften i Brønnøysundregistrene</a>
+                        </p>
+                    </>
+                ) : (
+                    <p className={styles.muted}>
+                        Uten organisasjonsnummer: sjekk Instagram eller nettside, og ring gjerne før du godkjenner.
+                    </p>
+                )}
                 <form action={approveBusinessAction}>
                     <input type="hidden" name="token" value={token}/>
                     <SubmitButton className={styles.primaryButton} pendingText="Godkjenner…">Godkjenn</SubmitButton>

@@ -87,8 +87,9 @@ public class AppDbContext : IdentityDbContext<AppUser>
             e.HasIndex(x => x.ReferralCode).IsUnique().HasFilter("[ReferralCode] IS NOT NULL");
             e.HasIndex(x => x.ReferredByBusinessId);
             e.Property((x => x.Name)).IsRequired().HasMaxLength(200);
-            e.Property(x => x.OrgNumber).IsRequired().HasMaxLength(9);
-            e.HasIndex(x => x.OrgNumber).IsUnique();
+            // Optional: unique only when filled in (SQL Server filters out the empty ones)
+            e.Property(x => x.OrgNumber).HasMaxLength(9);
+            e.HasIndex(x => x.OrgNumber).IsUnique().HasFilter("[OrgNumber] IS NOT NULL");
             e.Property(x => x.Slug).IsRequired().HasMaxLength(80);
             e.HasIndex(x => x.Slug).IsUnique();
             e.Property(x => x.PostalCode).IsRequired().HasMaxLength(4);

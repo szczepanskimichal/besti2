@@ -34,7 +34,7 @@ public interface IBusinessSetupService
 
 public record AdminSetupRequest(
     string BusinessName,
-    string OrgNumber,
+    string? OrgNumber, // optional: a page without it gets no "Verifisert bedrift" badge
     string Category,
     string? Phone, // optional: the owner gives it when taking over
     string Address,

@@ -464,3 +464,70 @@
     color: var(--color-muted);
     font: 400 0.95rem var(--font-small);
 }
+
+/* Under the main button: the easy way in three short steps */
+.miniSteps {
+    display: grid;
+    gap: 8px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    color: #d8eee8;
+    font: 500 1rem/1.4 var(--font-small);
+}
+.miniSteps li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.miniSteps span {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid #a6f2dd;
+    border-radius: 50%;
+    color: #a6f2dd;
+    font: 700 0.875rem var(--font-heading);
+}
+.selfLink {
+    margin: 16px 0 0;
+    color: var(--color-muted);
+    font: 400 0.95rem var(--font-small);
+}
+.selfLink a {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+/* Phones only: the same button stays at the bottom of the screen */
+.stickyCta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, rgba(2, 12, 18, 0.92) 35%);
+}
+.stickyCta .primary {
+    width: 100%;
+    max-width: 420px;
+}
+@media (max-width: 767px) {
+    .main {
+        padding-bottom: 110px;
+    }
+}
+@media (min-width: 768px) {
+    .stickyCta {
+        display: none;
+    }
+}
+.selfLink strong {
+    color: #e6fff6;
+}

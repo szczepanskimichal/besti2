@@ -45,13 +45,16 @@ public class ProposalTests
     {
         var (_, mail, service) = await CreateAsync();
         Assert.Contains("navnet", await service.SendAsync(new ProposalRequestDto(" ", null, null, "912 34 567", null), Now));
-        Assert.Contains("e-post eller et telefonnummer",
+        Assert.Contains("Instagram",
             await service.SendAsync(new ProposalRequestDto("Salong", null, null, "hei", null), Now));
+        Assert.Null(await service.SendAsync(new ProposalRequestDto("Insta 1", null, null, "@t.beauty_hov", null), Now));
+        Assert.Null(await service.SendAsync(new ProposalRequestDto("Insta 2", null, null,
+            "https://www.instagram.com/tbeautyhov/", null), Now));
         Assert.Contains("Organisasjonsnummeret",
             await service.SendAsync(new ProposalRequestDto("Salong", null, "123", "912 34 567", null), Now));
         Assert.Null(await service.SendAsync(new ProposalRequestDto("Salong", null, null, "912 34 567", "ukjent"), Now));
         Assert.Null((await service.GetForAdminAsync())[0].Source); // unknown page names are not stored
-        Assert.Single(mail.Sent);
+        Assert.Equal(3, mail.Sent.Count);
     }
 
     // check if a robot (hidden field filled) and a double click do not fill the inbox
