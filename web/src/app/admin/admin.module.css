@@ -451,6 +451,16 @@
     max-width: 640px;
 }
 
+/* "Hent fra Brønnøysund" under the org number: a normal admin button, not full width */
+.registryButton {
+    align-self: flex-start;
+}
+
+.registryButton:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
 .setupForm textarea {
     font-family: var(--font-small);
     font-size: 15px;

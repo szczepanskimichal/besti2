@@ -60,7 +60,7 @@ export default function SetupForm({ initial }: Props) {
                 Organisasjonsnummer (valgfritt)
                 <input name="orgNumber" inputMode="numeric" maxLength={11} defaultValue={value("orgNumber")}/>
             </label>
-            <button type="button" className={form.registryButton} onClick={fillFromRegistry} disabled={looking}>
+            <button type="button" className={`${styles.secondaryButton} ${styles.registryButton}`} onClick={fillFromRegistry} disabled={looking}>
                 {looking ? "Henter…" : "Hent fra Brønnøysund"}
             </button>
             {registry && <p className={registry.ok ? form.hint : form.error} role="status">{registry.message}</p>}
