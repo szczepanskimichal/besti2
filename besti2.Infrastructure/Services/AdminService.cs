@@ -151,6 +151,9 @@ public class AdminService(AppDbContext dbContext, IEmailService? emailService = 
                 .ToListAsync(cancellationToken),
             OwnerInviteEmail: business.OwnerInviteEmail,
             OwnerInviteExpiresUtc: business.OwnerInviteExpiresUtc,
+            PreviewToken: business.IsHidden && !await dbContext.Users.AnyAsync(u => u.BusinessId == id, cancellationToken)
+                ? business.PreviewToken
+                : null,
             ReferredById: business.ReferredByBusinessId,
             ReferredByName: business.ReferredByBusinessId is Guid referrer
                 ? await dbContext.Businesses.Where(b => b.Id == referrer).Select(b => b.Name)

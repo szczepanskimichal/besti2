@@ -8,7 +8,9 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import RegistryName from "@/components/RegistryName/RegistryName";
-import { decideAction, deleteUnclaimedAction, inviteOwnerAction, noteAction, suspendAction } from "../../actions";
+import { decideAction, deleteUnclaimedAction, inviteOwnerAction, noteAction, previewLinkAction, suspendAction } from "../../actions";
+import CopyButton from "@/components/CopyButton/CopyButton";
+import { SITE_URL } from "@/lib/site";
 import NoteForm from "./NoteForm";
 import styles from "../../admin.module.css";
 import GlassSelect from "@/components/GlassSelect/GlassSelect";
@@ -83,6 +85,33 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
                             </form>
                             <Link href={`/admin/bedrifter/${business.id}?avvis=1`} className={styles.dangerButton}>Avvis …</Link>
                         </div>
+                    )}
+                </section>
+            )}
+
+            {unclaimed && (
+                <section className={styles.card}>
+                    <h2 className={styles.cardTitle}>Forhåndsvisning</h2>
+                    {details.previewToken ? (
+                        <>
+                            <p className={styles.muted}>
+                                Send lenken til bedriften (DM eller e-post), så ser de sin egen side med banneret
+                                «Forslag til {business.name} fra BESTI». Ingen kan bestille der, og Google ser den ikke.
+                                Lenken slutter å virke når eieren tar over siden.
+                            </p>
+                            <p className={styles.previewLink}>
+                                <a href={`${SITE_URL}/${business.slug}?forhandsvis=${details.previewToken}`} target="_blank"
+                                   rel="noopener noreferrer">{`${SITE_URL}/${business.slug}?forhandsvis=${details.previewToken}`}</a>
+                            </p>
+                            <CopyButton text={`${SITE_URL}/${business.slug}?forhandsvis=${details.previewToken}`}
+                                        label="Kopier lenken" className={styles.primaryButton}/>
+                        </>
+                    ) : (
+                        <form action={previewLinkAction}>
+                            <input type="hidden" name="id" value={business.id}/>
+                            <p className={styles.muted}>Lag en lenke bedriften kan åpne for å se siden før de tar den over.</p>
+                            <SubmitButton className={styles.primaryButton} pendingText="Lager …">Lag forhåndsvisningslenke</SubmitButton>
+                        </form>
                     )}
                 </section>
             )}

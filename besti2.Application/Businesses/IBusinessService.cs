@@ -7,6 +7,10 @@ public interface IBusinessService
     // The public page by its short address (bestiapp.no/klipp-og-stil-frisor-gjovik); null when not found
     Task<BusinessDetailsDto?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default);
 
+    // "Forslag til {Firma}": a hidden page BESTI set up, opened with its secret preview link before anyone owns it.
+    // null when the link is wrong, or the page is visible, taken over, a demo or closed by BESTI
+    Task<BusinessDetailsDto?> GetPreviewAsync(string slug, string token, CancellationToken cancellationToken = default);
+
     // The owner's panel: also a business that is still waiting for approval
     Task<BusinessDetailsDto?> GetForPanelAsync(Guid id, CancellationToken cancellationToken = default);
 

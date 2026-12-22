@@ -105,6 +105,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
             e.Property(x => x.OwnerInviteEmail).HasMaxLength(250);
             e.Property(x => x.OwnerInviteTokenHash).HasMaxLength(64);
             e.HasIndex(x => x.OwnerInviteTokenHash);
+            e.Property(x => x.PreviewToken).HasMaxLength(64);
             e.Property(x => x.CalendarFeedToken).HasMaxLength(64);
             e.HasIndex(x => x.CalendarFeedToken).IsUnique();
             e.Property(x => x.AdminNote).HasMaxLength(2000);

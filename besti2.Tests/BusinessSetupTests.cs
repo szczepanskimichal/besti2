@@ -156,6 +156,49 @@ public class BusinessSetupTests
         Assert.NotNull(await s.Service.TakeOverAsync(token, new TakeOverRequest("Test123!", true), DateTime.UtcNow));
     }
 
+    // check "Forslag til {Firma}": a page set up without a phone opens with its preview link only until it is taken over,
+    // and the take-over asks for the phone number
+    [Fact]
+    public async Task Preview_WithoutPhone_WorksUntilTakeOver()
+    {
+        var s = CreateSetup();
+        var pages = new BusinessService(s.Db, new FakeGeocodingService(), new FakeImageStorage());
+        var id = (await s.Service.CreateAsync(Salon() with { Phone = " " })).BusinessId!.Value;
+        var business = await s.Db.Businesses.SingleAsync(b => b.Id == id);
+        Assert.Equal("", business.PhoneNumber);
+        var preview = await s.Service.PreviewTokenAsync(id);
+        Assert.Equal(business.PreviewToken, preview);
+        Assert.Equal(preview, await s.Service.PreviewTokenAsync(id)); // the same link every time
+
+        var page = await pages.GetPreviewAsync(business.Slug, preview!);
+        Assert.NotNull(page);
+        Assert.Equal(3, page.Services.Count);
+        Assert.Null(await pages.GetPreviewAsync(business.Slug, "feil-kode"));
+        Assert.Null(await pages.GetBySlugAsync(business.Slug)); // still hidden for everyone else
+
+        Assert.Null(await s.Service.InviteOwnerAsync(id, "eier@lilis.example", DateTime.UtcNow));
+        var token = TokenFrom(s.Mail);
+        Assert.True((await s.Service.GetInviteAsync(token, DateTime.UtcNow))!.NeedsPhone);
+        Assert.Contains("telefonnummer",
+            await s.Service.TakeOverAsync(token, new TakeOverRequest("Test123!", true), DateTime.UtcNow));
+        Assert.Null(await s.Service.TakeOverAsync(token, new TakeOverRequest("Test123!", true, "912 34 567"),
+            DateTime.UtcNow));
+
+        await s.Db.Entry(business).ReloadAsync();
+        Assert.Equal("912 34 567", business.PhoneNumber);
+        Assert.Null(business.PreviewToken);
+        Assert.Null(await pages.GetPreviewAsync(business.Slug, preview!));
+        Assert.Null(await s.Service.PreviewTokenAsync(id));
+    }
+
+    // check if a wrong phone number is still refused when one is typed
+    [Fact]
+    public async Task CreateAsync_WrongPhone_Fails()
+    {
+        var s = CreateSetup();
+        Assert.Contains("telefonnummer", (await s.Service.CreateAsync(Salon() with { Phone = "12" })).Error);
+    }
+
     // check if the agreement, a weak password and an old link stop the take-over
     [Fact]
     public async Task TakeOver_WithoutAgreementWeakPasswordOrOldLink_IsRefused()

@@ -84,8 +84,8 @@ export default function SetupForm() {
                 </label>
             </div>
             <label className={form.field}>
-                Telefon
-                <input name="phone" type="tel" required maxLength={20} defaultValue={value("phone")}/>
+                Telefon (valgfritt, eieren fyller inn når de tar over)
+                <input name="phone" type="tel" maxLength={20} defaultValue={value("phone")}/>
             </label>
             <label className={form.field}>
                 E-post til kunder (valgfritt)

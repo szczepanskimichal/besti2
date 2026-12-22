@@ -109,6 +109,16 @@ public static class AdminEndpoints
             return ToResult(error);
         });
 
+        // "Forslag til {Firma}": the preview link for a hidden page nobody owns yet (made once, then the same link)
+        group.MapPost("/businesses/{id:guid}/preview-link", async (Guid id, IBusinessSetupService setupService,
+            CancellationToken cancellationToken) =>
+        {
+            var token = await setupService.PreviewTokenAsync(id, cancellationToken);
+            return token is null
+                ? Results.BadRequest(new { message = "Forhåndsvisning går bare for en skjult side uten eier." })
+                : Results.Ok(new { token });
+        });
+
         // Only a page nobody has taken over yet (a typo, or the salon said no)
         group.MapPost("/businesses/{id:guid}/delete-unclaimed", async (Guid id, ClaimsPrincipal principal,
             IBusinessRegistrationService registrationService, IAdminService adminService,

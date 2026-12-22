@@ -7,8 +7,8 @@ import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import { takeOverAction } from "./actions";
 import styles from "../registrer-bedrift/page.module.css";
 
-// Only a password and the agreement: everything else BESTI has filled in already
-export default function TakeOverForm({ code, email }: { code: string; email: string }) {
+// Only a password and the agreement (and the phone number, when BESTI did not have it): everything else is filled in
+export default function TakeOverForm({ code, email, needsPhone = false }: { code: string; email: string; needsPhone?: boolean }) {
     const [state, formAction] = useActionState<FormState, FormData>(takeOverAction, {});
     return (
         <form action={formAction} className={styles.form}>
@@ -22,6 +22,16 @@ export default function TakeOverForm({ code, email }: { code: string; email: str
                 E-post for innlogging
                 <input name="email" type="email" value={email} readOnly autoComplete="username"/>
             </label>
+            {needsPhone && (
+                <>
+                    <label className={styles.field}>
+                        Telefon til bedriften
+                        <input name="phone" type="tel" required maxLength={20} autoComplete="tel"
+                               defaultValue={state.values?.phone ?? ""}/>
+                    </label>
+                    <p className={styles.hint}>Vises på siden, så kundene kan ringe dere.</p>
+                </>
+            )}
             <label className={styles.field}>
                 Velg passord
                 <input name="password" type="password" required minLength={6} autoComplete="new-password"/>

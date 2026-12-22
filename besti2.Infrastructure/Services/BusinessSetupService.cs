@@ -33,7 +33,6 @@ public class BusinessSetupService(
             || string.IsNullOrWhiteSpace(request.Address)
             || string.IsNullOrWhiteSpace(request.PostalCode)
             || string.IsNullOrWhiteSpace(request.City)
-            || string.IsNullOrWhiteSpace(request.Phone)
             || request.BusinessName.Length > 200
             || request.Address.Length > 200
             || request.City.Length > 200)
@@ -41,7 +40,9 @@ public class BusinessSetupService(
             return Error("Fyll ut alle feltene.");
         }
 
-        if (!PhoneNumber.IsValid(request.Phone))
+        // The phone number is optional here (often not in the price list): the owner gives it when taking the page over
+        var phone = request.Phone?.Trim() ?? "";
+        if (phone != "" && !PhoneNumber.IsValid(phone))
         {
             return Error("Oppgi et gyldig telefonnummer, f.eks. 912 34 567.");
         }
@@ -107,7 +108,7 @@ public class BusinessSetupService(
             OrgNumber = orgNumber,
             Category = category,
             Email = contactEmail,
-            PhoneNumber = request.Phone.Trim(),
+            PhoneNumber = phone,
             Address = request.Address.Trim(),
             PostalCode = postalCode,
             City = request.City.Trim(),
@@ -118,6 +119,7 @@ public class BusinessSetupService(
             // BESTI made it, so there is nothing left to approve
             ApprovedUtc = nowUtc,
             CreatedUtc = nowUtc,
+            PreviewToken = SecureToken.New(),
             VerifiedUtc = verifiedUtc,
             ReferralSource = ReferralSources.Clean(request.ReferralSource),
             ReferredByBusinessId = await Referrals.FindAsync(dbContext, request.ReferralCode, cancellationToken)
@@ -229,6 +231,24 @@ public class BusinessSetupService(
         return null;
     }
 
+    public async Task<string?> PreviewTokenAsync(Guid businessId, CancellationToken cancellationToken = default)
+    {
+        var business = await dbContext.Businesses.FirstOrDefaultAsync(b => b.Id == businessId, cancellationToken);
+        if (business is not { IsHidden: true, IsDemo: false, SuspendedUtc: null }
+            || await dbContext.Users.AnyAsync(u => u.BusinessId == businessId, cancellationToken))
+        {
+            return null;
+        }
+
+        if (business.PreviewToken is null)
+        {
+            business.PreviewToken = SecureToken.New();
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        return business.PreviewToken;
+    }
+
     public async Task<OwnerInviteDto?> GetInviteAsync(string token, DateTime nowUtc,
         CancellationToken cancellationToken = default)
     {
@@ -244,7 +264,7 @@ public class BusinessSetupService(
             .Select(s => new OwnerInviteServiceDto(s.Name, s.DurationMinutes, s.PriceNok, s.PriceType.ToString()))
             .ToListAsync(cancellationToken);
         return new OwnerInviteDto(business.Name, business.Address, business.PostalCode, business.City,
-            business.OwnerInviteEmail!, services);
+            business.OwnerInviteEmail!, services, NeedsPhone: string.IsNullOrWhiteSpace(business.PhoneNumber));
     }
 
     public async Task<string?> TakeOverAsync(string token, TakeOverRequest request, DateTime nowUtc,
@@ -259,6 +279,13 @@ public class BusinessSetupService(
         if (!request.AcceptDataProcessing)
         {
             return "Du må godta vilkårene og databehandleravtalen for å ta over siden.";
+        }
+
+        // Set up without a phone number: customers need one to reach the business, so it is asked for here
+        var phone = request.Phone?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(business.PhoneNumber) && !PhoneNumber.IsValid(phone))
+        {
+            return "Oppgi et gyldig telefonnummer, f.eks. 912 34 567.";
         }
 
         var password = request.Password ?? "";
@@ -294,6 +321,12 @@ public class BusinessSetupService(
         business.OwnerInviteEmail = null;
         business.OwnerInviteTokenHash = null;
         business.OwnerInviteExpiresUtc = null;
+        business.PreviewToken = null;
+        if (string.IsNullOrWhiteSpace(business.PhoneNumber))
+        {
+            business.PhoneNumber = phone;
+        }
+
         business.DataProcessingAcceptedUtc = nowUtc;
         business.IsHidden = business.SuspendedUtc is not null;
         dbContext.Notifications.Add(new Notification

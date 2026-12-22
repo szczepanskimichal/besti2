@@ -509,6 +509,7 @@ export type AdminBusinessDetails = {
     // "Vi setter opp alt for deg": where the take-over link went, and until when it works
     ownerInviteEmail: string | null;
     ownerInviteExpiresUtc: string | null;
+    previewToken: string | null; // "Forslag til {Firma}": the secret part of the preview link (hidden page, no owner)
     referredById: string | null; // "Anbefal BESTI": the business whose link was used
     referredByName: string | null;
     referredCount: number; // businesses that signed up with this one's link
@@ -620,6 +621,7 @@ export type OwnerInvite = {
     city: string;
     email: string;
     services: { name: string; durationMinutes: number; priceNok: number | null; priceType: string }[];
+    needsPhone: boolean; // set up without a phone number: the form asks for it
 };
 
 // /ansatt: one place of work with the employee's own visits

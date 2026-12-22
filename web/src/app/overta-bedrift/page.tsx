@@ -61,7 +61,7 @@ export default async function TakeOverPage({ searchParams }: TakeOverPageProps) 
                 </p>
             </section>
 
-            <TakeOverForm code={code} email={invite.email}/>
+            <TakeOverForm code={code} email={invite.email} needsPhone={invite.needsPhone}/>
         </main>
     );
 }

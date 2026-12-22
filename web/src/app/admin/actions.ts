@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createAdminBusiness, decideBusiness, deleteUnclaimedBusiness, hideReview, inviteBusinessOwner, removeReportedContent, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, setReportHandled, showReview, suspendBusiness } from "@/lib/api";
+import { createAdminBusiness, decideBusiness, deleteUnclaimedBusiness, hideReview, inviteBusinessOwner, makeBusinessPreviewLink, removeReportedContent, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, setReportHandled, showReview, suspendBusiness } from "@/lib/api";
 import type { FormState } from "@/lib/formState";
 import { getToken } from "@/lib/auth";
 
@@ -111,6 +111,14 @@ export async function inviteOwnerAction(formData: FormData) {
     const id = String(formData.get("id") ?? "");
     const result = await inviteBusinessOwner(token, id, String(formData.get("email") ?? ""));
     redirect(`/admin/bedrifter/${encodeURIComponent(id)}?${result.ok ? "sendt=1" : `feil=${encodeURIComponent(result.message)}`}`);
+}
+
+// "Lag forhåndsvisning": for a page set up before preview links existed
+export async function previewLinkAction(formData: FormData) {
+    const token = await adminToken();
+    const id = String(formData.get("id") ?? "");
+    const result = await makeBusinessPreviewLink(token, id);
+    redirect(`/admin/bedrifter/${encodeURIComponent(id)}${result.ok ? "" : `?feil=${encodeURIComponent(result.message)}`}`);
 }
 
 // "Slett siden" (after the confirm step) for a page nobody has taken over
