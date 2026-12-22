@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { Fragment } from "react";
+import { preload } from "react-dom";
 import NextLink from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getBusinessBySlug, getBusinessPreview, getBusinessReviews, getMe, getMyFavoriteIds, getMyLoyalty, getTipsInvite } from "@/lib/api";
@@ -127,6 +128,8 @@ export default async function BusinessPage({ params, searchParams }: Props) {
 
     // The first gallery photo is the big picture at the top, like a cover on Instagram
     const cover = business.gallery[0]?.url;
+    // A background image is found late by the browser: ask for it first, it is the biggest thing on the screen
+    if (cover) preload(cover, { as: "image", fetchPriority: "high" });
     const isNew = isNewOnBesti(business.joinedUtc);
     const hoursList = (
         <dl className={styles.hours}>
