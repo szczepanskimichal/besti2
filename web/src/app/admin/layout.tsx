@@ -25,6 +25,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                     <Link href="/admin/bedrifter" className={styles.navLink}>Bedrifter</Link>
                     <Link href="/admin/vurderinger" className={styles.navLink}>Vurderinger</Link>
                     <Link href="/admin/kunder" className={styles.navLink}>Kunder</Link>
+                    <Link href="/admin/forslag" className={styles.navLink}>Forslag</Link>
                     <Link href="/admin/tilbakemeldinger" className={styles.navLink}>Tilbakemeldinger</Link>
                     <Link href="/admin/rapporter" className={styles.navLink}>Rapporter</Link>
                     <Link href="/admin/system" className={styles.navLink}>System</Link>

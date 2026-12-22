@@ -67,6 +67,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<FriendTip> FriendTips { get; set; } = null!;
     public DbSet<BookingSeries> BookingSeries { get; set; } = null!;
     public DbSet<Feedback> Feedbacks { get; set; } = null!;
+    public DbSet<ProposalRequest> ProposalRequests { get; set; } = null!;
     public DbSet<ContentReport> ContentReports { get; set; } = null!;
     public DbSet<UserBlock> UserBlocks { get; set; } = null!;
 
@@ -572,6 +573,16 @@ public class AppDbContext : IdentityDbContext<AppUser>
             e.HasOne(x => x.Business).WithMany()
                 .HasForeignKey(x => x.BusinessId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ProposalRequest>(e =>
+        {
+            e.Property(x => x.BusinessName).IsRequired().HasMaxLength(200);
+            e.Property(x => x.Link).HasMaxLength(300);
+            e.Property(x => x.OrgNumber).HasMaxLength(9);
+            e.Property(x => x.Contact).IsRequired().HasMaxLength(256);
+            e.Property(x => x.Source).HasMaxLength(40);
+            e.HasIndex(x => x.CreatedUtc);
         });
 
         modelBuilder.Entity<ContentReport>(e =>

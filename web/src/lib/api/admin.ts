@@ -1,4 +1,4 @@
-import type {AdminAction, AdminBusinessDetails, AdminBusinessMedia, AdminBusinessRow, AdminCustomer, AdminHealth, AdminOverview, AdminReasons, AdminReview} from "@/lib/types";
+import type {AdminAction, AdminBusinessDetails, AdminBusinessMedia, AdminProposal, AdminBusinessRow, AdminCustomer, AdminHealth, AdminOverview, AdminReasons, AdminReview} from "@/lib/types";
 import {API_URL, UPLOAD_TIMEOUT_MS, apiFetch, safeFetch, toResult, type ApiResult} from "./client";
 // /admin: only for the e-mails in Admin:Emails on the server. null = not an admin (or not logged in)
 
@@ -190,4 +190,14 @@ export async function deleteAdminBusinessImage(token: string, id: string, imageI
 export async function setAdminBusinessDescription(token: string, id: string, description: string): Promise<ApiResult> {
     return toResult(await apiFetch(`/api/admin/businesses/${encodeURIComponent(id)}/description`,
         { method: "PUT", token, body: { description } }));
+}
+
+// "Få et forslag gratis": open ones first
+export function getAdminProposals(token: string): Promise<AdminProposal[] | null> {
+    return adminGet<AdminProposal[]>("/api/admin/forslag", token);
+}
+
+export async function setProposalHandled(token: string, id: string, handled: boolean): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/admin/forslag/${encodeURIComponent(id)}/behandlet${handled ? "" : "?angre=true"}`,
+        { method: "POST", token }));
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import { getReferrer } from "@/lib/api";
 import { DEMO_PAGES } from "@/lib/demoPages";
+import ProposalForm from "@/components/ProposalForm/ProposalForm";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -101,16 +102,20 @@ const FAQ: { q: string; a: ReactNode }[] = [
 // "For bedrifter": the page every message and e-mail to businesses links to. Same aurora, glass cards and mint
 // buttons as the rest of BESTI; the pictures are real screenshots of the app
 type ForBusinessesProps = {
-    searchParams: Promise<{ verv?: string }>;
+    // forslag = which button opened "Få et forslag gratis" (topp/bunn), counted when the request is sent
+    searchParams: Promise<{ verv?: string; forslag?: string }>;
 };
 
 export default async function ForBusinessesPage({ searchParams }: ForBusinessesProps) {
     // "Anbefal BESTI til en kollega": /for-bedrifter?verv=CODE carries the code on to the sign-up
-    const { verv } = await searchParams;
+    const { verv, forslag } = await searchParams;
     const referrer = verv ? await getReferrer(verv) : null;
     const code = referrer ? verv!.trim().toUpperCase() : null;
     const register = code ? `/registrer-bedrift?${new URLSearchParams({ verv: code })}` : "/registrer-bedrift";
     const mail = priceListMail(code);
+    // The form further down; the button says where it was opened from (the colleague's code stays in the address)
+    const proposal = (place: string) => `/for-bedrifter?${new URLSearchParams({ ...(code ? { verv: code } : {}), forslag: place })}#forslag`;
+    const proposalPlace = forslag === "topp" || forslag === "bunn" ? forslag : "midt";
     return (
         <main className={styles.main}>
             <section className={styles.hero}>
@@ -133,7 +138,8 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
                     <div className={styles.ctas}>
                         <Link href={register} className={styles.primary} data-umami-event="fb-registrer"
                               data-umami-event-plass="topp">Registrer bedriften gratis</Link>
-                        <a href="#vi-setter-opp" className={styles.secondary} data-umami-event="fb-vi-setter-opp">Vi setter opp alt for dere</a>
+                        <Link href={proposal("topp")} className={styles.secondary} data-umami-event="fb-forslag-open"
+                              data-umami-event-plass="topp">Få en ferdig side gratis</Link>
                     </div>
                     {/* One example page per kind of business, so everyone sees a page like their own */}
                     <div className={styles.demoLink}>
@@ -159,13 +165,13 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
                 <p className={styles.eyebrow}>Ingen jobb for dere</p>
                 <h2 id="setup-title" className={styles.h2}>Vi setter opp alt for dere</h2>
                 <p className={styles.sectionLead}>
-                    Dere slipper å skrive inn tjenester og priser selv. Send oss prislisten, så gjør vi resten.
+                    Dere slipper å skrive inn tjenester og priser selv. Fortell oss hvem dere er, så gjør vi resten.
                 </p>
                 <ol className={styles.steps}>
                     <li>
                         <span className={styles.stepNumber} aria-hidden="true">1</span>
-                        <strong>Send oss prislisten</strong>
-                        <span>Et bilde, en PDF eller en lenke holder. På e-post eller Instagram.</span>
+                        <strong>Fortell oss hvem dere er</strong>
+                        <span>Navn og Instagram eller nettside holder. Prisene finner vi der, eller dere sender prislisten.</span>
                     </li>
                     <li>
                         <span className={styles.stepNumber} aria-hidden="true">2</span>
@@ -175,11 +181,15 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
                     <li>
                         <span className={styles.stepNumber} aria-hidden="true">3</span>
                         <strong>Dere tar over</strong>
-                        <span>Dere får en lenke, velger passord og deler siden med kundene.</span>
+                        <span>Dere får en lenke, ser siden og velger passord hvis dere liker den.</span>
                     </li>
                 </ol>
+                <div id="forslag" className={styles.proposal}>
+                    <ProposalForm source="for-bedrifter" place={proposalPlace}/>
+                </div>
+                <p className={styles.orSend}>Eller send prislisten selv:</p>
                 <div className={styles.ctas}>
-                    <a href={mail} className={styles.primary} data-umami-event="fb-prisliste" data-umami-event-plass="midt">Send prislisten på e-post</a>
+                    <a href={mail} className={styles.secondary} data-umami-event="fb-prisliste" data-umami-event-plass="midt">Send prislisten på e-post</a>
                     <a href={INSTAGRAM} className={styles.secondary} target="_blank" rel="noopener noreferrer"
                        data-umami-event="fb-instagram">
                         Send på Instagram
@@ -266,12 +276,12 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
 
             <section className={styles.final}>
                 <h2 className={styles.h2}>Klare til å prøve?</h2>
-                <p className={styles.sectionLead}>Registrer dere på et par minutter, eller send oss prislisten.</p>
+                <p className={styles.sectionLead}>Registrer dere på et par minutter, eller la oss lage siden for dere.</p>
                 <div className={styles.ctas}>
                     <Link href={register} className={styles.primary} data-umami-event="fb-registrer"
                           data-umami-event-plass="bunn">Registrer bedriften gratis</Link>
-                    <a href={mail} className={styles.secondary} data-umami-event="fb-prisliste"
-                       data-umami-event-plass="bunn">Send oss prislisten</a>
+                    <Link href={proposal("bunn")} className={styles.secondary} data-umami-event="fb-forslag-open"
+                          data-umami-event-plass="bunn">Få en ferdig side gratis</Link>
                 </div>
                 <p className={styles.ask}>
                     Lurer dere på noe? <a href={QUESTION_MAIL} data-umami-event="fb-skriv-til-oss">Skriv til oss</a>,

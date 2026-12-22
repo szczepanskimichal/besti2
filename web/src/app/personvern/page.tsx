@@ -15,7 +15,7 @@ export default function PrivacyPage() {
     return (
         <main className={styles.main}>
             <h1>Personvernerklæring</h1>
-            <p className={styles.updated}>Sist oppdatert: 21. desember 2026</p>
+            <p className={styles.updated}>Sist oppdatert: 22. desember 2026</p>
 
             <p className={styles.intro}>
                 Her forklarer vi hvilke personopplysninger BESTI behandler, hvorfor, hvor lenge og hvilke rettigheter
@@ -65,6 +65,10 @@ export default function PrivacyPage() {
                         Blokkerer du noen i BESTI-chatten, lagrer vi hvem du har blokkert, slik at vi kan skjule det
                         vedkommende skriver for deg. Dette gjør vi for å holde BESTI trygt og fjerne innhold som bryter
                         vilkårene (berettiget interesse).</li>
+                    <li><strong>«Få et forslag gratis»</strong> (for bedrifter): ber en bedrift oss lage bookingsiden,
+                        lagrer vi bedriftens navn, Instagram eller nettside, organisasjonsnummer (hvis det er oppgitt) og
+                        e-post eller telefon, og sender det på e-post til BESTI. Vi bruker det bare til å lage siden og
+                        sende lenken (berettiget interesse, art. 6 nr. 1 f).</li>
                     <li><strong>«Nær meg»:</strong> trykker du på «Nær meg», spør nettleseren deg om lov til å bruke
                         posisjonen din. Posisjonen avrundes til omtrent 100 meter, brukes bare til å sortere søket etter
                         avstand, og blir ikke lagret.</li>
@@ -194,6 +198,8 @@ export default function PrivacyPage() {
                     <li><strong>Rapporter:</strong> slettes 180 dager etter at BESTI har behandlet dem, eller med en
                         gang når kontoen til den som rapporterte eller den som ble rapportert slettes.
                         <strong> Blokkering:</strong> til du opphever den eller en av kontoene slettes.</li>
+                    <li><strong>«Få et forslag gratis»:</strong> forespørselen slettes automatisk 90 dager etter at den ble
+                        sendt. Tar bedriften siden i bruk, gjelder det som står om bedriftskonto.</li>
                     <li><strong>Varsler:</strong> til du sletter dem, men aldri lenger enn 7 dager for kunder og 14 dager
                         for bedrifter.</li>
                     <li><strong>Venteliste:</strong> til dagen er over. <strong>Favoritter og «Tid for ny time?»:</strong>

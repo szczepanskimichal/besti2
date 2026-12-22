@@ -6,7 +6,13 @@ import styles from "../../admin.module.css";
 export const metadata: Metadata = { title: "Sett opp bedrift" };
 
 // "Vi setter opp alt for deg": BESTI fills in the business and the price list, the owner only chooses a password
-export default function NewBusinessPage() {
+type NewBusinessPageProps = {
+    // From "Få et forslag gratis" in /admin/forslag: the name and org number are filled in already
+    searchParams: Promise<{ navn?: string; orgnr?: string }>;
+};
+
+export default async function NewBusinessPage({ searchParams }: NewBusinessPageProps) {
+    const { navn, orgnr } = await searchParams;
     return (
         <>
             <Link href="/admin/bedrifter" className={styles.back}>← Alle bedrifter</Link>
@@ -15,7 +21,7 @@ export default function NewBusinessPage() {
                 Siden lages skjult, med tjenestene fra prislisten, bedriften som eneste ansatt og åpent man–fre 09–17.
                 Etterpå sender du lenken til eieren, som velger passord og tar over. Da blir siden synlig.
             </p>
-            <SetupForm/>
+            <SetupForm initial={{ businessName: navn?.slice(0, 200) ?? "", orgNumber: orgnr?.slice(0, 11) ?? "" }}/>
         </>
     );
 }
