@@ -11,6 +11,10 @@ public interface IBusinessSetupService
     Task<string?> InviteOwnerAsync(Guid businessId, string? email, DateTime nowUtc,
         CancellationToken cancellationToken = default);
 
+    // "Forslag til {Firma}": the secret part of the preview link, made the first time it is asked for.
+    // null = not possible (the page is visible, has an owner, is a demo or is closed by BESTI)
+    Task<string?> PreviewTokenAsync(Guid businessId, CancellationToken cancellationToken = default);
+
     // The link from the e-mail; null = unknown, expired or already taken over
     Task<OwnerInviteDto?> GetInviteAsync(string token, DateTime nowUtc, CancellationToken cancellationToken = default);
 
@@ -24,7 +28,7 @@ public record AdminSetupRequest(
     string BusinessName,
     string OrgNumber,
     string Category,
-    string Phone,
+    string? Phone, // optional: the owner gives it when taking over
     string Address,
     string PostalCode,
     string City,
@@ -46,6 +50,7 @@ public record OwnerInviteDto(
     string PostalCode,
     string City,
     string Email,
-    IReadOnlyList<OwnerInviteServiceDto> Services);
+    IReadOnlyList<OwnerInviteServiceDto> Services,
+    bool NeedsPhone = false); // set up without a phone number: the take-over form asks for it
 
-public record TakeOverRequest(string? Password, bool AcceptDataProcessing);
+public record TakeOverRequest(string? Password, bool AcceptDataProcessing, string? Phone = null);

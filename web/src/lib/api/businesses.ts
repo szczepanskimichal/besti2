@@ -120,6 +120,15 @@ export async function registerBusiness(input: Record<string, string | boolean>):
     return toResult(await apiFetch("/api/businesses/register", { method: "POST", body: input, forwardIp: true }));
 }
 
+// "Forslag til {Firma}": a hidden page BESTI set up, opened with its secret preview link (null = wrong or expired link)
+export async function getBusinessPreview(slug: string, code: string): Promise<BusinessDetails | null> {
+    if (!/^[a-z0-9-]{1,80}$/.test(slug) || !/^[A-Za-z0-9_-]{20,64}$/.test(code)) {
+        return null;
+    }
+    const res = await apiFetch(`/api/businesses/by-slug/${slug}/preview/${encodeURIComponent(code)}`);
+    return res.ok ? res.json() : null;
+}
+
 // After "Fortsett med Google": the business goes on the logged-in account (no e-mail or password in the form)
 export async function registerBusinessForMe(token: string, input: Record<string, string | boolean>): Promise<ApiResult> {
     return toResult(await apiFetch("/api/me/business", { method: "POST", token, body: input, forwardIp: true }));

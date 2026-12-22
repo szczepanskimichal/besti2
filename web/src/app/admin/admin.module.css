@@ -477,3 +477,10 @@
 .inviteForm input[type="email"] {
     flex: 1 1 240px;
 }
+
+/* "Forhåndsvisning": the long preview link, broken anywhere so it never widens the card */
+.previewLink {
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    margin: 8px 0 12px;
+}

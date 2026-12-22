@@ -63,6 +63,13 @@ public static class BusinessEndpoints
                 var business = await businessService.GetBySlugAsync(slug, cancellationToken);
                 return business is null ? Results.NotFound() : Results.Ok(business);
             });
+        // "Forslag til {Firma}": the page BESTI set up, shown to the owner with its secret link before take-over
+        group.MapGet("/businesses/by-slug/{slug}/preview/{token}",
+            async (string slug, string token, IBusinessService businessService, CancellationToken cancellationToken) =>
+            {
+                var business = await businessService.GetPreviewAsync(slug, token, cancellationToken);
+                return business is null ? Results.NotFound() : Results.Ok(business);
+            });
         // Register a new business with its owner account
         group.MapPost("/businesses/register", async (RegisterBusinessRequest request,
             IBusinessRegistrationService registrationService, CancellationToken cancellationToken) =>

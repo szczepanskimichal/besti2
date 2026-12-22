@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { Fragment } from "react";
 import NextLink from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getBusinessBySlug, getBusinessReviews, getMe, getMyFavoriteIds, getMyLoyalty, getTipsInvite } from "@/lib/api";
+import { getBusinessBySlug, getBusinessPreview, getBusinessReviews, getMe, getMyFavoriteIds, getMyLoyalty, getTipsInvite } from "@/lib/api";
 import { headers } from "next/headers";
 import { getToken } from "@/lib/auth";
 import { bookingSourceFrom } from "@/lib/bookingSources";
@@ -28,22 +28,30 @@ import JsonLd from "@/components/JsonLd/JsonLd";
 import { businessJsonLd } from "@/lib/structuredData";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
 import DemoBanner, { DemoBar } from "@/components/DemoBanner/DemoBanner";
+import PreviewBanner, { PreviewBar } from "@/components/DemoBanner/PreviewBanner";
 import { exampleReviewsFor } from "@/lib/demoPages";
 import { gluedLinkTarget } from "@/lib/gluedLinks";
 
 
 type Props = {
     params: Promise<{ slug: string }>;
-    searchParams: Promise<{ vurderinger?: string; utm_source?: string; tips?: string }>;
+    // forhandsvis = "Forslag til {Firma}": the secret preview link of a hidden page BESTI set up
+    searchParams: Promise<{ vurderinger?: string; utm_source?: string; tips?: string; forhandsvis?: string }>;
 };
 
 // The newest reviews first; "Vis alle" shows up to 500 (a page with thousands would be megabytes on a phone)
 const FirstReviews = 20;
 
 // Title, description and link preview per business (for Google, Messenger, SMS)
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
     const { slug } = await params;
+    const { forhandsvis } = await searchParams;
     const business = await getBusinessBySlug(slug);
+    // The preview link: never for Google, and the secret link is not sent on to other sites
+    const preview = !business && forhandsvis ? await getBusinessPreview(slug, forhandsvis) : null;
+    if (preview) {
+        return { title: `Forslag til ${preview.name}`, robots: privatePage, referrer: "no-referrer" };
+    }
     if (!business) {
         return { title: "Fant ikke bedriften" };
     }
@@ -72,7 +80,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     const { slug } = await params;
     const query = await searchParams;
     const allReviews = query.vurderinger === "alle";
-    const business = await getBusinessBySlug(slug);
+    // A visible page, or (with the secret link) the hidden page BESTI set up and wants to show the owner
+    const business = await getBusinessBySlug(slug)
+        ?? (query.forhandsvis ? await getBusinessPreview(slug, query.forhandsvis) : null);
     if (!business) {
         // A shared link with the next line glued on (e.g. /for-bedrifterSpørsmål): send to the right page
         const target = gluedLinkTarget(slug);
@@ -85,6 +95,8 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         notFound();
     }
 
+    // "Forslag til {Firma}": shown like the real page, but nobody can book and nothing is counted or saved
+    const preview = business.isHidden;
     const token = await getToken();
     // "Hvor kommer kundene fra?": carried to the booking in the address, never stored in the browser
     // "Tips en venn": a friend's share link. Only when the business has a stamp card and the code is real
@@ -139,9 +151,10 @@ export default async function BusinessPage({ params, searchParams }: Props) {
 
     return (
         <main className={styles.main}>
-            {!business.isDemo && <JsonLd data={businessJsonLd(business, reviews)}/>}
+            {!business.isDemo && !preview && <JsonLd data={businessJsonLd(business, reviews)}/>}
             <NextLink href="/" className={styles.back}>← Tilbake til alle bedrifter</NextLink>
             {business.isDemo && <DemoBanner slug={business.slug}/>}
+            {preview && <PreviewBanner name={business.name}/>}
             {tipsFrom && (
                 <p className={styles.tipsBanner} role="status">
                     <CrystalIcon name="hjerte"/>
@@ -158,9 +171,10 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                 {isNew && <span className={styles.stamp}>Ny på<br/>BESTI</span>}
                 <div className={styles.top}>
                     <BusinessLogo name={business.name} category={business.category} logoUrl={business.logoUrl} size="large" />
-                    {!me?.isBusiness && !business.isDemo && <FavoriteButton businessId={business.id} slug={business.slug} saved={saved}/>}
-                    <ShareButton path={`/${business.slug}`} title={business.name} className={styles.share}
-                                 text={`${business.name} i ${business.city} – bestill time på BESTI`}/>
+                    {!me?.isBusiness && !business.isDemo && !preview && <FavoriteButton businessId={business.id} slug={business.slug} saved={saved}/>}
+                    {/* The public address does not open yet on a preview */}
+                    {!preview && <ShareButton path={`/${business.slug}`} title={business.name} className={styles.share}
+                                 text={`${business.name} i ${business.city} – bestill time på BESTI`}/>}
                 </div>
                 <h1 className={styles.title}>{business.name}</h1>
                 <p className={styles.meta}>{getCategoryLabel(business.category)} · {business.city}</p>
@@ -229,7 +243,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                                         <span className={styles.price}>{formatPrice(service.priceNok, service.priceType)}</span>
                                         <span className={styles.duration}>{service.durationMinutes} min</span>
                                         <NextLink
-                                            href={`/${business.slug}/bestill?tjeneste=${service.id}${source ? `&kilde=${source}` : ""}${tipsCode ? `&tips=${tipsCode}` : ""}`}
+                                            href={preview ? "#forslag" : `/${business.slug}/bestill?tjeneste=${service.id}${source ? `&kilde=${source}` : ""}${tipsCode ? `&tips=${tipsCode}` : ""}`}
                                             className={styles.bookButton}
                                         >
                                             Bestill
@@ -346,7 +360,8 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                                     >
                                         Vis vei <CrystalIcon name="kompass"/>
                                     </a>
-                                    <a href={`tel:${business.phoneNumber}`}>{business.phoneNumber}</a>
+                                    {/* A page BESTI set up may not have a phone number yet */}
+                                    {business.phoneNumber && <a href={`tel:${business.phoneNumber}`}>{business.phoneNumber}</a>}
                                 </>
                             )}
                             {business.email && <a href={`mailto:${business.email}`}>{business.email}</a>}
@@ -399,7 +414,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                 </aside>
             </div>
             {/* "Flere frisører i Gjøvik": the local page, for customers comparing and for Google */}
-            {!business.isDemo && (
+            {!business.isDemo && !preview && (
                 <p className={styles.localLink}>
                     <NextLink href={localPath(business.category, business.city)}>
                         Se alle: {localTitle(business.category, business.city)} →
@@ -407,6 +422,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                 </p>
             )}
             {business.isDemo && <DemoBar slug={business.slug}/>}
+            {preview && <PreviewBar name={business.name}/>}
         </main>
     );
 }

@@ -25,6 +25,23 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
             ? GetDetailsAsync(b => b.Slug == slug, false, cancellationToken)
             : Task.FromResult<BusinessDetailsDto?>(null);
 
+    public async Task<BusinessDetailsDto?> GetPreviewAsync(string slug, string token,
+        CancellationToken cancellationToken = default)
+    {
+        if (!BusinessSlug.IsValid(slug) || string.IsNullOrWhiteSpace(token) || token.Length > 64)
+        {
+            return null;
+        }
+
+        var owners = dbContext.Users.Where(u => u.BusinessId != null).Select(u => u.BusinessId);
+        var business = await GetDetailsAsync(
+            b => b.Slug == slug && b.PreviewToken == token && b.IsHidden && !b.IsDemo && b.SuspendedUtc == null
+                 && !owners.Contains(b.Id),
+            true, cancellationToken);
+        // Only what the public page shows
+        return business is null ? null : business with { SuspendedReason = null, GoogleReviewUrl = null };
+    }
+
     public Task<BusinessDetailsDto?> GetForPanelAsync(Guid id, CancellationToken cancellationToken = default) =>
         GetDetailsAsync(b => b.Id == id, true, cancellationToken);
 
