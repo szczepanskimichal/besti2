@@ -11,11 +11,11 @@ type Props = {
     // Which page it is on (saved with the request, and decides the Umami event on the thank-you page)
     source: "for-bedrifter" | "registrer-bedrift";
     // Where on the page: counted with the event
-    place?: "topp" | "midt" | "bunn";
+    place?: "topp" | "midt" | "bunn" | "sticky";
     id?: string;
 };
 
-// "Få et forslag gratis": four fields instead of a sign-up. BESTI makes the page from Instagram or the website
+// "Få et forslag gratis": a name and one way to reach them instead of a sign-up. BESTI makes the page from Instagram or the website
 // and sends a preview link; the business only says yes
 export default function ProposalForm({ source, place = "midt", id }: Props) {
     const [state, formAction] = useActionState<FormState, FormData>(sendProposalAction, {});
@@ -37,17 +37,13 @@ export default function ProposalForm({ source, place = "midt", id }: Props) {
                 <input name="businessName" required maxLength={200} autoComplete="organization" defaultValue={value("businessName")}/>
             </label>
             <label className={form.field}>
-                <span>Instagram eller nettside <span className={styles.optional}>(valgfritt)</span></span>
-                <input name="link" maxLength={300} placeholder="@salongen eller salongen.no" defaultValue={value("link")}/>
+                Instagram, telefon eller e-post
+                <input name="contact" required maxLength={256} autoComplete="off" placeholder="@salongen, 912 34 567 eller e-post"
+                       defaultValue={value("contact")}/>
             </label>
             <label className={form.field}>
                 <span>Organisasjonsnummer <span className={styles.optional}>(valgfritt)</span></span>
                 <input name="orgNumber" inputMode="numeric" maxLength={11} placeholder="9 siffer" defaultValue={value("orgNumber")}/>
-            </label>
-            <label className={form.field}>
-                E-post eller telefon
-                <input name="contact" required maxLength={256} autoComplete="email" placeholder="Hit sender vi lenken"
-                       defaultValue={value("contact")}/>
             </label>
             {/* Hidden from people (and screen readers): only robots fill it in */}
             <div className={styles.trap} aria-hidden="true">
@@ -56,7 +52,7 @@ export default function ProposalForm({ source, place = "midt", id }: Props) {
             </div>
 
             <p className={form.hint}>
-                Vi lager siden med bildene og tjenestene deres og sender dere en lenke. Gratis, uten binding.
+                Vi finner bildene og tjenestene deres, lager siden og sender dere en lenke. Gratis, uten binding.
             </p>
             <SubmitButton className={form.primaryButton} pendingText="Sender …">Send meg et forslag</SubmitButton>
         </form>

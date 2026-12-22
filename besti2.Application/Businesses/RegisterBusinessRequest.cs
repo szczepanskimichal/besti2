@@ -2,7 +2,7 @@ namespace besti2.Application.Businesses;
 
 public record RegisterBusinessRequest(
     string BusinessName,
-    string OrgNumber,
+    string? OrgNumber, // optional: without it, no "Verifisert bedrift" badge
     string Category,
     string Email,
     string Phone,

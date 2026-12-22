@@ -51,6 +51,13 @@ const INCLUDED: { icon: IconName; title: string; text: string }[] = [
 
 const FAQ: { q: string; a: ReactNode }[] = [
     {
+        q: "Må vi ha organisasjonsnummer?",
+        a: <>Nei. Har du ikke organisasjonsnummer ennå, kan du bruke BESTI likevel, også hvis du jobber hjemmefra.
+            Med organisasjonsnummer sjekker vi bedriften i Brønnøysundregistrene, og siden får merket
+            «Verifisert bedrift». Uten nummer ser vi over siden før den vises for kunder. Du har selv ansvaret for
+            registrering, skatt og mva. <Link href="/vilkar">Les vilkårene</Link>.</>,
+    },
+    {
         q: "Hva koster BESTI?",
         a: <>Ingenting i beta-perioden. Kunder som bestiller via deres egen lenke, QR-kode eller Instagram er
             deres kunder, og BESTI tar aldri provisjon på dem. Innfører vi priser, får dere beskjed
@@ -115,7 +122,7 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
     const mail = priceListMail(code);
     // The form further down; the button says where it was opened from (the colleague's code stays in the address)
     const proposal = (place: string) => `/for-bedrifter?${new URLSearchParams({ ...(code ? { verv: code } : {}), forslag: place })}#forslag`;
-    const proposalPlace = forslag === "topp" || forslag === "bunn" ? forslag : "midt";
+    const proposalPlace = forslag === "topp" || forslag === "bunn" || forslag === "sticky" ? forslag : "midt";
     return (
         <main className={styles.main}>
             <section className={styles.hero}>
@@ -134,13 +141,25 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
                         <li>Alt inkludert</li>
                         <li>Gratis i beta</li>
                         <li>Ingen bindingstid</li>
+                        <li>Uten org.nr. også</li>
                     </ul>
+                    {/* The easy way first: most owners do not want to fill in a sign-up, so we make the page for them */}
                     <div className={styles.ctas}>
-                        <Link href={register} className={styles.primary} data-umami-event="fb-registrer"
-                              data-umami-event-plass="topp">Registrer bedriften gratis</Link>
-                        <Link href={proposal("topp")} className={styles.secondary} data-umami-event="fb-forslag-open"
-                              data-umami-event-plass="topp">Få en ferdig side gratis</Link>
+                        <Link href={proposal("topp")} className={styles.primary} data-umami-event="fb-forslag-open"
+                              data-umami-event-plass="topp">Vi lager siden for deg – gratis</Link>
                     </div>
+                    <ol className={styles.miniSteps} aria-label="Slik gjør vi det">
+                        <li><span aria-hidden="true">1</span>Send oss navnet (og Instagram)</li>
+                        <li><span aria-hidden="true">2</span>Vi lager bookingsiden på 24 timer</li>
+                        <li><span aria-hidden="true">3</span>Du ser den og sier ja – ingen binding</li>
+                    </ol>
+                    <p className={styles.selfLink}>
+                        <strong>Har du ikke organisasjonsnummer ennå? Ikke noe problem.</strong> Du kan bruke BESTI likevel.
+                    </p>
+                    <p className={styles.selfLink}>
+                        Vil du heller gjøre det selv? <Link href={register} data-umami-event="fb-registrer"
+                                                            data-umami-event-plass="topp">Registrer bedriften selv</Link>
+                    </p>
                     {/* One example page per kind of business, so everyone sees a page like their own */}
                     <div className={styles.demoLink}>
                         <p>Vil du se hvordan det ser ut? Se en eksempelside:</p>
@@ -288,6 +307,11 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
                     så svarer vi samme dag.
                 </p>
             </section>
+            {/* Phones: the same easy way always one tap away at the bottom of the screen */}
+            <div className={styles.stickyCta}>
+                <Link href={proposal("sticky")} className={styles.primary} data-umami-event="fb-forslag-open"
+                      data-umami-event-plass="sticky">Vi lager siden for deg – gratis</Link>
+            </div>
         </main>
     );
 }

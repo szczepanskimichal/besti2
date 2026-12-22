@@ -172,6 +172,50 @@ public class BusinessRegistrationServiceTests
         Assert.Null(await service.GetApprovalAsync(token));
     }
 
+    // check 22.12: a business without an org number can sign up (two of them too), is never looked up in
+    // Brønnøysund, gets no "Verifisert bedrift" badge and still waits for e-mail confirmation and BESTI's approval
+    [Fact]
+    public async Task RegisterAsync_WithoutOrgNumber_NoBadgeAndWaitsForApproval()
+    {
+        var (_, db, users) = CreateService();
+        var email = new FakeEmailService();
+        var registry = new FakeBusinessRegistry();
+        var service = new BusinessRegistrationService(db, users, new FakeGeocodingService(), email,
+            "http://localhost:3000", registry, adminEmail: "post@bestiapp.no");
+
+        Assert.True((await service.RegisterAsync(TestFrisor() with { OrgNumber = " " })).Success);
+        Assert.True((await service.RegisterAsync(TestFrisor() with
+        {
+            OrgNumber = null, BusinessName = "Negler hjemme", Email = "nr2@negler.example"
+        })).Success);
+        // The same login e-mail again is still refused
+        Assert.False((await service.RegisterAsync(TestFrisor() with
+        {
+            OrgNumber = null, BusinessName = "Kopi", Email = "nr2@negler.example"
+        })).Success);
+
+        var business = await db.Businesses.SingleAsync(b => b.Name == "Test Frisør");
+        Assert.Null(business.OrgNumber);
+        Assert.Null(business.VerifiedUtc);
+        Assert.True(business.IsHidden);
+
+        var owner = (await users.FindByEmailAsync("eier@testfrisor.example"))!;
+        await users.ConfirmEmailAsync(owner, await users.GenerateEmailConfirmationTokenAsync(owner));
+        await service.ShowBusinessOfOwnerAsync(owner.Id);
+        var request = Assert.Single(email.Sent, m => m.To == "post@bestiapp.no");
+        Assert.Contains("uten org.nr.", request.Body);
+        Assert.DoesNotContain("brreg", request.Body);
+        var token = request.Body.Split("/godkjenn?token=")[1].Trim();
+        Assert.True(await service.ApproveAsync(token));
+        Assert.False(business.IsHidden);
+        Assert.Null(business.VerifiedUtc);
+
+        Assert.Contains("9 siffer", (await service.RegisterAsync(TestFrisor() with
+        {
+            OrgNumber = "123", Email = "nr3@negler.example"
+        })).Error);
+    }
+
     // check if "Verifisert bedrift" comes from Brønnøysund: at sign-up, and again at approval
     [Fact]
     public async Task Verified_SetAtSignUpAndCheckedAgainAtApproval()

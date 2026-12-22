@@ -52,10 +52,12 @@ public class BusinessSetupService(
             return Error("Postnummer må være 4 siffer.");
         }
 
-        var orgNumber = request.OrgNumber?.Replace(" ", "") ?? "";
-        if (orgNumber is not { Length: 9 } || !orgNumber.All(char.IsDigit) || !OrgNumber.IsValid(orgNumber))
+        // Optional, like in the sign-up: a page without it gets no "Verifisert bedrift" badge
+        var orgNumber = request.OrgNumber?.Replace(" ", "") is { Length: > 0 } typed ? typed : null;
+        if (orgNumber is not null
+            && (orgNumber.Length != 9 || !orgNumber.All(char.IsDigit) || !OrgNumber.IsValid(orgNumber)))
         {
-            return Error("Ugyldig organisasjonsnummer. Sjekk at det er skrevet riktig.");
+            return Error("Ugyldig organisasjonsnummer. Sjekk at det er skrevet riktig, eller la feltet stå tomt.");
         }
 
         if (!Enum.TryParse<BusinessCategory>(request.Category, out var category) || !Enum.IsDefined(category))
@@ -77,13 +79,13 @@ public class BusinessSetupService(
             return Error(priceError);
         }
 
-        if (await dbContext.Businesses.AnyAsync(b => b.OrgNumber == orgNumber, cancellationToken))
+        if (orgNumber is not null && await dbContext.Businesses.AnyAsync(b => b.OrgNumber == orgNumber, cancellationToken))
         {
             return Error("Denne bedriften er allerede registrert.");
         }
 
         DateTime? verifiedUtc = null;
-        if (registry is not null)
+        if (registry is not null && orgNumber is not null)
         {
             var lookup = await registry.LookupAsync(orgNumber, cancellationToken);
             switch (lookup.Status)

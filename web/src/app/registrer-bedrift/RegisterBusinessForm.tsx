@@ -36,6 +36,8 @@ export default function RegisterBusinessForm({ action, withLogin, referralCode, 
     // "found": name and address came from Brønnøysund; "manual": the owner types them (not found, or "Endre")
     const [registry, setRegistry] = useState<"idle" | "looking" | "found" | "manual">(value("address") ? "manual" : "idle");
     const [registryMessage, setRegistryMessage] = useState<string | null>(null);
+    // "Ingen organisasjonsnummer? Ikke noe problem": many work from home without a registered business
+    const [noOrgNumber, setNoOrgNumber] = useState(Boolean(value("address")) && !value("orgNumber"));
 
     // An error from the server: show the typed values again (adjusted while drawing, React's pattern for this)
     const [shownValues, setShownValues] = useState(state.values);
@@ -45,6 +47,15 @@ export default function RegisterBusinessForm({ action, withLogin, referralCode, 
         setName(state.values.businessName ?? "");
         setAddress({ address: state.values.address ?? "", postalCode: state.values.postalCode ?? "", city: state.values.city ?? "" });
         if (state.values.address) setRegistry("manual");
+        setNoOrgNumber(Boolean(state.values.address) && !state.values.orgNumber);
+    }
+
+    function withoutOrgNumber() {
+        setNoOrgNumber(true);
+        setOrgNumber("");
+        setRegistryMessage(null);
+        setRegistry("manual");
+        track("reg-uten-orgnr");
     }
 
     function start() {
@@ -93,11 +104,32 @@ export default function RegisterBusinessForm({ action, withLogin, referralCode, 
             {referralCode && <input type="hidden" name="referralCode" value={referralCode}/>}
             {state.error && <p className={styles.error} role="alert">{state.error}</p>}
 
-            <label className={styles.field}>
-                Organisasjonsnummer
-                <input name="orgNumber" required inputMode="numeric" pattern="[0-9]{9}" maxLength={11}
-                       autoComplete="off" placeholder="9 siffer" value={orgNumber} onChange={changeOrgNumber}/>
-            </label>
+            {noOrgNumber ? (
+                <div className={styles.found} role="status">
+                    <CrystalIcon name="stjerne"/>
+                    <span>
+                        <strong>Uten organisasjonsnummer</strong>
+                        <span>Helt i orden. Vi ser over siden før kundene ser den. Merket «Verifisert bedrift» får bare
+                            bedrifter med organisasjonsnummer.</span>
+                    </span>
+                    <input type="hidden" name="orgNumber" value=""/>
+                    <button type="button" className={styles.foundEdit} onClick={() => setNoOrgNumber(false)}>Har nummer</button>
+                </div>
+            ) : (
+                <>
+                    <label className={styles.field}>
+                        <span>Organisasjonsnummer <span className={styles.optional}>(valgfritt)</span></span>
+                        <input name="orgNumber" inputMode="numeric" pattern="[0-9]{9}" maxLength={11}
+                               autoComplete="off" placeholder="9 siffer" value={orgNumber} onChange={changeOrgNumber}/>
+                    </label>
+                    {registry !== "found" && (
+                        <p className={styles.noOrg}>
+                            Ingen organisasjonsnummer ennå? Ikke noe problem.{" "}
+                            <button type="button" className={styles.foundEdit} onClick={withoutOrgNumber}>Registrer uten</button>
+                        </p>
+                    )}
+                </>
+            )}
             {registry === "looking" && <p className={styles.hint} role="status">Henter fra Brønnøysund…</p>}
             {registryMessage && <p className={styles.hint} role="status">{registryMessage}</p>}
 

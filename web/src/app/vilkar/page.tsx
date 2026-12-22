@@ -16,7 +16,7 @@ export default function TermsPage() {
     return (
         <main className={styles.main}>
             <h1>Vilkår for bruk</h1>
-            <p className={styles.updated}>Sist oppdatert: 21. desember 2026</p>
+            <p className={styles.updated}>Sist oppdatert: 22. desember 2026</p>
             <section className={styles.section}>
                 <h2><CrystalIcon name="stjerne"/>Om tjenesten</h2>
                 <p>
@@ -105,10 +105,14 @@ export default function TermsPage() {
             <section className={styles.section}>
                 <h2><CrystalIcon name="stjerne"/>For bedrifter</h2>
                 <ul>
-                    <li>Bare den som har rett til å representere bedriften, kan registrere den. Nye bedrifter blir sjekket
-                        i Enhetsregisteret og godkjent av BESTI før kundene ser dem.</li>
-                    <li>Opplysningene om bedriften (navn, organisasjonsnummer, adresse, priser, åpningstider) skal være
-                        riktige og oppdaterte.</li>
+                    <li>Bare den som har rett til å representere bedriften, kan registrere den. Nye bedrifter blir godkjent
+                        av BESTI før kundene ser dem. Oppgir du organisasjonsnummer, sjekker vi det i Enhetsregisteret, og
+                        siden får merket «Verifisert bedrift». Organisasjonsnummer er ikke påkrevd: uten det får siden ikke
+                        merket, og vi kan be om mer informasjon før vi godkjenner den.</li>
+                    <li>Du har selv ansvaret for at virksomheten din er lovlig drevet, også for registrering i
+                        Brønnøysundregistrene, skatt og merverdiavgift (mva.) når det kreves. BESTI sjekker ikke dette.</li>
+                    <li>Opplysningene om bedriften (navn, organisasjonsnummer hvis du har det, adresse, priser,
+                        åpningstider) skal være riktige og oppdaterte.</li>
                     <li>Bedriften får en fast adresse på BESTI (for eksempel bestiapp.no/salong-kari-gjovik), laget av
                         navn og by. Den endres ikke, slik at QR-koder og lenker du har delt, fortsetter å virke.</li>
                     <li>Du kan bruke lenken, QR-koden og plakaten fra panelet («Del og få kunder») i egen markedsføring,

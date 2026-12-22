@@ -74,9 +74,9 @@ public class BusinessRegistrationService(
 
         // An earlier registration that was never confirmed (lost mail, expired link, or someone else
         // using this org number or e-mail) must not block a new one: it is removed first
-        await RemoveUnconfirmedRegistrationsAsync(request.OrgNumber, email, cancellationToken);
+        await RemoveUnconfirmedRegistrationsAsync(checkedInput.OrgNumber, email, cancellationToken);
 
-        var taken = await OrgNumberTakenAsync(request.OrgNumber, cancellationToken);
+        var taken = await OrgNumberTakenAsync(checkedInput.OrgNumber, cancellationToken);
         if (taken is not null)
         {
             return new RegisterBusinessResult(false, taken);
@@ -174,8 +174,8 @@ public class BusinessRegistrationService(
                 "Bruk en annen e-post til kunder enn den du logger inn med, eller la feltet stå tomt.");
         }
 
-        await RemoveUnconfirmedRegistrationsAsync(request.OrgNumber, email, cancellationToken);
-        var taken = await OrgNumberTakenAsync(request.OrgNumber, cancellationToken);
+        await RemoveUnconfirmedRegistrationsAsync(checkedInput.OrgNumber, email, cancellationToken);
+        var taken = await OrgNumberTakenAsync(checkedInput.OrgNumber, cancellationToken);
         if (taken is not null)
         {
             return new RegisterBusinessResult(false, taken);
@@ -218,7 +218,8 @@ public class BusinessRegistrationService(
         string? Error,
         BusinessCategory Category = default,
         DateTime? VerifiedUtc = null,
-        string? ContactEmail = null);
+        string? ContactEmail = null,
+        string? OrgNumber = null);
 
     // The business part of the sign-up form, the same with a password or with Google
     private async Task<CheckedBusiness> CheckBusinessAsync(RegisterBusinessRequest request,
@@ -245,14 +246,17 @@ public class BusinessRegistrationService(
             return new CheckedBusiness("Postnummer må være 4 siffer.");
         }
 
-        if (request.OrgNumber is not { Length: 9 } || !request.OrgNumber.All(char.IsDigit))
+        // Optional: many work from home without a registered business. Without it there is no badge, and the
+        // page waits for BESTI's approval like every other (the owner confirms the e-mail and gives a phone)
+        var orgNumber = request.OrgNumber?.Replace(" ", "") is { Length: > 0 } typed ? typed : null;
+        if (orgNumber is not null && (orgNumber.Length != 9 || !orgNumber.All(char.IsDigit)))
         {
-            return new CheckedBusiness("Organisasjonsnummeret må være 9 siffer.");
+            return new CheckedBusiness("Organisasjonsnummeret må være 9 siffer, eller la feltet stå tomt.");
         }
 
-        if (!OrgNumber.IsValid(request.OrgNumber))
+        if (orgNumber is not null && !OrgNumber.IsValid(orgNumber))
         {
-            return new CheckedBusiness("Ugyldig organisasjonsnummer. Sjekk at det er skrevet riktig.");
+            return new CheckedBusiness("Ugyldig organisasjonsnummer. Sjekk at det er skrevet riktig, eller la feltet stå tomt.");
         }
 
         if (!Enum.TryParse<BusinessCategory>(request.Category, out var category) || !Enum.IsDefined(category))
@@ -268,9 +272,9 @@ public class BusinessRegistrationService(
         // Only real, active businesses (when the register does not answer, the registration goes on
         // without "Verifisert bedrift"; the weekly check adds it later)
         DateTime? verifiedUtc = null;
-        if (registry is not null)
+        if (registry is not null && orgNumber is not null)
         {
-            var lookup = await registry.LookupAsync(request.OrgNumber, cancellationToken);
+            var lookup = await registry.LookupAsync(orgNumber, cancellationToken);
             if (lookup.Status == RegistryStatus.Active)
             {
                 verifiedUtc = DateTime.UtcNow;
@@ -297,12 +301,17 @@ public class BusinessRegistrationService(
             return new CheckedBusiness("Ugyldig e-post til kunder.");
         }
 
-        return new CheckedBusiness(null, category, verifiedUtc, contactEmail);
+        return new CheckedBusiness(null, category, verifiedUtc, contactEmail, orgNumber);
     }
 
     // null = free; otherwise why the org number cannot be used
-    private async Task<string?> OrgNumberTakenAsync(string orgNumber, CancellationToken cancellationToken)
+    private async Task<string?> OrgNumberTakenAsync(string? orgNumber, CancellationToken cancellationToken)
     {
+        if (orgNumber is null)
+        {
+            return null; // no number: the owner's e-mail is the only thing that must be new (checked separately)
+        }
+
         var existing = await dbContext.Businesses.Where(b => b.OrgNumber == orgNumber)
             .Select(b => new { b.Id })
             .FirstOrDefaultAsync(cancellationToken);
@@ -330,7 +339,7 @@ public class BusinessRegistrationService(
             Id = Guid.NewGuid(),
             Name = request.BusinessName.Trim(),
             Slug = await BusinessSlugs.NewAsync(dbContext, request.BusinessName, request.City, cancellationToken),
-            OrgNumber = request.OrgNumber,
+            OrgNumber = checkedInput.OrgNumber,
             Category = checkedInput.Category,
             Email = checkedInput.ContactEmail,
             PhoneNumber = request.Phone.Trim(),
@@ -575,7 +584,7 @@ public class BusinessRegistrationService(
     // sign-up). When the register does not answer, the badge stays as it was and the weekly check tries again
     private async Task RecheckRegistryAsync(Business business, CancellationToken cancellationToken)
     {
-        if (registry is null)
+        if (registry is null || business.OrgNumber is null)
         {
             return;
         }
@@ -620,11 +629,11 @@ public class BusinessRegistrationService(
 
         var body =
             "Ny bedrift venter på godkjenning:\n\n" +
-            $"{business.Name} (org.nr. {business.OrgNumber})\n" +
+            $"{business.Name} ({(business.OrgNumber is null ? "uten org.nr., sjekk Instagram/nettside og ring gjerne" : $"org.nr. {business.OrgNumber}")})\n" +
             $"{business.Address}, {business.PostalCode} {business.City}\n" +
             $"Innlogging: {ownerEmail}, e-post til kunder: {business.Email ?? "ingen"}, telefon: {business.PhoneNumber}\n" +
             $"Hørte om BESTI: {business.ReferralSource ?? "ikke oppgitt"}\n\n" +
-            $"Brønnøysund: https://virksomhet.brreg.no/nb/oppslag/enheter/{business.OrgNumber}\n" +
+            (business.OrgNumber is null ? "" : $"Brønnøysund: https://virksomhet.brreg.no/nb/oppslag/enheter/{business.OrgNumber}\n") +
             $"Admin: {webBaseUrl}/admin\n\n" +
             $"Godkjenn: {webBaseUrl}/godkjenn?token={token}\n";
         try
@@ -663,14 +672,16 @@ public class BusinessRegistrationService(
 
     // A hidden business whose owner never confirmed the e-mail, found by org number or by the owner's
     // e-mail, is deleted together with its owner. A confirmed owner is never touched.
-    private async Task RemoveUnconfirmedRegistrationsAsync(string orgNumber, string email,
+    private async Task RemoveUnconfirmedRegistrationsAsync(string? orgNumber, string email,
         CancellationToken cancellationToken)
     {
-        var businessIds = await dbContext.Businesses
-            // ApprovedUtc: a page BESTI set up waits for its owner and is never removed by a sign-up
-            .Where(b => b.IsHidden && b.OrgNumber == orgNumber && b.ApprovedUtc == null)
-            .Select(b => b.Id)
-            .ToListAsync(cancellationToken);
+        var businessIds = orgNumber is null
+            ? []
+            : await dbContext.Businesses
+                // ApprovedUtc: a page BESTI set up waits for its owner and is never removed by a sign-up
+                .Where(b => b.IsHidden && b.OrgNumber == orgNumber && b.ApprovedUtc == null)
+                .Select(b => b.Id)
+                .ToListAsync(cancellationToken);
         if (await userManager.FindByEmailAsync(email) is { EmailConfirmed: false, BusinessId: Guid ownBusinessId })
         {
             businessIds.Add(ownBusinessId);

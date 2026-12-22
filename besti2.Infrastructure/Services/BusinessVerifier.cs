@@ -25,7 +25,8 @@ public class BusinessVerifier(
         var due = nowUtc - CheckEvery;
         // Never checked first (null sorts first), then the oldest
         var businesses = await dbContext.Businesses
-            .Where(b => b.ApprovedUtc != null && !b.IsDemo && (b.VerifiedUtc == null || b.VerifiedUtc < due))
+            .Where(b => b.ApprovedUtc != null && !b.IsDemo && b.OrgNumber != null
+                        && (b.VerifiedUtc == null || b.VerifiedUtc < due))
             .OrderBy(b => b.VerifiedUtc)
             .Take(BatchSize)
             .ToListAsync(cancellationToken);
@@ -33,7 +34,7 @@ public class BusinessVerifier(
         var lost = new List<string>();
         foreach (var business in businesses)
         {
-            var lookup = await registry.LookupAsync(business.OrgNumber, cancellationToken);
+            var lookup = await registry.LookupAsync(business.OrgNumber!, cancellationToken);
             if (lookup.Status == RegistryStatus.Unavailable)
             {
                 // The register is down: keep every badge as it is and try again tomorrow
