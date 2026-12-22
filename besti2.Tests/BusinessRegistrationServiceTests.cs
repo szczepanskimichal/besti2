@@ -174,6 +174,29 @@ public class BusinessRegistrationServiceTests
 
     // check 22.12: a business without an org number can sign up (two of them too), is never looked up in
     // Brønnøysund, gets no "Verifisert bedrift" badge and still waits for e-mail confirmation and BESTI's approval
+    [Theory]
+    [InlineData("Massasje", null, true)]
+    [InlineData("Spa", null, true)]
+    [InlineData("Massasje", "912345688", false)]
+    [InlineData("Negler", null, false)]
+    public async Task ApprovalMail_MassageWithoutOrgNumber_AsksForExtraCheck(string category, string? orgNumber,
+        bool warned)
+    {
+        var (_, db, users) = CreateService();
+        var email = new FakeEmailService();
+        var service = new BusinessRegistrationService(db, users, new FakeGeocodingService(), email,
+            "http://localhost:3000", new FakeBusinessRegistry(), adminEmail: "post@bestiapp.no");
+
+        Assert.True((await service.RegisterAsync(TestFrisor() with { Category = category, OrgNumber = orgNumber }))
+            .Success);
+        var owner = (await users.FindByEmailAsync("eier@testfrisor.example"))!;
+        await users.ConfirmEmailAsync(owner, await users.GenerateEmailConfirmationTokenAsync(owner));
+        await service.ShowBusinessOfOwnerAsync(owner.Id);
+
+        var request = Assert.Single(email.Sent, m => m.To == "post@bestiapp.no");
+        Assert.Equal(warned, request.Body.Contains("Sjekk ekstra nøye"));
+    }
+
     [Fact]
     public async Task RegisterAsync_WithoutOrgNumber_NoBadgeAndWaitsForApproval()
     {

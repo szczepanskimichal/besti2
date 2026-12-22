@@ -618,6 +618,10 @@ public class BusinessRegistrationService(
         return await dbContext.Businesses.FirstOrDefaultAsync(b => b.ApprovalTokenHash == hash, cancellationToken);
     }
 
+    // Massage and spa pages without an org number are the usual cover for sexual services: BESTI looks twice
+    private static bool NeedsExtraCheck(Business business) =>
+        business.OrgNumber is null && business.Category is BusinessCategory.Massasje or BusinessCategory.Spa;
+
     // To BESTI: who registered, a link to the business in Brønnøysund and the one-click approval link
     private async Task TrySendApprovalRequestAsync(Business business, string ownerEmail, string token,
         CancellationToken cancellationToken)
@@ -629,6 +633,10 @@ public class BusinessRegistrationService(
 
         var body =
             "Ny bedrift venter på godkjenning:\n\n" +
+            (NeedsExtraCheck(business)
+                ? "OBS: massasje/spa uten org.nr. Sjekk ekstra nøye at det er vanlig massasje eller spa " +
+                  "(ikke erotisk massasje eller escort) før du godkjenner. Ring gjerne først.\n\n"
+                : "") +
             $"{business.Name} ({(business.OrgNumber is null ? "uten org.nr., sjekk Instagram/nettside og ring gjerne" : $"org.nr. {business.OrgNumber}")})\n" +
             $"{business.Address}, {business.PostalCode} {business.City}\n" +
             $"Innlogging: {ownerEmail}, e-post til kunder: {business.Email ?? "ingen"}, telefon: {business.PhoneNumber}\n" +

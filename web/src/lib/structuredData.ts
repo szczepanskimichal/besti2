@@ -1,4 +1,4 @@
-import type { BusinessDetails } from "@/lib/types";
+import type { BusinessDetails, Service } from "@/lib/types";
 import { SITE_URL } from "@/lib/site";
 
 // Our category -> the closest schema.org type; everything else is a plain LocalBusiness
@@ -35,6 +35,24 @@ const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
 
 type Reviews = { average: number | null; count: number };
 
+// Price per unit as UN/CEFACT codes (hour, square metre, metre); a fixed price needs no unit
+const unitCodes: Record<string, string> = { PerTime: "HUR", PerKvadratmeter: "MTK", "PerLøpendeMeter": "MTR" };
+
+// One service from the price list as a schema.org offer, so Google can show the services and prices
+function serviceOffer(service: Service): Record<string, unknown> {
+    const priced = service.priceNok !== null && service.priceType !== "EtterAvtale";
+    const unitCode = unitCodes[service.priceType];
+    return {
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: service.name, description: service.description ?? undefined },
+        price: priced && !unitCode ? service.priceNok : undefined,
+        priceCurrency: priced ? "NOK" : undefined,
+        priceSpecification: priced && unitCode
+            ? { "@type": "UnitPriceSpecification", price: service.priceNok, priceCurrency: "NOK", unitCode }
+            : undefined,
+    };
+}
+
 // The business page: name, address, phone, opening hours, map position and (from 3 reviews, same as on the page) stars
 export function businessJsonLd(business: BusinessDetails, reviews: Reviews): Record<string, unknown> {
     const url = `${SITE_URL}/${business.slug}`;
@@ -66,6 +84,13 @@ export function businessJsonLd(business: BusinessDetails, reviews: Reviews): Rec
             closes: h.closesAt.slice(0, 5),
         })),
         sameAs: business.website ? [business.website] : undefined,
+        hasOfferCatalog: business.services.length > 0
+            ? {
+                "@type": "OfferCatalog",
+                name: "Tjenester og priser",
+                itemListElement: business.services.slice(0, 50).map(serviceOffer),
+            }
+            : undefined,
         aggregateRating: reviews.average !== null && reviews.count >= 3
             ? { "@type": "AggregateRating", ratingValue: reviews.average, reviewCount: reviews.count, bestRating: 5, worstRating: 1 }
             : undefined,

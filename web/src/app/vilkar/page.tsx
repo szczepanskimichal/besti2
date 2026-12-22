@@ -121,6 +121,14 @@ export default function TermsPage() {
                         siden din vises andre steder (for eksempel forhåndsvisning på Facebook eller i Google), så lenge
                         bedriften har konto.</li>
                     <li>Du er ansvarlig for tjenestene du tilbyr og for å følge lover og regler for din bransje.</li>
+                    <li id="forbudte-tjenester">
+                        <strong>Forbudte tjenester:</strong> på BESTI er det ikke lov å tilby seksuelle tjenester,
+                        escort eller erotisk massasje, narkotika eller andre ulovlige rusmidler, våpen, vold, trusler
+                        eller annen kriminalitet, pengespill uten tillatelse, eller tjenester som på annen måte er
+                        ulovlige i Norge eller skader andre. Det gjelder også tjenester som bare antydes i tekst eller
+                        bilder. Slike sider godkjennes ikke, eller blir stengt med en gang uten varsel, og BESTI kan
+                        melde fra til politiet.
+                    </li>
                     <li>BESTI tar ikke imot helsetjenester, for eksempel lege, tannlege, psykolog, fysioterapeut,
                         kiropraktor, naprapat eller optiker, fordi en timebestilling der kan avsløre helseopplysninger.
                         Be ikke kundene skrive helseopplysninger i meldingsfeltet.</li>
@@ -145,7 +153,8 @@ export default function TermsPage() {
                         og BESTI er databehandler. Se <a href="#databehandleravtale">databehandleravtalen</a> under.
                     </li>
                     <li>BESTI kan fjerne innhold som er ulovlig eller bryter vilkårene, og stenge kontoer ved misbruk.
-                        Hvis det ikke haster, sier vi fra først og gir deg mulighet til å rette det.</li>
+                        Hvis det ikke haster, sier vi fra først og gir deg mulighet til å rette det. Ved forbudte
+                        tjenester stenger vi med en gang.</li>
                     <li>Du kan slette bedriften når som helst i panelet (Bedriftsprofil → «Slett bedrift»). Kommende timer
                         må avlyses først, slik at kundene får beskjed.</li>
                 </ul>
