@@ -63,6 +63,8 @@ public record AdminBusinessDetailsDto(
     // "Vi setter opp alt for deg": where the take-over link went, and until when it works
     string? OwnerInviteEmail = null,
     DateTime? OwnerInviteExpiresUtc = null,
+    // "Forslag til {Firma}": the secret part of the preview link (only while the page is hidden and has no owner)
+    string? PreviewToken = null,
     // "Anbefal BESTI": who recommended this business, and how many it has recommended itself
     Guid? ReferredById = null,
     string? ReferredByName = null,

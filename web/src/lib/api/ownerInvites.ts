@@ -9,7 +9,8 @@ export async function getOwnerInvite(code: string): Promise<OwnerInvite | null> 
     return res.ok ? res.json() : null;
 }
 
-export async function takeOverBusiness(code: string, password: string, acceptDataProcessing: boolean): Promise<ApiResult> {
+export async function takeOverBusiness(code: string, password: string, acceptDataProcessing: boolean,
+                                        phone?: string): Promise<ApiResult> {
     return toResult(await apiFetch(`/api/owner-invites/${encodeURIComponent(code)}/take-over`,
-        { method: "POST", body: { password, acceptDataProcessing }, forwardIp: true }));
+        { method: "POST", body: { password, acceptDataProcessing, phone: phone || null }, forwardIp: true }));
 }

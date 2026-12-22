@@ -103,6 +103,11 @@ public class Business
     public string? OwnerInviteTokenHash { get; set; }
     public DateTime? OwnerInviteExpiresUtc { get; set; }
 
+    // "Forslag til {Firma}": the secret part of the preview link bestiapp.no/{slug}?forhandsvis=..., so BESTI can show
+    // the owner the ready page before anyone owns it. Kept as plain text (the admin copies the link again later);
+    // it only opens a page that is hidden and has no owner, and never allows booking. Cleared once taken over
+    public string? PreviewToken { get; set; }
+
     // "Anbefal BESTI til en kollega": this business's own code in the link /for-bedrifter?verv=CODE (made the first
     // time the owner opens Del), and the business whose link brought this one (set once, never to itself)
     public string? ReferralCode { get; set; }

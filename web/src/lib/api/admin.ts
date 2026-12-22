@@ -144,6 +144,12 @@ export async function createAdminBusiness(token: string, input: Record<string, s
         : { ok: false, message: body?.message ?? "Kunne ikke sette opp bedriften. Prøv igjen." };
 }
 
+// "Forslag til {Firma}": the preview link's secret part for a hidden page nobody owns (made the first time)
+export async function makeBusinessPreviewLink(token: string, id: string): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/admin/businesses/${encodeURIComponent(id)}/preview-link`,
+        { method: "POST", token }));
+}
+
 // Sends the take-over link to the owner (a new link replaces the old one)
 export async function inviteBusinessOwner(token: string, id: string, email: string): Promise<ApiResult> {
     return toResult(await apiFetch(`/api/admin/businesses/${encodeURIComponent(id)}/owner-invite`,

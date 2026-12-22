@@ -11,10 +11,11 @@ export async function takeOverAction(_previous: FormState, formData: FormData): 
     const email = String(formData.get("email") ?? "");
     const password = String(formData.get("password") ?? "");
     const accept = formData.get("acceptDataProcessing") === "on";
+    const phone = String(formData.get("phone") ?? "").trim();
 
-    const result = await takeOverBusiness(code, password, accept);
+    const result = await takeOverBusiness(code, password, accept, phone);
     if (!result.ok) {
-        return { error: result.message, values: { acceptDataProcessing: accept ? "on" : "" } };
+        return { error: result.message, values: { acceptDataProcessing: accept ? "on" : "", phone } };
     }
 
     // The account is ready and confirmed: straight into the panel (or to the login page if that fails)
