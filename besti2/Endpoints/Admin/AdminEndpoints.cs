@@ -4,6 +4,7 @@ using besti2.Application.Accounts;
 using besti2.Application.Admin;
 using besti2.Application.Businesses;
 using besti2.Application.Feedbacks;
+using besti2.Application.Images;
 using besti2.Application.Reports;
 using besti2.Infrastructure.Services;
 
@@ -117,6 +118,92 @@ public static class AdminEndpoints
             return token is null
                 ? Results.BadRequest(new { message = "Forhåndsvisning går bare for en skjult side uten eier." })
                 : Results.Ok(new { token });
+        });
+
+        // Logo, photos and description for a page nobody owns yet (e.g. from the salon's Instagram), so the
+        // preview looks like their own page. After the take-over the owner changes them in the panel
+        group.MapGet("/businesses/{id:guid}/media", async (Guid id, IBusinessSetupService setupService,
+            IBusinessService businessService, CancellationToken cancellationToken) =>
+        {
+            if (!await setupService.IsUnclaimedAsync(id, cancellationToken)
+                || await businessService.GetForPanelAsync(id, cancellationToken) is not { } business)
+            {
+                return Results.NotFound();
+            }
+
+            return Results.Ok(new AdminBusinessMediaDto(business.LogoUrl, business.Description, business.Gallery));
+        });
+
+        group.MapPost("/businesses/{id:guid}/logo", async (Guid id, IFormFile file, ClaimsPrincipal principal,
+            IBusinessSetupService setupService, IBusinessImageService imageService, IAdminService adminService,
+            CancellationToken cancellationToken) =>
+        {
+            if (!await setupService.IsUnclaimedAsync(id, cancellationToken))
+            {
+                return Results.BadRequest(new { message = BusinessSetupService.NotUnclaimed });
+            }
+
+            await using var stream = file.OpenReadStream();
+            var error = await imageService.SetLogoAsync(id, stream, file.Length, cancellationToken);
+            if (error is null)
+            {
+                await adminService.LogAsync(AdminEmail(principal), "Lastet opp logo (side uten eier)", id,
+                    cancellationToken);
+            }
+
+            return ToResult(error);
+        }).DisableAntiforgery().RequireRateLimiting("upload");
+
+        group.MapPost("/businesses/{id:guid}/gallery", async (Guid id, IFormFile file, ClaimsPrincipal principal,
+            IBusinessSetupService setupService, IBusinessImageService imageService, IAdminService adminService,
+            CancellationToken cancellationToken) =>
+        {
+            if (!await setupService.IsUnclaimedAsync(id, cancellationToken))
+            {
+                return Results.BadRequest(new { message = BusinessSetupService.NotUnclaimed });
+            }
+
+            await using var stream = file.OpenReadStream();
+            var error = await imageService.AddGalleryImageAsync(id, stream, file.Length, cancellationToken);
+            if (error is null)
+            {
+                await adminService.LogAsync(AdminEmail(principal), "Lastet opp bilde (side uten eier)", id,
+                    cancellationToken);
+            }
+
+            return ToResult(error);
+        }).DisableAntiforgery().RequireRateLimiting("upload");
+
+        group.MapDelete("/businesses/{id:guid}/gallery/{imageId:guid}", async (Guid id, Guid imageId,
+            ClaimsPrincipal principal, IBusinessSetupService setupService, IBusinessImageService imageService,
+            IAdminService adminService, CancellationToken cancellationToken) =>
+        {
+            if (!await setupService.IsUnclaimedAsync(id, cancellationToken))
+            {
+                return Results.BadRequest(new { message = BusinessSetupService.NotUnclaimed });
+            }
+
+            if (!await imageService.DeleteGalleryImageAsync(id, imageId, cancellationToken))
+            {
+                return Results.NotFound();
+            }
+
+            await adminService.LogAsync(AdminEmail(principal), "Slettet bilde (side uten eier)", id, cancellationToken);
+            return Results.NoContent();
+        });
+
+        group.MapPut("/businesses/{id:guid}/description", async (Guid id, AdminDescriptionRequest request,
+            ClaimsPrincipal principal, IBusinessSetupService setupService, IAdminService adminService,
+            CancellationToken cancellationToken) =>
+        {
+            var error = await setupService.SetDescriptionAsync(id, request.Description, cancellationToken);
+            if (error is null)
+            {
+                await adminService.LogAsync(AdminEmail(principal), "Endret beskrivelsen (side uten eier)", id,
+                    cancellationToken);
+            }
+
+            return ToResult(error);
         });
 
         // Only a page nobody has taken over yet (a typo, or the salon said no)
