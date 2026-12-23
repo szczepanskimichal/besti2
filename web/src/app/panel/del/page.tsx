@@ -60,7 +60,7 @@ export default async function SharePage({ searchParams }: SharePageProps) {
     // "Anbefal BESTI til en kollega": the colleague lands on the page for businesses with this business's code
     const referralPath = referral ? `/for-bedrifter?verv=${referral.code}` : "";
     const referralLink = `${SITE_URL}${referralPath}`;
-    const referralText = `Hei! Vi bruker BESTI til timebestilling: ingen provisjon, alt inkludert og gratis nå i beta. ` +
+    const referralText = `Hei! Vi bruker BESTI til timebestilling: ingen provisjon, alt inkludert og gratis i oppstartsperioden. ` +
         `De setter til og med opp siden for deg. Se her: ${referralLink}`;
 
     return (

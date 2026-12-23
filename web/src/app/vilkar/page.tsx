@@ -16,7 +16,7 @@ export default function TermsPage() {
     return (
         <main className={styles.main}>
             <h1>Vilkår for bruk</h1>
-            <p className={styles.updated}>Sist oppdatert: 22. desember 2026</p>
+            <p className={styles.updated}>Sist oppdatert: 23. desember 2026</p>
             <section className={styles.section}>
                 <h2><CrystalIcon name="stjerne"/>Om tjenesten</h2>
                 <p>
@@ -163,7 +163,7 @@ export default function TermsPage() {
             <section className={styles.section}>
                 <h2><CrystalIcon name="stjerne"/>Pris</h2>
                 <p>
-                    BESTI er gratis for kunder. For bedrifter er tjenesten gratis i beta-perioden. Innfører vi priser,
+                    BESTI er gratis for kunder. For bedrifter er tjenesten gratis i oppstartsperioden. Innfører vi priser,
                     får bedriftene beskjed på e-post minst 30 dager før, og ingen bedrift betaler noe uten å ha godtatt
                     prisen først.
                 </p>
@@ -242,7 +242,7 @@ export default function TermsPage() {
                     forhånd, men fjerner ulovlig innhold når vi får vite om det.
                 </p>
                 <p>
-                    Tjenesten leveres som den er, og er gratis i beta-perioden. Vi gjør vårt beste, men kan ikke
+                    Tjenesten leveres som den er, og er gratis i oppstartsperioden. Vi gjør vårt beste, men kan ikke
                     garantere at BESTI alltid er tilgjengelig, er uten feil, eller at e-post og varsler alltid kommer
                     fram. Er en time viktig for deg, sjekk den i Min BESTI eller med bedriften. BESTI er ikke ansvarlig
                     for feil hos andre leverandører (for eksempel servere, e-post eller Google) eller for
