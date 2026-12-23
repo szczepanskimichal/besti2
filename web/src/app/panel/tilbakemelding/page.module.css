@@ -24,6 +24,8 @@
 
 .field {
     display: grid;
+    /* minmax(0, 1fr): the file picker must not push the form wider than a small phone */
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     font: 600 0.9375rem var(--font-heading);
     color: #cfeee6;
@@ -42,6 +44,7 @@
 }
 
 .field input[type="file"] {
+    max-width: 100%;
     color: var(--color-muted);
     font: 500 0.9375rem var(--font-small);
 }

@@ -333,6 +333,41 @@ public class CustomerImportService(AppDbContext dbContext, IBookingService? book
         return new VisitPlan(planned, taken, past, unknownServices, unknownEmployees);
     }
 
+    // The same rules as a one-row import (same phone matching, note, no e-mail or SMS to the customer),
+    // with clear answers for the form instead of the import's counts
+    public async Task<(string? Key, string? Error)> AddOneAsync(Guid businessId, AddCustomerRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (Clean(request.Name) is null)
+        {
+            return (null, "Skriv kundens navn.");
+        }
+
+        var phone = NormalizePhone(request.Phone);
+        if (phone is null)
+        {
+            return (null, "Skriv et gyldig telefonnummer, for eksempel 912 34 567.");
+        }
+
+        var email = Clean(request.Email);
+        if (email is not null && (email.Length > 250 || !email.Contains('@') || email.Contains(' ')))
+        {
+            return (null, "E-postadressen ser ikke riktig ut.");
+        }
+
+        var (result, error) = await ImportAsync(businessId,
+            new CustomerImportRequest([new CustomerImportRow(1, request.Name, phone, email, request.Note)],
+                Save: true, Confirmed: true), cancellationToken);
+        if (result is null)
+        {
+            return (null, error);
+        }
+
+        return result.Existing > 0
+            ? (null, $"Det finnes allerede en kunde med telefon {phone}. Søk etter nummeret i Kunder.")
+            : ($"t-{CustomerKey.Digits(phone)}", null);
+    }
+
     public async Task<bool> RemoveAsync(Guid businessId, string key, CancellationToken cancellationToken = default)
     {
         if (CustomerKey.Parse(key) is not (null, { } phoneKey))

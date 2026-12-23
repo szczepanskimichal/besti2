@@ -301,6 +301,16 @@ export async function importCustomers(token: string, rows: { line: number; name:
     return result.ok ? { ok: false, message: GENERIC_ERROR } : result;
 }
 
+// "Legg til kunde": one customer by hand, without a visit; key = the new customer card
+export async function addCustomer(token: string, input: { name: string; phone: string; email: string; note: string }):
+    Promise<{ ok: true; key: string } | { ok: false; message: string }> {
+    const res = await apiFetch("/api/panel/customers", { method: "POST", token, body: input });
+    const body = await res.json().catch(() => null);
+    return res.ok && body?.key
+        ? { ok: true, key: body.key }
+        : { ok: false, message: body?.message ?? GENERIC_ERROR };
+}
+
 // "Fjern fra Kunder": only an imported customer who has not booked here
 export async function removeImportedCustomer(token: string, key: string): Promise<boolean> {
     const res = await apiFetch(`/api/panel/customers/${encodeURIComponent(key)}`, { method: "DELETE", token });

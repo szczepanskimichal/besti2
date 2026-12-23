@@ -33,3 +33,6 @@ public record CustomerImportResultDto(
     int PastAppointments = 0,
     IReadOnlyList<string>? UnknownServices = null,
     IReadOnlyList<string>? UnknownEmployees = null);
+
+// "Legg til kunde" in Kunder: name and phone are needed, e-mail and the business's note are optional
+public record AddCustomerRequest(string? Name, string? Phone, string? Email, string? Note);

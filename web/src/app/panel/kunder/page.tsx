@@ -50,6 +50,13 @@ export default async function CustomersPage({ searchParams }: CustomersPageProps
                            placeholder="Navn, telefon eller e-post" className={kunder.searchInput}/>
                     <button type="submit" className={kunder.searchButton}>Søk</button>
                 </form>
+                <Link href="/panel/kunder/ny" className={kunder.importButton}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+                         strokeLinecap="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    Legg til kunde
+                </Link>
                 <Link href="/panel/kunder/importer" className={kunder.importButton}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
                          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -75,7 +82,7 @@ export default async function CustomersPage({ searchParams }: CustomersPageProps
                 q ? <p className={panel.muted}>Ingen treff.</p> : (
                     <EmptyState icon="people" title="Ingen kunder ennå">
                         Kundene kommer hit av seg selv med den første bestillingen, med historikk og plass til notater.
-                        Eller importer dem fra systemet dere bruker i dag.
+                        Eller legg dem til selv, én og én, eller importer dem fra systemet dere bruker i dag.
                     </EmptyState>
                 )
             ) : (

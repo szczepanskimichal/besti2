@@ -19,6 +19,7 @@
 }
 .toolbarTop {
     display: flex;
+    flex-wrap: wrap;
     flex-basis: 100%;
     align-items: center;
     justify-content: space-between;

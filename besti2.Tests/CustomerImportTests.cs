@@ -95,6 +95,37 @@ public class CustomerImportTests
         Assert.Equal(2, await db.ImportedCustomers.CountAsync());
     }
 
+    // check if "Legg til kunde" adds one customer with the note, refuses bad input and a phone that is already here
+    [Fact]
+    public async Task AddOne_AddsCustomerOnceWithNote()
+    {
+        await using var db = await CreateSeededDbAsync();
+        db.Bookings.Add(NewBooking(Now.AddDays(-5), null, "922 22 222", "Per Hansen"));
+        await db.SaveChangesAsync();
+        var import = new CustomerImportService(db);
+
+        var (key, error) = await import.AddOneAsync(KlippOgStil,
+            new AddCustomerRequest("Ola Normann", "+47 933 33 333", "OLA@test.example", "Liker kaffe"));
+        Assert.Null(error);
+        Assert.Equal("t-93333333", key);
+        var ola = await db.ImportedCustomers.SingleAsync();
+        Assert.Equal("Ola Normann", ola.Name);
+        Assert.Equal("ola@test.example", ola.Email);
+        Assert.Equal("Liker kaffe", (await db.CustomerNotes.SingleAsync()).Text);
+
+        Assert.Contains("allerede", (await import.AddOneAsync(KlippOgStil,
+            new AddCustomerRequest("Ola N.", "93333333", null, null))).Error);
+        Assert.Contains("allerede", (await import.AddOneAsync(KlippOgStil,
+            new AddCustomerRequest("Per", "92222222", null, null))).Error);
+        Assert.NotNull((await import.AddOneAsync(KlippOgStil, new AddCustomerRequest(" ", "94444444", null, null))).Error);
+        Assert.NotNull((await import.AddOneAsync(KlippOgStil, new AddCustomerRequest("Lise", "123", null, null))).Error);
+        Assert.NotNull((await import.AddOneAsync(KlippOgStil,
+            new AddCustomerRequest("Nina", "95555555", "nina-ugyldig", null))).Error);
+        // Another business can have the same customer
+        Assert.Null((await import.AddOneAsync(FjordBygg, new AddCustomerRequest("Ola", "93333333", null, null))).Error);
+        Assert.Equal(2, await db.ImportedCustomers.CountAsync());
+    }
+
     // check if saving needs the confirmation and a too big file is refused
     [Fact]
     public async Task Import_NeedsConfirmationAndAFileThatIsNotTooBig()
