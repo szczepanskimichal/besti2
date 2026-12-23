@@ -60,6 +60,8 @@ export default async function CustomerPage({ params, searchParams }: CustomerPag
                     {customer.hasAccount ? "Har BESTI-konto" : customer.imported ? "Lagt til eller importert av dere" : "Lagt inn av dere"}
                 </span>
             </p>
+            {/* Right under the name, where the business is looking after saving */}
+            {added && <p className={styles.saved} role="status">Kunden er lagt til.</p>}
 
             {!customer.hasAccount && business && bookingPath && (
                 <section className={panel.card} aria-labelledby="inviter">
@@ -72,8 +74,8 @@ export default async function CustomerPage({ params, searchParams }: CustomerPag
                         <>
                             <p className={styles.noteHint}>
                                 Send kunden lenken til siden deres på SMS, Messenger, WhatsApp eller det dere bruker.
-                                Meldingen sendes fra deres egen telefon, ikke fra BESTI. Bestiller kunden med samme
-                                telefonnummer, havner timen på dette kortet.
+                                Meldingen sendes fra deres egen telefon, ikke fra BESTI. Når kunden bestiller på nett,
+                                lager kunden en BESTI-konto og får et eget kort i Kunder.
                             </p>
                             <p className={styles.invitePreview}>{inviteText} {SITE_URL}{bookingPath}</p>
                             <div className={styles.importActions}>
@@ -90,7 +92,6 @@ export default async function CustomerPage({ params, searchParams }: CustomerPag
             <section className={panel.card} aria-labelledby="notat">
                 <h2 id="notat" className={styles.cardTitle}>Notat (bare for dere)</h2>
                 {lagret && <p className={styles.saved} role="status">Notatet er lagret.</p>}
-                {added && <p className={styles.saved} role="status">Kunden er lagt til.</p>}
                 <CustomerNoteForm customerKey={customer.key} note={card.note ?? ""}/>
                 {card.noteUpdatedUtc && <p className={panel.muted}>Sist endret {formatDate(card.noteUpdatedUtc)}</p>}
             </section>
@@ -99,8 +100,8 @@ export default async function CustomerPage({ params, searchParams }: CustomerPag
                 <section className={panel.card} aria-labelledby="fjern">
                     <h2 id="fjern" className={styles.cardTitle}>Ikke bestilt hos dere i BESTI ennå</h2>
                     <p className={styles.noteHint}>
-                        Kunden kom fra kundelisten dere importerte. Er kunden ikke deres lenger, eller vil kunden
-                        ikke være med, kan dere fjerne kunden og notatet.
+                        Dere la inn denne kunden selv, for hånd eller fra kundelisten. Er kunden ikke deres lenger,
+                        eller vil kunden ikke være med, kan dere fjerne kunden og notatet.
                     </p>
                     <form action={removeCustomerAction} className={styles.importActions}>
                         <input type="hidden" name="key" value={customer.key}/>
