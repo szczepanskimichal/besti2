@@ -9,7 +9,7 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
     title: "For bedrifter",
-    description: "Timebestilling uten provisjon, med alt inkludert og gratis i beta. Vi setter opp siden for dere: send oss prislisten.",
+    description: "Timebestilling uten provisjon, med alt inkludert og gratis i oppstartsperioden. Vi setter opp siden for dere: send oss prislisten.",
     alternates: { canonical: "/for-bedrifter" },
 };
 
@@ -59,7 +59,7 @@ const FAQ: { q: string; a: ReactNode }[] = [
     },
     {
         q: "Hva koster BESTI?",
-        a: <>Ingenting i beta-perioden. Kunder som bestiller via deres egen lenke, QR-kode eller Instagram er
+        a: <>Ingenting i oppstartsperioden. Kunder som bestiller via deres egen lenke, QR-kode eller Instagram er
             deres kunder, og BESTI tar aldri provisjon på dem. Innfører vi priser, får dere beskjed
             på e-post minst 30 dager før, og ingen bedrift betaler noe uten å ha godtatt det. Ingenting går automatisk
             over til betalt. <Link href="/vilkar">Les vilkårene</Link>.</>,
@@ -139,7 +139,7 @@ export default async function ForBusinessesPage({ searchParams }: ForBusinessesP
                     <ul className={styles.chips} aria-label="Kort fortalt">
                         <li>0 % provisjon</li>
                         <li>Alt inkludert</li>
-                        <li>Gratis i beta</li>
+                        <li>Gratis i oppstartsperioden</li>
                         <li>Ingen bindingstid</li>
                         <li>Uten org.nr. også</li>
                     </ul>

@@ -3,10 +3,10 @@ import { ImageResponse } from "next/og";
 // The picture when the page is shared in a DM, mail or post: the promise in short, in the BESTI colours
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "BESTI for bedrifter: 0 % provisjon, alt inkludert, gratis i beta";
+export const alt = "BESTI for bedrifter: 0 % provisjon, alt inkludert, gratis i oppstartsperioden";
 
 export default function Image() {
-    const chips = ["0 % provisjon", "Alt inkludert", "Gratis i beta"];
+    const chips = ["0 % provisjon", "Alt inkludert", "Gratis i oppstartsperioden"];
     return new ImageResponse(
         (
             <div style={{

@@ -19,7 +19,7 @@ export default function PreviewBanner({ name }: { name: string }) {
             <p className={styles.text}>
                 Vi har laget denne siden for dere, med tjenestene og prisene deres. Den er ikke synlig for kunder ennå,
                 og ingen kan bestille her. Vil dere ta den i bruk? Svar oss, så får dere en lenke der dere velger passord.
-                Alt kan endres etterpå. Gratis i beta, ingen binding.
+                Alt kan endres etterpå. Gratis i oppstartsperioden, ingen binding.
             </p>
             <a href={activateMail(name)} className={styles.button} data-umami-event="forslag-aktiver">Aktiver siden</a>
             <p className={styles.credit}>

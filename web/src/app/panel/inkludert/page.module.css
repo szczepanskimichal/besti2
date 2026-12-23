@@ -126,7 +126,7 @@
     font: 700 2.5rem/1 var(--font-heading);
     letter-spacing: -0.035em;
 }
-/* "Gratis i beta" in words instead of a number, a little smaller so it fits on one line on a phone */
+/* "Gratis nå" in words instead of a number, a little smaller so it fits on one line on a phone */
 .numberText {
     font-size: 1.875rem;
     letter-spacing: -0.02em;

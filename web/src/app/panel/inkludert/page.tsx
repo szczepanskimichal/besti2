@@ -70,15 +70,15 @@ export default function IncludedPage() {
                     </p>
                 </section>
 
-                {/* No price yet (michal 2026-11-06): free in the beta, the price comes later, and the 30-day promise */}
+                {/* No price yet (michal 2026-11-06): free in the start-up period, the price comes later, and the 30-day promise */}
                 <section className={`${styles.card} ${styles.price}`} aria-labelledby="pris">
                     <h2 id="pris" className={`${styles.priceTitle} ${styles.lilacTitle}`}>Pris</h2>
                     <p className={styles.big}>
-                        <span className={`${styles.number} ${styles.numberText}`}>Gratis i beta</span>
+                        <span className={`${styles.number} ${styles.numberText}`}>Gratis nå</span>
                     </p>
                     <p className={styles.per}>Én pris, alt inkludert</p>
                     <p className={styles.text}>
-                        Prisen etter beta får du vite senere. Du får e-post minst 30 dager før.
+                        Alt er gratis i oppstartsperioden. Prisen etter den får du vite senere. Du får e-post minst 30 dager før.
                         Ingenting koster noe uten at du har sagt ja.
                     </p>
                 </section>
