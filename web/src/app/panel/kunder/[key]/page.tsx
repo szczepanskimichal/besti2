@@ -18,7 +18,7 @@ const kroner = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 });
 
 type CustomerPageProps = {
     params: Promise<{ key: string }>;
-    searchParams: Promise<{ lagret?: string }>;
+    searchParams: Promise<{ lagret?: string; "lagt-til"?: string }>;
 };
 
 // One customer: contact, every visit here, what they spent, and the business's own note
@@ -32,7 +32,7 @@ export default async function CustomerPage({ params, searchParams }: CustomerPag
     if (!card) {
         notFound();
     }
-    const { lagret } = await searchParams;
+    const { lagret, "lagt-til": added } = await searchParams;
     const customer = card.customer;
 
     return (
@@ -48,13 +48,14 @@ export default async function CustomerPage({ params, searchParams }: CustomerPag
                 <span>ca. {kroner.format(card.spentNok)} kr totalt</span>
                 {customer.noShows > 0 && <span className={styles.noShow}>Møtte ikke: {customer.noShows}</span>}
                 <span>
-                    {customer.hasAccount ? "Har BESTI-konto" : customer.imported ? "Importert fra et annet system" : "Lagt inn av dere"}
+                    {customer.hasAccount ? "Har BESTI-konto" : customer.imported ? "Lagt til eller importert av dere" : "Lagt inn av dere"}
                 </span>
             </p>
 
             <section className={panel.card} aria-labelledby="notat">
                 <h2 id="notat" className={styles.cardTitle}>Notat (bare for dere)</h2>
                 {lagret && <p className={styles.saved} role="status">Notatet er lagret.</p>}
+                {added && <p className={styles.saved} role="status">Kunden er lagt til.</p>}
                 <CustomerNoteForm customerKey={customer.key} note={card.note ?? ""}/>
                 {card.noteUpdatedUtc && <p className={panel.muted}>Sist endret {formatDate(card.noteUpdatedUtc)}</p>}
             </section>

@@ -36,6 +36,16 @@ public static class PanelCustomerEndpoints
             return result is null ? Results.BadRequest(new { message = error }) : Results.Ok(result);
         });
 
+        // "Legg til kunde": one customer by hand, without a visit; the answer is the key of the new card
+        group.MapPost("/customers", async (AddCustomerRequest request, PanelBusiness business,
+            ICustomerImportService import, CancellationToken cancellationToken) =>
+        {
+            var (key, error) = await import.AddOneAsync(business.Id, request, cancellationToken);
+            return key is null
+                ? Results.BadRequest(new { message = error })
+                : Results.Created($"/api/panel/customers/{key}", new { key });
+        });
+
         // "Fjern fra Kunder": only an imported customer; one who has booked stays through the bookings
         group.MapDelete("/customers/{key}", async (string key, PanelBusiness business, ICustomerImportService import,
                 CancellationToken cancellationToken) =>
