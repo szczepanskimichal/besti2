@@ -12,6 +12,7 @@ import PersonsIcon from "@/components/PersonsIcon/PersonsIcon";
 import MonthCalendar from "./MonthCalendar";
 import WaitlistForm from "./WaitlistForm";
 import styles from "./page.module.css";
+import LoginToBook from "./LoginToBook";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
 import { isInsideFreeCancel } from "@/lib/freeCancel";
@@ -277,7 +278,7 @@ export default async function BookingPage({params, searchParams}: Props) {
                             ) : (
                                 <li key={slot.startUtc}>
                                     <NextLink
-                                        href={bookingUrl(month, selected.date, slot.startUtc)}
+                                        href={`${bookingUrl(month, selected.date, slot.startUtc)}#dine-opplysninger`}
                                         className={slot.startUtc === chosen?.startUtc ? `${styles.slot} ${styles.slotSelected}` : styles.slot}
                                         aria-current={slot.startUtc === chosen?.startUtc ? "true" : undefined}>
                                         {formatTime(slot.startUtc)}
@@ -321,8 +322,9 @@ export default async function BookingPage({params, searchParams}: Props) {
                 <p className={styles.error} role="alert">Den valgte tiden er ikke lenger ledig. Velg en annen tid.</p>
             )}
 
+            {/* A chosen time jumps here, so the next step is in view (on a phone it is far below the times) */}
             {chosen && selected && (
-                <section>
+                <section id="dine-opplysninger" className={styles.nextStep}>
                     <h2 className={styles.sectionTitle}>{!together ? "Dine opplysninger" : persons === 2 ? "Inviter din BESTI" : "Inviter BESTI team"}</h2>
                     <p className={styles.muted}>
                         {formatDay(selected.date)} kl. {formatTime(chosen.startUtc)}
@@ -335,14 +337,7 @@ export default async function BookingPage({params, searchParams}: Props) {
                         <FreeCancelPill hours={business.freeCancelHours}
                                         tooLate={isInsideFreeCancel(chosen.startUtc, business.freeCancelHours)}/>
                     </div>
-                    {!me && (
-                        <p className={styles.muted}>
-                            Du må være logget inn for å bestille.{" "}
-                            <NextLink href={`/logg-inn?neste=${encodeURIComponent(currentUrl)}`}>Logg inn</NextLink>
-                            {" "}eller <NextLink href={`/registrer?neste=${encodeURIComponent(currentUrl)}`}>opprett
-                            konto</NextLink>.
-                        </p>
-                    )}
+                    {!me && <LoginToBook next={`${currentUrl}#dine-opplysninger`}/>}
                     {me?.isBusiness && (
                         <p className={styles.muted}>Du er logget inn som bedrift. Logg inn med en kundekonto for å
                             bestille.</p>

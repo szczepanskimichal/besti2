@@ -727,3 +727,61 @@
     flex-shrink: 0;
     accent-color: #72d6bd;
 }
+
+/* Not logged in after picking a time: a clear "create account and book" step (same buttons on phone and computer) */
+.loginToBook {
+    display: grid;
+    gap: 12px;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-card-base);
+    text-align: center;
+}
+
+.loginToBookTitle {
+    margin: 0;
+    font: 700 1.15rem var(--font-heading);
+    color: var(--color-text, #eef7f4);
+}
+
+.loginToBookButtons {
+    display: grid;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.loginToBookPrimary,
+.loginToBookSecondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font: 600 1rem var(--font-heading);
+    text-decoration: none;
+}
+
+.loginToBookPrimary {
+    background: var(--btn-main-bg);
+    color: var(--color-on-primary);
+    box-shadow: var(--neon-glow);
+}
+
+.loginToBookPrimary:hover {
+    opacity: 0.9;
+}
+
+.loginToBookSecondary {
+    border: var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--btn-text);
+}
+
+/* "Dine opplysninger": a chosen time scrolls here; leave room for the sticky header */
+.nextStep {
+    scroll-margin-top: 88px;
+}
