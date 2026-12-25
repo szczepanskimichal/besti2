@@ -8,6 +8,7 @@ import { isInsideFreeCancel } from "@/lib/freeCancel";
 import DemoBanner, { DemoBar } from "@/components/DemoBanner/DemoBanner";
 import BookingForm from "./BookingForm";
 import styles from "./page.module.css";
+import LoginToBook from "./LoginToBook";
 import kurs from "./CourseBooking.module.css";
 
 type CourseBookingProps = {
@@ -78,7 +79,7 @@ export default async function CourseBooking({ business, service, courseDateId, s
                                 {full ? (
                                     <span className={`${kurs.date} ${kurs.dateFull}`} aria-disabled="true">{content}</span>
                                 ) : (
-                                    <NextLink href={courseUrl(date.id)} scroll={false}
+                                    <NextLink href={`${courseUrl(date.id)}#dine-opplysninger`}
                                               className={date.id === chosen?.id ? `${kurs.date} ${kurs.dateChosen}` : kurs.date}
                                               aria-current={date.id === chosen?.id ? "true" : undefined}>
                                         {content}
@@ -94,7 +95,7 @@ export default async function CourseBooking({ business, service, courseDateId, s
             )}
 
             {chosen && (
-                <section>
+                <section id="dine-opplysninger" className={styles.nextStep}>
                     <h2 className={styles.sectionTitle}>Dine opplysninger</h2>
                     <p className={styles.muted}>
                         {formatCourseDate(chosen.startUtc, chosen.endUtc)} hos {chosen.employeeName}
@@ -103,14 +104,7 @@ export default async function CourseBooking({ business, service, courseDateId, s
                         <FreeCancelPill hours={business.freeCancelHours}
                                         tooLate={isInsideFreeCancel(chosen.startUtc, business.freeCancelHours)}/>
                     </div>
-                    {!me && (
-                        <p className={styles.muted}>
-                            Du må være logget inn for å bestille.{" "}
-                            <NextLink href={`/logg-inn?neste=${encodeURIComponent(currentUrl)}`}>Logg inn</NextLink>
-                            {" "}eller <NextLink href={`/registrer?neste=${encodeURIComponent(currentUrl)}`}>opprett
-                            konto</NextLink>.
-                        </p>
-                    )}
+                    {!me && <LoginToBook next={`${currentUrl}#dine-opplysninger`}/>}
                     {me?.isBusiness && (
                         <p className={styles.muted}>Du er logget inn som bedrift. Logg inn med en kundekonto for å
                             bestille.</p>
