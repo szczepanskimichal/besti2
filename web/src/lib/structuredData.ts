@@ -105,14 +105,25 @@ export const siteJsonLd: Record<string, unknown> = {
             "@type": "Organization",
             "@id": `${SITE_URL}/#organisasjon`,
             name: "BESTI",
+            // Other ways people write the name, so a search for any of them finds this site
+            alternateName: ["BESTI app", "bestiapp", "bestiapp.no"],
             url: SITE_URL,
             logo: `${SITE_URL}/logo/besti-ikon-v3-512.png`,
             email: "post@bestiapp.no",
+            description: "Norsk bookingapp for små bedrifter: egen bookingside, 0 % provisjon.",
+            // Our own profiles: tells Google that these accounts and this site are the same brand
+            sameAs: [
+                "https://www.instagram.com/bestiapp.no/",
+                "https://www.facebook.com/bestiapp.no",
+                "https://www.youtube.com/@BESTIAPP",
+                "https://no.pinterest.com/bestiapp/",
+            ],
         },
         {
             "@type": "WebSite",
             "@id": `${SITE_URL}/#nettsted`,
             name: "BESTI",
+            alternateName: ["BESTI app", "bestiapp"],
             url: SITE_URL,
             inLanguage: "nb-NO",
             publisher: { "@id": `${SITE_URL}/#organisasjon` },
