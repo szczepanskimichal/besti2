@@ -329,3 +329,24 @@
         gap: 16px;
     }
 }
+
+/* "Bruk som forsidebilde": calm mint pill, like the other panel pills */
+.pillCover {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 16px;
+    border: var(--btn-border);
+    border-radius: 999px;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    box-shadow: var(--btn-glow);
+    font: 700 0.9375rem var(--font-heading);
+    cursor: pointer;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+}
