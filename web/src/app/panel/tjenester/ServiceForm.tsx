@@ -13,9 +13,11 @@ type ServiceFormProps = {
     initial?: Record<string, string>;
     serviceId?: string;
     submitText: string;
+    // The headings the firm already uses, offered while typing
+    categories?: string[];
 };
 // One form for "Legg til" and "Rediger": on an error the message shows here and everything typed stays
-export default function ServiceForm({ className, action, initial = {}, serviceId, submitText }: ServiceFormProps) {
+export default function ServiceForm({ className, action, initial = {}, serviceId, submitText, categories = [] }: ServiceFormProps) {
     const [state, formAction] = useActionState<FormState, FormData>(action, {});
     const value = (field: string, fallback = "") => state.values?.[field] ?? initial[field] ?? fallback;
     return (
@@ -29,6 +31,17 @@ export default function ServiceForm({ className, action, initial = {}, serviceId
             <label className={styles.field}>
                 Navn
                 <input name="name" required maxLength={200} defaultValue={value("name")} />
+            </label>
+            <label className={styles.field}>
+                Kategori (valgfritt)
+                <input name="category" maxLength={60} list={`kategorier-${serviceId ?? "ny"}`} autoComplete="off"
+                       placeholder="F.eks. Vipper, Bryn eller Negler" defaultValue={value("category")} />
+                <datalist id={`kategorier-${serviceId ?? "ny"}`}>
+                    {categories.map((c) => <option key={c} value={c}/>)}
+                </datalist>
+                <small className={styles.fieldHint}>
+                    Tjenester med samme kategori vises samlet under en overskrift på siden deres.
+                </small>
             </label>
             <label className={styles.field}>
                 Beskrivelse (valgfritt)

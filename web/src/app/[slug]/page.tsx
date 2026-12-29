@@ -25,6 +25,7 @@ import TipsShare from "@/components/TipsShare/TipsShare";
 
 import styles from "./page.module.css";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
+import { groupServices, serviceCategories } from "@/lib/serviceGroups";
 import JsonLd from "@/components/JsonLd/JsonLd";
 import { businessJsonLd } from "@/lib/structuredData";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
@@ -229,8 +230,13 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                     <section id="tjenester" className={styles.orderServices}>
                         <h2 className={styles.sectionTitle}>Tjenester</h2>
                         {business.description && <p className={styles.description}>{business.description}</p>}
+                        {groupServices(business.services).map((group) => (
+                        <div key={group.category ?? "uten"}>
+                        {group.category
+                            ? <h3 className={styles.serviceGroup}>{group.category}</h3>
+                            : serviceCategories(business.services).length > 0 && <h3 className={styles.serviceGroup}>Andre tjenester</h3>}
                         <ul className={styles.list}>
-                            {business.services.map((service) => (
+                            {group.services.map((service) => (
                                 <li key={service.id} className={styles.service}>
                                     <div className={styles.serviceText}>
                                         <h3 className={styles.serviceName}>{service.name}</h3>
@@ -255,6 +261,8 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                                 </li>
                             ))}
                         </ul>
+                        </div>
+                        ))}
                     </section>
 
                     <section className={styles.orderStaff}>

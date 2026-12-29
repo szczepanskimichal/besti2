@@ -9,7 +9,8 @@ namespace besti2.Application.Admin;
 //   Farge og klipp; 1 t 30 min; fra 1 290 kr
 //   Konsultasjon; 15; etter avtale
 // Name, length and price, split by ; | or a tab (a copied spreadsheet row). An empty price or "etter avtale"
-// means the price is agreed at the visit. Empty lines and lines starting with # are skipped
+// means the price is agreed at the visit. Empty lines and lines starting with # are skipped.
+// A line with only a heading and a colon ("Vipper:") puts the services under it in that category
 public static class PriceList
 {
     public const int MaxServices = 50;
@@ -23,6 +24,7 @@ public static class PriceList
     {
         var services = new List<CreateServiceRequest>();
         var lines = (text ?? "").Replace("\r", "").Split('\n');
+        string? category = null;
         for (var i = 0; i < lines.Length; i++)
         {
             var line = lines[i].Trim();
@@ -32,6 +34,18 @@ public static class PriceList
             }
 
             var number = i + 1;
+            if (line.EndsWith(':') && line.IndexOfAny(Separators) < 0)
+            {
+                var heading = line.TrimEnd(':').Trim();
+                if (heading.Length is 0 or > 60)
+                {
+                    return ([], $"Linje {number}: kategorien må ha 1–60 tegn (f.eks. «Vipper:»).");
+                }
+
+                category = heading;
+                continue;
+            }
+
             var parts = line.Split(Separators).Select(p => p.Trim()).ToArray();
             if (parts.Length is < 2 or > 3)
             {
@@ -53,7 +67,8 @@ public static class PriceList
             var priceText = parts.Length == 3 ? parts[2] : "";
             if (IsByAgreement(priceText))
             {
-                services.Add(new CreateServiceRequest(name, null, minutes.Value, null, nameof(PriceType.EtterAvtale)));
+                services.Add(new CreateServiceRequest(name, null, minutes.Value, null, nameof(PriceType.EtterAvtale),
+                    Category: category));
             }
             else if (ParsePrice(priceText) is decimal price and >= 0 and <= 1_000_000)
             {
@@ -61,7 +76,8 @@ public static class PriceList
                 var from = priceText.TrimStart().StartsWith("fra", StringComparison.OrdinalIgnoreCase)
                     ? FromPriceNote
                     : null;
-                services.Add(new CreateServiceRequest(name, from, minutes.Value, price, nameof(PriceType.FastPris)));
+                services.Add(new CreateServiceRequest(name, from, minutes.Value, price, nameof(PriceType.FastPris),
+                    Category: category));
             }
             else
             {

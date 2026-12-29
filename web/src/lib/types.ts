@@ -42,6 +42,7 @@ export type Service = {
     // "Vi kommer til deg": the job is done at the customer's place, the customer writes the address
     atCustomer?: boolean;
     maxParticipants?: number; // kurs or group class: places on each course date (1 = a normal visit)
+    category?: string | null; // the firm's own heading on its page, e.g. Vipper (null = no heading, last)
 };
 
 export type Employee = {

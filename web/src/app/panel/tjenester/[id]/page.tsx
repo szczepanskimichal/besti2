@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { getPanelBusiness } from "@/lib/api";
+import { serviceCategories } from "@/lib/serviceGroups";
 import { getToken } from "@/lib/auth";
 import { updateServiceAction } from "../actions";
 import ServiceForm from "../ServiceForm";
@@ -34,6 +35,7 @@ export default async function EditServicePage({ params }: EditServicePageProps) 
                     action={updateServiceAction}
                     serviceId={service.id}
                     submitText="Lagre endringer"
+                    categories={serviceCategories(business.services)}
                     initial={{
                         name: service.name,
                         description: service.description ?? "",
@@ -42,6 +44,7 @@ export default async function EditServicePage({ params }: EditServicePageProps) 
                         priceNok: service.priceNok === null ? "" : String(service.priceNok),
                         atCustomer: service.atCustomer ? "on" : "",
                         maxParticipants: String(service.maxParticipants ?? 1),
+                        category: service.category ?? "",
                     }}
                 />
             </div>

@@ -9,7 +9,7 @@ import { setupBusinessAction } from "../../actions";
 import form from "../../../registrer-bedrift/page.module.css";
 import styles from "../../admin.module.css";
 
-const example = "Herreklipp; 30; 450\nDameklipp; 45; 690\nFarge og klipp; 1 t 30 min; fra 1 290\nKonsultasjon; 15; etter avtale";
+const example = "Klipp:\nHerreklipp; 30; 450\nDameklipp; 45; 690\nFarge:\nFarge og klipp; 1 t 30 min; fra 1 290\nKonsultasjon; 15; etter avtale";
 
 // The same fields as the sign-up, without login and password, plus the price list pasted as lines
 type Props = {

@@ -170,6 +170,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
         modelBuilder.Entity<Service>(e =>
         {
             e.Property((x => x.Name)).IsRequired().HasMaxLength(200);
+            e.Property(x => x.Category).HasMaxLength(60);
             e.Property((x => x.PriceNok)).HasPrecision(10, 2);
             e.Property(x => x.PriceType).HasConversion<string>().HasMaxLength(30);
             // The search asks "does it have a service?" and "is it called klipp?" for every business
