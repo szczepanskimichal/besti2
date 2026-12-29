@@ -31,7 +31,7 @@ export default function TimeOffForm({ employees, date, employeeId, view, closeHr
                     <h2 id="time-off-title" className={calendar.dialogTitle}>Blokker tid</h2>
                     <Link href={closeHref} scroll={false} className={calendar.close} aria-label="Lukk">✕</Link>
                 </div>
-                <p className={calendar.dialogHint}>Kundene kan ikke bestille time i denne perioden.</p>
+                <p className={calendar.dialogHint}>For eksempel ferie, legetime eller en fri dag. Kundene kan ikke bestille time i denne perioden.</p>
                 <form action={formAction} className={calendar.dialogForm}>
                     {state.error && (
                         <p className={formStyles.error} role="alert">
