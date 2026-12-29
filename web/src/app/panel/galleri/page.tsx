@@ -5,6 +5,7 @@ import { getToken } from "@/lib/auth";
 import PanelNav from "../PanelNav";
 import panel from "../page.module.css";
 import GalleryUploadForm from "./GalleryUploadForm";
+import CoverImageForm from "./CoverImageForm";
 import DeleteImageForm from "./DeleteImageForm";
 import styles from "./page.module.css";
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 type GalleryPageProps = {
-    searchParams: Promise<{ lagt?: string; slettet?: string }>;
+    searchParams: Promise<{ lagt?: string; slettet?: string; forside?: string; feil?: string }>;
 };
 
 const MAX_IMAGES = 12;
@@ -30,7 +31,7 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
     if (!business) {
         redirect("/logg-inn");
     }
-    const { lagt, slettet } = await searchParams;
+    const { lagt, slettet, forside, feil } = await searchParams;
     const count = business.gallery.length;
     const full = count >= MAX_IMAGES;
 
@@ -39,6 +40,8 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
             <PanelNav title="Galleri"/>
             {lagt && <p className={styles.notice} role="status">Bildet er lagt til.</p>}
             {slettet && <p className={styles.notice} role="status">Bildet er slettet.</p>}
+            {forside && <p className={styles.notice} role="status">Forsidebildet er byttet. Det vises øverst på siden deres.</p>}
+            {feil === "forside" && <p className={styles.error} role="alert">Kunne ikke bytte forsidebilde. Prøv igjen.</p>}
 
             <section className={styles.hero}>
                 <div className={styles.heroHead}>
@@ -79,7 +82,10 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
                                     <img src={image.url} alt="" className={styles.image}/>
                                     {index === 0 && <span className={styles.coverStamp}>Forsidebilde</span>}
                                 </div>
-                                <DeleteImageForm imageId={image.id}/>
+                                <div className={styles.actions}>
+                                    {index > 0 && <CoverImageForm imageId={image.id}/>}
+                                    <DeleteImageForm imageId={image.id}/>
+                                </div>
                             </li>
                         ))}
                     </ul>

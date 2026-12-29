@@ -344,3 +344,9 @@ export async function getPanelReferral(token: string): Promise<Referral | null> 
     const res = await apiFetch("/api/panel/anbefal", { token });
     return res.ok ? res.json() : null;
 }
+
+// "Bruk som forsidebilde": this photo becomes the big picture at the top of the business page
+export async function setCoverImage(token: string, imageId: string): Promise<boolean> {
+    const res = await apiFetch(`/api/panel/gallery/${encodeURIComponent(imageId)}/cover`, { method: "POST", token });
+    return res.ok;
+}
