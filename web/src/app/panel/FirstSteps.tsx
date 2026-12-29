@@ -28,8 +28,8 @@ export default function FirstSteps({ business, hoursChecked }: { business: Busin
         {
             done: hoursChecked || !hasDefaultHours(business),
             href: "/panel/apningstider",
-            title: "Sjekk åpningstidene",
-            text: "Nå står det mandag–fredag 09–17. Endre dem hvis det ikke stemmer.",
+            title: "Sett åpningstidene",
+            text: "Nå står det mandag–fredag 09–17. Kundene ser ledige tider hver halvtime innenfor åpningstidene, så endre dem hvis det ikke stemmer.",
         },
         {
             done: !hasOnlyDefaultEmployee(business),
