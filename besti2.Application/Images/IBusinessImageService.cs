@@ -14,6 +14,10 @@ public interface IBusinessImageService
     Task<(string? FileName, string? Error)> SaveReviewPhotoAsync(Stream content, long length,
         CancellationToken cancellationToken = default);
 
+    // "Bruk som forsidebilde": this photo goes first (the big picture at the top), the rest keep their order.
+    // false = not found (or another business's image)
+    Task<bool> SetCoverImageAsync(Guid businessId, Guid imageId, CancellationToken cancellationToken = default);
+
     // false = not found (or another business's image)
     Task<bool> DeleteGalleryImageAsync(Guid businessId, Guid imageId,
         CancellationToken cancellationToken = default);

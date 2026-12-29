@@ -24,6 +24,13 @@ public static class PanelMediaEndpoints
             return error is null ? Results.NoContent() : Results.BadRequest(new { message = error });
         }).DisableAntiforgery().RequireRateLimiting("upload");
 
+        // Business panel: "Bruk som forsidebilde" (the photo goes first, the big picture on the business page)
+        group.MapPost("/gallery/{id:guid}/cover", async (Guid id, PanelBusiness business,
+                IBusinessImageService imageService, CancellationToken cancellationToken) =>
+            await imageService.SetCoverImageAsync(business.Id, id, cancellationToken)
+                ? Results.NoContent()
+                : Results.NotFound());
+
         // Business panel: delete a gallery photo
         group.MapDelete("/gallery/{id:guid}", async (Guid id, PanelBusiness business,
                 IBusinessImageService imageService, CancellationToken cancellationToken) =>

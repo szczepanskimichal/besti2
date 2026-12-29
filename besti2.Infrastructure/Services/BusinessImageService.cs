@@ -115,6 +115,30 @@ public class BusinessImageService(AppDbContext dbContext, IImageStorage storage)
         return (fileName, null);
     }
 
+    public async Task<bool> SetCoverImageAsync(Guid businessId, Guid imageId,
+        CancellationToken cancellationToken = default)
+    {
+        var gallery = await dbContext.BusinessImages
+            .Where(i => i.BusinessId == businessId && i.Kind == ImageKind.Galleri)
+            .OrderBy(i => i.SortOrder).ThenBy(i => i.CreatedUtc)
+            .ToListAsync(cancellationToken);
+        var cover = gallery.FirstOrDefault(i => i.Id == imageId);
+        if (cover is null)
+        {
+            return false;
+        }
+
+        // 0, 1, 2 … again, with the chosen photo first
+        var order = 0;
+        foreach (var image in gallery.Where(i => i.Id != imageId).Prepend(cover))
+        {
+            image.SortOrder = order++;
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
     public async Task<bool> DeleteGalleryImageAsync(Guid businessId, Guid imageId,
         CancellationToken cancellationToken = default)
     {
