@@ -70,7 +70,7 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
                     .OrderBy(s => s.Name)
                     .Select(s => new ServiceDto(
                         s.Id, s.Name, s.Description, s.DurationMinutes, s.PriceNok, s.PriceType.ToString(), s.AtCustomer,
-                        s.MaxParticipants))
+                        s.MaxParticipants, s.Category))
                     .ToList(),
                 b.Employees
                     .Where(e => !e.IsDeleted)
@@ -136,7 +136,8 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
             PriceType = priceType,
             PriceNok = priceType == PriceType.EtterAvtale ? null : request.PriceNok,
             AtCustomer = request.AtCustomer,
-            MaxParticipants = request.MaxParticipants
+            MaxParticipants = request.MaxParticipants,
+            Category = CleanCategory(request.Category)
         });
 
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -199,7 +200,8 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
                 PriceType = priceType,
                 PriceNok = priceType == PriceType.EtterAvtale ? null : request.PriceNok,
                 AtCustomer = request.AtCustomer,
-                MaxParticipants = request.MaxParticipants
+                MaxParticipants = request.MaxParticipants,
+                Category = CleanCategory(request.Category)
             });
         }
 
@@ -243,6 +245,7 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
         }
 
         service.MaxParticipants = request.MaxParticipants;
+        service.Category = CleanCategory(request.Category);
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return null;
@@ -525,8 +528,20 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
     }
 
     // Shared validation for adding and editing a service; returns null when valid
+    // "  vipper " -> "Vipper": the same heading even when typed a little differently
+    private static string? CleanCategory(string? category)
+    {
+        var trimmed = string.Join(' ', (category ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return trimmed.Length == 0 ? null : char.ToUpper(trimmed[0]) + trimmed[1..];
+    }
+
     private static string? ValidateService(CreateServiceRequest request)
     {
+        if (request.Category?.Trim().Length > 60)
+        {
+            return "Kategorien kan ha maks 60 tegn.";
+        }
+
         if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Length > 200)
         {
             return "Fyll ut navn på tjenesten (maks 200 tegn).";

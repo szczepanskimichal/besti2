@@ -12,6 +12,7 @@ import PanelNav from "../PanelNav";
 import panel from "../page.module.css";
 import { addServiceAction, deleteServiceAction, updateServiceAction } from "./actions";
 import ServiceForm from "./ServiceForm";
+import { groupServices, serviceCategories } from "@/lib/serviceGroups";
 import ServiceSuggestions from "./ServiceSuggestions";
 import styles from "./tjenester.module.css";
 
@@ -35,6 +36,7 @@ export default async function ServicesPage({ searchParams }: ServicesPageProps) 
     const params = await searchParams;
     const templates = await getServiceTemplates(token);
     const count = business.services.length;
+    const categories = serviceCategories(business.services);
     // Fixed text only: nothing from the URL is shown as a message
     const notice = params["lagt-til"] ? "Tjenesten er lagt til."
         : params.forslag ? "Tjenestene er lagt til. Du kan endre dem under."
@@ -63,8 +65,13 @@ export default async function ServicesPage({ searchParams }: ServicesPageProps) 
                     Uten tjenester kan ingen bestille. {templates.length > 0 ? "Legg til din egen, eller velg fra forslagene" : "Legg til din egen"} under.
                 </EmptyState>
             ) : (
+                groupServices(business.services).map((group) => (
+                <section key={group.category ?? "uten"} aria-label={group.category ?? "Uten kategori"}>
+                {group.category
+                    ? <h2 className={styles.groupTitle}>{group.category}</h2>
+                    : categories.length > 0 && <h2 className={styles.groupTitle}>Uten kategori</h2>}
                 <ul className={styles.cards}>
-                    {business.services.map((service) => (
+                    {group.services.map((service) => (
                         <li key={service.id} className={styles.card}>
                             <div className={styles.what}>
                                 <p className={styles.name}><CrystalIcon name="stjerne"/> {service.name}</p>
@@ -87,7 +94,7 @@ export default async function ServicesPage({ searchParams }: ServicesPageProps) 
                                 <details className={`${styles.action} ${styles.actionMint}`}>
                                     <summary><PenIcon/> Rediger</summary>
                                     <div className={styles.sheet}>
-                                        <ServiceForm action={updateServiceAction} serviceId={service.id} submitText="Lagre"
+                                        <ServiceForm action={updateServiceAction} serviceId={service.id} submitText="Lagre" categories={categories}
                                                      initial={{
                                                          name: service.name,
                                                          description: service.description ?? "",
@@ -96,6 +103,7 @@ export default async function ServicesPage({ searchParams }: ServicesPageProps) 
                                                          priceNok: service.priceNok === null ? "" : String(service.priceNok),
                                                          atCustomer: service.atCustomer ? "on" : "",
                                                          maxParticipants: String(service.maxParticipants ?? 1),
+                                                         category: service.category ?? "",
                                                      }}/>
                                     </div>
                                 </details>
@@ -115,6 +123,8 @@ export default async function ServicesPage({ searchParams }: ServicesPageProps) 
                         </li>
                     ))}
                 </ul>
+                </section>
+                ))
             )}
 
             {/* Not done every day, so only a button; the form opens under it */}
@@ -126,7 +136,7 @@ export default async function ServicesPage({ searchParams }: ServicesPageProps) 
                     </span>
                     Legg til tjeneste
                 </summary>
-                <ServiceForm action={addServiceAction} submitText="Legg til" className={styles.addForm}/>
+                <ServiceForm action={addServiceAction} submitText="Legg til" className={styles.addForm} categories={categories}/>
             </details>
 
             {templates.length > 0 && (

@@ -738,3 +738,11 @@
     font-size: 0.8rem;
     text-underline-offset: 2px;
 }
+
+/* The firm's own headings in the price list (Vipper, Bryn, Negler …) */
+.serviceGroup {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    color: var(--color-primary);
+    margin: 24px 0 10px;
+}

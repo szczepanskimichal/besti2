@@ -582,3 +582,10 @@
     color: #72d6bd;
     font: 600 0.9375rem var(--font-heading);
 }
+
+/* The firm's own service headings (Vipper, Bryn, Negler …) */
+.groupTitle {
+    font-size: 1.1rem;
+    color: var(--color-primary);
+    margin: 24px 0 10px;
+}
