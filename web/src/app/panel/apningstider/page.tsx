@@ -43,8 +43,10 @@ export default async function OpeningHoursPage({ searchParams }: OpeningHoursPag
         <main className={panel.main}>
             <PanelNav title="Åpningstider"/>
             <p className={styles.lead}>
-                Kunder kan bare bestille innenfor disse tidene. Har dere lunsj eller en fast pause,
-                fyll ut pausen: da kan ingen bestille den tiden.
+                Kunder kan bare bestille innenfor disse tidene. Kundene ser ledige tider hver halvtime
+                innenfor åpningstidene, og tider som er booket eller blokkert, vises ikke. Har dere lunsj
+                eller en fast pause, fyll ut pausen: da kan ingen bestille den tiden. En enkelt dag fri
+                eller ferie legger du inn med «Blokker tid» i Kalender.
             </p>
 
             {lagret && (
