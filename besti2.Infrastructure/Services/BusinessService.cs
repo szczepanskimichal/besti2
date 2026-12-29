@@ -355,6 +355,66 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
         return null;
     }
 
+    public async Task<string?> FindRedirectSlugAsync(string oldSlug, CancellationToken cancellationToken = default) =>
+        await dbContext.BusinessSlugRedirects.AsNoTracking()
+            .Where(r => r.OldSlug == oldSlug)
+            .Select(r => r.Business.Slug)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<string?> ChangeSlugAsync(Guid businessId, string? slug,
+        CancellationToken cancellationToken = default)
+    {
+        var value = (slug ?? "").Trim().ToLowerInvariant();
+        if (!BusinessSlug.IsValid(value))
+        {
+            return "Bruk bare små bokstaver a-z, tall og bindestrek, for eksempel stenseth-studio.";
+        }
+
+        if (BusinessSlug.IsReserved(value))
+        {
+            return "Denne adressen brukes av BESTI selv. Velg en annen.";
+        }
+
+        var business = await dbContext.Businesses.FirstOrDefaultAsync(b => b.Id == businessId, cancellationToken);
+        if (business is null)
+        {
+            return "Fant ikke bedriften.";
+        }
+
+        if (business.Slug == value)
+        {
+            return null;
+        }
+
+        if (await dbContext.Businesses.AnyAsync(b => b.Slug == value, cancellationToken))
+        {
+            return "En annen bedrift har allerede denne adressen.";
+        }
+
+        var oldOne = await dbContext.BusinessSlugRedirects.FirstOrDefaultAsync(r => r.OldSlug == value, cancellationToken);
+        if (oldOne is not null && oldOne.BusinessId != businessId)
+        {
+            return "Denne adressen har tilhørt en annen bedrift og sender fortsatt dit. Velg en annen.";
+        }
+
+        // Back to an address the firm had before: it is the page again, not a redirect
+        if (oldOne is not null)
+        {
+            dbContext.BusinessSlugRedirects.Remove(oldOne);
+        }
+
+        dbContext.BusinessSlugRedirects.Add(new BusinessSlugRedirect
+        {
+            Id = Guid.NewGuid(),
+            BusinessId = businessId,
+            OldSlug = business.Slug,
+            CreatedUtc = DateTime.UtcNow
+        });
+        business.Slug = value;
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return null;
+    }
+
     public async Task<string?> UpdateProfileAsync(Guid businessId, UpdateProfileRequest request,
         CancellationToken cancellationToken = default)
     {

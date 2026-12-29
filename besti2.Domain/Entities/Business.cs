@@ -8,7 +8,7 @@ public class Business
     public Guid Id { get; set; }
     public string Name { get; set; } = null!;
 
-    // The short page address, e.g. "klipp-og-stil-frisor-gjovik" (unique, never changes, see BusinessSlug)
+    // The short page address, e.g. "klipp-og-stil-frisor-gjovik" (unique; an admin can change it, the old one then redirects, see BusinessSlugRedirect)
     public string Slug { get; set; } = null!;
     // 9 digits, optional (22.12): without it there is no "Verifisert bedrift" badge, BESTI approves the page as usual
     public string? OrgNumber { get; set; }

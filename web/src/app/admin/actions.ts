@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createAdminBusiness, decideBusiness, deleteAdminBusinessImage, deleteUnclaimedBusiness, setAdminBusinessDescription, uploadAdminBusinessImage, hideReview, inviteBusinessOwner, makeBusinessPreviewLink, removeReportedContent, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, setProposalHandled, setReportHandled, showReview, suspendBusiness } from "@/lib/api";
+import { createAdminBusiness, decideBusiness, setAdminSlug, deleteAdminBusinessImage, deleteUnclaimedBusiness, setAdminBusinessDescription, uploadAdminBusinessImage, hideReview, inviteBusinessOwner, makeBusinessPreviewLink, removeReportedContent, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, setProposalHandled, setReportHandled, showReview, suspendBusiness } from "@/lib/api";
 import type { FormState } from "@/lib/formState";
 import { getToken } from "@/lib/auth";
 
@@ -165,4 +165,12 @@ export async function adminDescriptionAction(formData: FormData) {
     const id = String(formData.get("id") ?? "");
     const result = await setAdminBusinessDescription(token, id, String(formData.get("description") ?? ""));
     redirect(`/admin/bedrifter/${encodeURIComponent(id)}${result.ok ? "?bilde=tekst" : `?feil=${encodeURIComponent(result.message)}`}#bilder`);
+}
+
+// "Adresse til siden": a shorter address when a firm asks; the old one redirects
+export async function adminSlugAction(formData: FormData) {
+    const token = await adminToken();
+    const id = String(formData.get("id") ?? "");
+    const result = await setAdminSlug(token, id, String(formData.get("slug") ?? ""));
+    redirect(`/admin/bedrifter/${encodeURIComponent(id)}?${result.ok ? "adresse=1" : `feil=${encodeURIComponent(result.message)}`}`);
 }

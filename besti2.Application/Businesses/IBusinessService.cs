@@ -5,6 +5,10 @@ public interface IBusinessService
     Task<BusinessDetailsDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
     // The public page by its short address (bestiapp.no/klipp-og-stil-frisor-gjovik); null when not found
+    // The current address of a business that had {oldSlug} before, or null
+    Task<string?> FindRedirectSlugAsync(string oldSlug, CancellationToken cancellationToken = default);
+    // Admin: a new page address; the old one keeps working as a redirect. Returns an error message or null
+    Task<string?> ChangeSlugAsync(Guid businessId, string? slug, CancellationToken cancellationToken = default);
     Task<BusinessDetailsDto?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default);
 
     // "Forslag til {Firma}": a hidden page BESTI set up, opened with its secret preview link before anyone owns it.

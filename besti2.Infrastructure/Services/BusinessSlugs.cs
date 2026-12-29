@@ -14,7 +14,8 @@ public static class BusinessSlugs
         var start = BusinessSlug.From(name, city);
         var slug = start;
         for (var number = 2; BusinessSlug.IsReserved(slug)
-                             || await dbContext.Businesses.AnyAsync(b => b.Slug == slug, cancellationToken); number++)
+                             || await dbContext.Businesses.AnyAsync(b => b.Slug == slug, cancellationToken)
+                             || await dbContext.BusinessSlugRedirects.AnyAsync(r => r.OldSlug == slug, cancellationToken); number++)
         {
             var suffix = $"-{number}";
             slug = start[..Math.Min(start.Length, BusinessSlug.MaxLength - suffix.Length)].TrimEnd('-') + suffix;
