@@ -17,3 +17,5 @@ public record UpdateProfileRequest(
     // "Google-vurderingslenke": the business's Google review link; empty removes it
     string? GoogleReviewUrl = null
 );
+// Admin: a new page address, e.g. "stenseth-studio"
+public record SlugRequest(string? Slug);

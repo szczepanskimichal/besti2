@@ -201,3 +201,8 @@ export async function setProposalHandled(token: string, id: string, handled: boo
     return toResult(await apiFetch(`/api/admin/forslag/${encodeURIComponent(id)}/behandlet${handled ? "" : "?angre=true"}`,
         { method: "POST", token }));
 }
+
+// "Adresse til siden": a new page address; the old one keeps working as a redirect
+export async function setAdminSlug(token: string, id: string, slug: string): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/admin/businesses/${encodeURIComponent(id)}/slug`, { method: "PUT", token, body: { slug } }));
+}

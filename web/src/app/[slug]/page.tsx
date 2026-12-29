@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { preload } from "react-dom";
 import NextLink from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getBusinessBySlug, getBusinessPreview, getBusinessReviews, getMe, getMyFavoriteIds, getMyLoyalty, getTipsInvite } from "@/lib/api";
+import { getBusinessBySlug, getBusinessPreview, getBusinessReviews, getMe, getMyFavoriteIds, getMyLoyalty, getRedirectSlug, getTipsInvite } from "@/lib/api";
 import { headers } from "next/headers";
 import { getToken } from "@/lib/auth";
 import { bookingSourceFrom } from "@/lib/bookingSources";
@@ -92,6 +92,13 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             const search = new URLSearchParams(
                 Object.entries(query).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
             permanentRedirect(`/${target}${search.size > 0 ? `?${search}` : ""}`);
+        }
+        // An old address (the firm got a shorter one): send visitors and Google on for good
+        const current = await getRedirectSlug(slug);
+        if (current) {
+            const search = new URLSearchParams(
+                Object.entries(query).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+            permanentRedirect(`/${current}${search.size > 0 ? `?${search}` : ""}`);
         }
 
         notFound();

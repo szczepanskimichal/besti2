@@ -58,6 +58,19 @@ export const getBusiness = cache(async (id: string): Promise<BusinessDetails | n
 });
 
 // The public page by its short address (bestiapp.no/klipp-og-stil-frisor-gjovik)
+// An old page address: the address the firm has now, or null
+export async function getRedirectSlug(slug: string): Promise<string | null> {
+    if (!/^[a-z0-9-]{1,80}$/.test(slug)) {
+        return null;
+    }
+    const res = await apiFetch(`/api/businesses/slug-redirect/${slug}`);
+    if (!res.ok) {
+        return null;
+    }
+    const data = (await res.json()) as { slug?: string };
+    return data.slug ?? null;
+}
+
 export const getBusinessBySlug = cache(async (slug: string): Promise<BusinessDetails | null> => {
     // Only a-z, 0-9 and dashes can be a business; /favicon.png or /wp-admin never reach the API
     if (!/^[a-z0-9-]{1,80}$/.test(slug)) {

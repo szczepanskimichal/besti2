@@ -70,6 +70,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<ProposalRequest> ProposalRequests { get; set; } = null!;
     public DbSet<ContentReport> ContentReports { get; set; } = null!;
     public DbSet<UserBlock> UserBlocks { get; set; } = null!;
+    public DbSet<BusinessSlugRedirect> BusinessSlugRedirects { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -600,6 +601,13 @@ public class AppDbContext : IdentityDbContext<AppUser>
             e.HasIndex(x => new { x.ReporterUserId, x.CreatedUtc });
             e.HasIndex(x => new { x.Kind, x.TargetId });
             e.HasIndex(x => x.HandledUtc);
+        });
+
+        modelBuilder.Entity<BusinessSlugRedirect>(e =>
+        {
+            e.Property(x => x.OldSlug).IsRequired().HasMaxLength(80);
+            e.HasIndex(x => x.OldSlug).IsUnique();
+            e.HasOne(x => x.Business).WithMany().HasForeignKey(x => x.BusinessId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<UserBlock>(e =>

@@ -564,3 +564,28 @@
 .mediaUpload .error {
     flex-basis: 100%;
 }
+
+/* "Adresse til siden": bestiapp.no/ in front of the field */
+.slugField {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.slugField span {
+    color: var(--color-muted);
+    white-space: nowrap;
+}
+
+.slugField input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    font: inherit;
+}

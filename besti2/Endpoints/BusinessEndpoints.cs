@@ -63,6 +63,13 @@ public static class BusinessEndpoints
                 var business = await businessService.GetBySlugAsync(slug, cancellationToken);
                 return business is null ? Results.NotFound() : Results.Ok(business);
             });
+        // An old page address (the admin gave the firm a new one): where it lives now
+        group.MapGet("/businesses/slug-redirect/{slug}",
+            async (string slug, IBusinessService businessService, CancellationToken cancellationToken) =>
+            {
+                var current = await businessService.FindRedirectSlugAsync(slug, cancellationToken);
+                return current is null ? Results.NotFound() : Results.Ok(new { slug = current });
+            });
         // "Forslag til {Firma}": the page BESTI set up, shown to the owner with its secret link before take-over
         group.MapGet("/businesses/by-slug/{slug}/preview/{token}",
             async (string slug, string token, IBusinessService businessService, CancellationToken cancellationToken) =>

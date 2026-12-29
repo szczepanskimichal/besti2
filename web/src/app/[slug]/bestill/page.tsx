@@ -1,6 +1,6 @@
 import NextLink from "next/link";
-import {notFound, redirect} from "next/navigation";
-import {getBusinessBySlug, getFreeDays, getMe, getMyBookings, hasOfferConsent} from "@/lib/api";
+import {notFound, permanentRedirect, redirect} from "next/navigation";
+import {getBusinessBySlug, getFreeDays, getMe, getMyBookings, getRedirectSlug, hasOfferConsent} from "@/lib/api";
 import {getToken} from "@/lib/auth";
 import {isBookingSource} from "@/lib/bookingSources";
 import {daysBetween, formatDay, osloDay, formatLength, formatMonth, formatPrice, formatTime, isIsoDate, isIsoMonth, monthGrid, shiftDay, shiftMonth, todayInOslo} from "@/lib/format";
@@ -33,7 +33,8 @@ type Props = {
 
 export default async function BookingPage({params, searchParams}: Props) {
     const {slug} = await params;
-    const {tjeneste, ansatt, maned, fra, dato, tid, antall, sammen, selv, kilde, tips, kurs} = await searchParams;
+    const query = await searchParams;
+    const {tjeneste, ansatt, maned, fra, dato, tid, antall, sammen, selv, kilde, tips, kurs} = query;
     // "Tips en venn": the friend's code from the share link, kept like kilde (only letters and digits)
     const tipsCode = tips && /^[A-Za-z0-9]{5,12}$/.test(tips) ? tips.toUpperCase() : undefined;
     // "Hvor kommer kundene fra?": from the business page's link, kept in every link on this page
@@ -43,6 +44,13 @@ export default async function BookingPage({params, searchParams}: Props) {
     const service = business?.services.find((s) => s.id === tjeneste);
 
     if (!business) {
+        // An old address (the firm got a shorter one): same booking link on the new address
+        const current = await getRedirectSlug(slug);
+        if (current) {
+            const search = new URLSearchParams(
+                Object.entries(query).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+            permanentRedirect(`/${current}/bestill${search.size > 0 ? `?${search}` : ""}`);
+        }
         notFound();
     }
     // A link without a service, or to a service that is gone: the business page, where the customer picks one

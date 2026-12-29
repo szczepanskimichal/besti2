@@ -203,6 +203,21 @@ public static class AdminEndpoints
             return Results.NoContent();
         });
 
+        // "Adresse til siden": a shorter address on request; the old address redirects for good
+        group.MapPut("/businesses/{id:guid}/slug", async (Guid id, SlugRequest request, ClaimsPrincipal principal,
+            IBusinessService businessService, IAdminService adminService, CancellationToken cancellationToken) =>
+        {
+            var error = await businessService.ChangeSlugAsync(id, request.Slug, cancellationToken);
+            if (error is not null)
+            {
+                return Results.BadRequest(new { message = error });
+            }
+
+            await adminService.LogAsync(AdminEmail(principal), $"Endret adressen til {request.Slug?.Trim().ToLowerInvariant()}", id,
+                cancellationToken);
+            return Results.NoContent();
+        });
+
         group.MapPut("/businesses/{id:guid}/description", async (Guid id, AdminDescriptionRequest request,
             ClaimsPrincipal principal, IBusinessSetupService setupService, IAdminService adminService,
             CancellationToken cancellationToken) =>
