@@ -19,6 +19,9 @@ public class Service
     // With more than 1 the customers book on the course dates the business adds (CourseDate), not on free times
     public int MaxParticipants { get; set; } = 1;
 
+    // The firm's own heading for the service (e.g. Vipper, Bryn, Negler); null = shown last, without a heading
+    public string? Category { get; set; }
+
     public Guid BusinessId { get; set; }
     public Business Business { get; set; } = null!;
 }
