@@ -8,7 +8,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import RegistryName from "@/components/RegistryName/RegistryName";
-import { decideAction, deleteUnclaimedAction, inviteOwnerAction, noteAction, previewLinkAction, suspendAction } from "../../actions";
+import { adminSlugAction, decideAction, deleteUnclaimedAction, inviteOwnerAction, noteAction, previewLinkAction, suspendAction } from "../../actions";
 import CopyButton from "@/components/CopyButton/CopyButton";
 import { SITE_URL } from "@/lib/site";
 import NoteForm from "./NoteForm";
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Bedrift" };
 
 type AdminBusinessPageProps = {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ avvis?: string; lagret?: string; godkjent?: string; feil?: string; endret?: string; steng?: string; "satt-opp"?: string; sendt?: string; slett?: string; bilde?: string }>;
+    searchParams: Promise<{ avvis?: string; lagret?: string; godkjent?: string; feil?: string; endret?: string; steng?: string; "satt-opp"?: string; sendt?: string; slett?: string; bilde?: string; adresse?: string }>;
 };
 
 // One business: contact details for a call, what is missing in "Kom i gang", and BESTI's own note
@@ -50,6 +50,7 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
                     : unclaimed ? "Venter på eier" : business.status}
             </p>
             {query.lagret && <p className={styles.notice} role="status">Notatet er lagret.</p>}
+            {query.adresse && <p className={styles.notice} role="status">Adressen er endret. Den gamle adressen sender videre til den nye.</p>}
             {query.godkjent && <p className={styles.notice} role="status">Godkjent! Eieren har fått e-post.</p>}
             {query.endret && <p className={styles.notice} role="status">Lagret. Eieren har fått beskjed.</p>}
             {query["satt-opp"] && <p className={styles.notice} role="status">Bedriften er satt opp. Send lenken til eieren når dere har snakket sammen.</p>}
@@ -228,6 +229,21 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
                     </ul>
                 </section>
             </div>
+
+            {/* "Adresse til siden": a shorter address on request; old links, QR codes and Google keep working */}
+            <section className={styles.card}>
+                <h2 className={styles.cardTitle}>Adresse til siden</h2>
+                <form action={adminSlugAction} className={styles.reasonForm}>
+                    <input type="hidden" name="id" value={business.id}/>
+                    <label className={styles.slugField}>
+                        <span>bestiapp.no/</span>
+                        <input name="slug" defaultValue={business.slug} required maxLength={80} pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                               autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label="Adresse til siden"/>
+                    </label>
+                    <SubmitButton className={styles.secondaryButton} pendingText="Lagrer …">Lagre adresse</SubmitButton>
+                </form>
+                <p className={styles.muted}>Bare a-z, tall og bindestrek. Den gamle adressen sender alltid videre til den nye.</p>
+            </section>
 
             <section className={styles.card}>
                 <h2 className={styles.cardTitle}>Notat (bare for BESTI)</h2>

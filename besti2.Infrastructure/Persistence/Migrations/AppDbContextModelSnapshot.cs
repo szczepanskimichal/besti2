@@ -770,6 +770,33 @@ namespace besti2.Infrastructure.Persistence.Migrations
                     b.ToTable("BusinessImages");
                 });
 
+            modelBuilder.Entity("besti2.Domain.Entities.BusinessSlugRedirect", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OldSlug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusinessId");
+
+                    b.HasIndex("OldSlug")
+                        .IsUnique();
+
+                    b.ToTable("BusinessSlugRedirects");
+                });
+
             modelBuilder.Entity("besti2.Domain.Entities.ContentReport", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2227,6 +2254,17 @@ namespace besti2.Infrastructure.Persistence.Migrations
                 {
                     b.HasOne("besti2.Domain.Entities.Business", "Business")
                         .WithMany("Images")
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Business");
+                });
+
+            modelBuilder.Entity("besti2.Domain.Entities.BusinessSlugRedirect", b =>
+                {
+                    b.HasOne("besti2.Domain.Entities.Business", "Business")
+                        .WithMany()
                         .HasForeignKey("BusinessId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
