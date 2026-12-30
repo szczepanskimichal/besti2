@@ -8,19 +8,20 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import RegistryName from "@/components/RegistryName/RegistryName";
-import { adminSlugAction, decideAction, deleteUnclaimedAction, inviteOwnerAction, noteAction, previewLinkAction, suspendAction } from "../../actions";
+import { adminPageThemeAction, adminSlugAction, decideAction, deleteUnclaimedAction, inviteOwnerAction, noteAction, previewLinkAction, suspendAction } from "../../actions";
 import CopyButton from "@/components/CopyButton/CopyButton";
 import { SITE_URL } from "@/lib/site";
 import NoteForm from "./NoteForm";
 import AdminMediaCard from "./AdminMediaCard";
 import styles from "../../admin.module.css";
 import GlassSelect from "@/components/GlassSelect/GlassSelect";
+import { pageThemes } from "@/lib/pageThemes";
 
 export const metadata: Metadata = { title: "Bedrift" };
 
 type AdminBusinessPageProps = {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ avvis?: string; lagret?: string; godkjent?: string; feil?: string; endret?: string; steng?: string; "satt-opp"?: string; sendt?: string; slett?: string; bilde?: string; adresse?: string }>;
+    searchParams: Promise<{ avvis?: string; lagret?: string; godkjent?: string; feil?: string; endret?: string; steng?: string; "satt-opp"?: string; sendt?: string; slett?: string; bilde?: string; bakgrunn?: string; adresse?: string }>;
 };
 
 // One business: contact details for a call, what is missing in "Kom i gang", and BESTI's own note
@@ -50,6 +51,7 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
                     : unclaimed ? "Venter på eier" : business.status}
             </p>
             {query.lagret && <p className={styles.notice} role="status">Notatet er lagret.</p>}
+            {query.bakgrunn && <p className={styles.notice} role="status">Bakgrunnen er lagret.</p>}
             {query.adresse && <p className={styles.notice} role="status">Adressen er endret. Den gamle adressen sender videre til den nye.</p>}
             {query.godkjent && <p className={styles.notice} role="status">Godkjent! Eieren har fått e-post.</p>}
             {query.endret && <p className={styles.notice} role="status">Lagret. Eieren har fått beskjed.</p>}
@@ -243,6 +245,17 @@ export default async function AdminBusinessPage({ params, searchParams }: AdminB
                     <SubmitButton className={styles.secondaryButton} pendingText="Lagrer …">Lagre adresse</SubmitButton>
                 </form>
                 <p className={styles.muted}>Bare a-z, tall og bindestrek. Den gamle adressen sender alltid videre til den nye.</p>
+            </section>
+
+            {/* "Velg bakgrunn for siden" when the firm asks us; works on pages the firm already owns too */}
+            <section className={styles.card}>
+                <h2 className={styles.cardTitle}>Bakgrunn for siden</h2>
+                <form action={adminPageThemeAction} className={styles.reasonForm}>
+                    <input type="hidden" name="id" value={business.id}/>
+                    <GlassSelect name="theme" defaultValue={details.pageTheme ?? ""} overlay className={styles.select}
+                                 ariaLabel="Bakgrunn" options={pageThemes.map((t) => ({ value: t.value, label: `BESTI ${t.label}` }))}/>
+                    <SubmitButton className={styles.secondaryButton} pendingText="Lagrer …">Lagre bakgrunn</SubmitButton>
+                </form>
             </section>
 
             <section className={styles.card}>

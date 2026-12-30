@@ -38,5 +38,7 @@ public record BusinessDetailsDto(
     // BESTI's example page: the page shows a banner and booking is turned off
     bool IsDemo = false,
     // Only in the owner's panel: the Google review link the customers get after a visit
-    string? GoogleReviewUrl = null
+    string? GoogleReviewUrl = null,
+    // "Velg bakgrunn for siden": Rosa, Is, Gronn … (null = BESTI Classic)
+    string? PageTheme = null
 );

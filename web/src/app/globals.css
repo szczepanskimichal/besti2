@@ -198,3 +198,119 @@ input::placeholder, textarea::placeholder {
     margin: 0;
   }
 }
+
+/* "Velg bakgrunn for siden" (data-theme on the firm page): only the «Tjenester» zone, the service cards and the
+   Lagre/Del buttons use these. BESTI badges and the rest of the page keep BESTI's colours. Values from Ada's
+   palette v20 (29.12.2026); the pictures are public/bg/bakgrunn-*.webp */
+[data-theme="rosa"] {
+  --zone-bg: #fce4ee;
+  --zone-wall: url("/bg/bakgrunn-rosa.webp");
+  --zone-rgb: 246,182,210;
+  --zone-pri: #f8c8dc;
+  --zone-head: #ffe4f0;
+  --zone-light: #fcd2e4;
+  --zone-dark: #d97aa6;
+  --zone-txt: #5a2a44;
+  --zone-cat: #3d3540;
+  --zone-sub: #f8cfe0;
+  --zone-card: #1f1a1d;
+  --zone-btn: #f8c8dc;
+}
+[data-theme="is"] {
+  --zone-bg: #d6eaf8;
+  --zone-wall: url("/bg/bakgrunn-is.webp");
+  --zone-rgb: 159,211,255;
+  --zone-pri: #9fd3ff;
+  --zone-head: #dcefff;
+  --zone-light: #b8e0ff;
+  --zone-dark: #5a9fd9;
+  --zone-txt: #23405a;
+  --zone-cat: #2f3640;
+  --zone-sub: #b5dcff;
+  --zone-card: #191c21;
+  --zone-btn: #9fd3ff;
+}
+[data-theme="gronn"] {
+  --zone-bg: #e2f4d6;
+  --zone-wall: url("/bg/bakgrunn-gronn.webp");
+  --zone-rgb: 170,224,140;
+  --zone-pri: #b4e49a;
+  --zone-head: #e6f8da;
+  --zone-light: #c4eeac;
+  --zone-dark: #6fae4f;
+  --zone-txt: #2f4a22;
+  --zone-cat: #2f3a2a;
+  --zone-sub: #bfe8a8;
+  --zone-card: #1a1d18;
+  --zone-btn: #b4e49a;
+}
+[data-theme="eukalyptus"] {
+  --zone-bg: #d6e6e4;
+  --zone-wall: url("/bg/bakgrunn-eukalyptus.webp");
+  --zone-rgb: 156,196,192;
+  --zone-pri: #9cc4c0;
+  --zone-head: #dcefed;
+  --zone-light: #b4d6d2;
+  --zone-dark: #5f9692;
+  --zone-txt: #233a38;
+  --zone-cat: #22302f;
+  --zone-sub: #aed2ce;
+  --zone-card: #181d1d;
+  --zone-btn: #9cc4c0;
+}
+[data-theme="salvie"] {
+  --zone-bg: #acbd9e;
+  --zone-wall: url("/bg/bakgrunn-salvie.webp");
+  --zone-rgb: 127,150,114;
+  --zone-pri: #7f9672;
+  --zone-head: #c8d5b9;
+  --zone-light: #9fb38f;
+  --zone-dark: #5c6f50;
+  --zone-txt: #1f281b;
+  --zone-cat: #1d241a;
+  --zone-sub: #b0c2a0;
+  --zone-card: #1a1d19;
+  --zone-btn: #7f9672;
+}
+[data-theme="lin"] {
+  --zone-bg: #eae4d9;
+  --zone-wall: url("/bg/bakgrunn-lin.webp");
+  --zone-rgb: 210,198,178;
+  --zone-pri: #d2c6b2;
+  --zone-head: #f4efe6;
+  --zone-light: #ddd3c2;
+  --zone-dark: #9c8f78;
+  --zone-txt: #38322a;
+  --zone-cat: #2e2922;
+  --zone-sub: #d8ccb8;
+  --zone-card: #211e1b;
+  --zone-btn: #d2c6b2;
+}
+[data-theme="fersken"] {
+  --zone-bg: #f6e0d6;
+  --zone-wall: url("/bg/bakgrunn-fersken.webp");
+  --zone-rgb: 232,188,174;
+  --zone-pri: #e8bcae;
+  --zone-head: #fbe7df;
+  --zone-light: #f0ccc0;
+  --zone-dark: #b9806f;
+  --zone-txt: #4a3029;
+  --zone-cat: #3a2a25;
+  --zone-sub: #ecc4b7;
+  --zone-card: #201b19;
+  --zone-btn: #e8bcae;
+}
+[data-theme="solv"] {
+  --zone-bg: #c8ced8;
+  --zone-wall: url("/bg/bakgrunn-solv.webp");
+  --zone-rgb: 215,222,234;
+  --zone-pri: #c3cad6;
+  --zone-head: #ffffff;
+  --zone-light: #e9edf3;
+  --zone-dark: #9aa3b1;
+  --zone-txt: #1f242c;
+  --zone-cat: #1c2028;
+  --zone-sub: #d9dfe8;
+  --zone-card: #16181c;
+  --zone-btn: linear-gradient(180deg,#ffffff,#c3cad6);
+}

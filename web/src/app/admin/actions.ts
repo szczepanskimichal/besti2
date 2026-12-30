@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createAdminBusiness, decideBusiness, setAdminSlug, deleteAdminBusinessImage, deleteUnclaimedBusiness, setAdminBusinessDescription, uploadAdminBusinessImage, hideReview, inviteBusinessOwner, makeBusinessPreviewLink, removeReportedContent, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, setProposalHandled, setReportHandled, showReview, suspendBusiness } from "@/lib/api";
+import { createAdminBusiness, decideBusiness, setAdminPageTheme, setAdminSlug, deleteAdminBusinessImage, deleteUnclaimedBusiness, setAdminBusinessDescription, uploadAdminBusinessImage, hideReview, inviteBusinessOwner, makeBusinessPreviewLink, removeReportedContent, reopenBusiness, resendConfirmation, setAdminNote, setFeedbackHandled, setProposalHandled, setReportHandled, showReview, suspendBusiness } from "@/lib/api";
 import type { FormState } from "@/lib/formState";
 import { getToken } from "@/lib/auth";
 
@@ -173,4 +173,12 @@ export async function adminSlugAction(formData: FormData) {
     const id = String(formData.get("id") ?? "");
     const result = await setAdminSlug(token, id, String(formData.get("slug") ?? ""));
     redirect(`/admin/bedrifter/${encodeURIComponent(id)}?${result.ok ? "adresse=1" : `feil=${encodeURIComponent(result.message)}`}`);
+}
+
+// "Velg bakgrunn for siden" when a firm asks us to do it
+export async function adminPageThemeAction(formData: FormData) {
+    const token = await adminToken();
+    const id = String(formData.get("id") ?? "");
+    const result = await setAdminPageTheme(token, id, String(formData.get("theme") ?? ""));
+    redirect(`/admin/bedrifter/${encodeURIComponent(id)}?${result.ok ? "bakgrunn=1" : `feil=${encodeURIComponent(result.message)}`}`);
 }

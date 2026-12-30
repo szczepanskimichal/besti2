@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/format";
 import BusinessLogo from "@/components/BusinessLogo/BusinessLogo";
 import NextLink from "next/link";
 import AccountForms from "./AccountForms";
+import ThemeForm from "./ThemeForm";
 import CalendarFeed from "./CalendarFeed";
 import LogoUploadForm from "./LogoUploadForm";
 import ProfileForm from "./ProfileForm";
@@ -16,7 +17,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Profil" };
 
 type ProfilePageProps = {
-    searchParams: Promise<{ lagret?: string, logo?: string, kalender?: string }>;
+    searchParams: Promise<{ lagret?: string, logo?: string, kalender?: string, bakgrunn?: string }>;
 };
 export default async function ProfilePage({ searchParams }: ProfilePageProps) {
     const token = await getToken();
@@ -27,13 +28,14 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
     if (!business) {
         redirect("/logg-inn");
     }
-    const { lagret, logo, kalender } = await searchParams;
+    const { lagret, logo, kalender, bakgrunn } = await searchParams;
 
     return (
         <main className={`${panel.main} ${styles.page}`}>
             <PanelNav title="Profil"/>
             {lagret && <p className={styles.notice} role="status">Profilen er lagret.</p>}
             {logo && <p className={styles.notice} role="status">Logoen er lagret.</p>}
+            {bakgrunn && <p className={styles.notice} role="status">Bakgrunnen er lagret. Kundene ser den nå på siden deres.</p>}
             {business.latitude === null && (
                 <p className={styles.error} role="status">
                     Dere er ikke på kartet ennå, så dere vises ikke i «Nær meg». Kartverket svarer kanskje ikke
@@ -89,6 +91,8 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
                     googleReviewUrl: business.googleReviewUrl ?? "",
                 }}
             />
+            <ThemeForm current={business.pageTheme ?? ""} slug={business.slug} description={business.description}
+                       services={business.services.filter((s) => (s.maxParticipants ?? 1) <= 1)}/>
             <CalendarFeed feedToken={feedToken} status={kalender}/>
             <AccountForms/>
         </main>

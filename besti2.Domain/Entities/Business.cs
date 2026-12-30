@@ -58,6 +58,12 @@ public class Business
     // The only choices the business can pick in the panel
     public static readonly int[] FreeCancelOptions = [0, 2, 12, 24, 48];
 
+    // "Velg bakgrunn for siden": the background behind «Tjenester» on the firm's page; null = BESTI Classic.
+    // Only BESTI's own backgrounds (the web has the colours and pictures), never a free colour
+    public string? PageTheme { get; set; }
+
+    public static readonly string[] PageThemes = ["Rosa", "Is", "Gronn", "Eukalyptus", "Salvie", "Lin", "Fersken", "Solv"];
+
     // "Kalender på telefonen": the secret part of the address the owner's calendar app (Google, Apple, Outlook)
     // reads the bookings from; null = turned off. A new one makes the old address stop working
     public string? CalendarFeedToken { get; set; }
