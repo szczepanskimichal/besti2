@@ -36,6 +36,13 @@ public static class PanelBusinessEndpoints
         });
 
         // Business panel: add a service to the owner's business
+        // "Velg bakgrunn for siden": the background behind «Tjenester» on the firm's page
+        group.MapPut("/theme", async (PageThemeRequest request, PanelBusiness business, IBusinessService businessService,
+                CancellationToken cancellationToken) =>
+            await businessService.SetPageThemeAsync(business.Id, request.Theme, cancellationToken)
+                ? Results.NoContent()
+                : Results.BadRequest(new { message = "Velg en av bakgrunnene." }));
+
         group.MapPost("/services", async (CreateServiceRequest request, PanelBusiness business,
             IBusinessService businessService, CancellationToken cancellationToken) =>
         {

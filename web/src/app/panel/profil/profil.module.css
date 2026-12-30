@@ -530,3 +530,117 @@
     color: var(--color-muted, #9fb8b2);
     font: 400 0.875rem/1.45 var(--font-small);
 }
+
+/* "Velg bakgrunn for siden": 3x3 picture tiles; the chosen one gets a neon ring in its own colour and a ✓ */
+.newBadge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: #8ff0d6;
+    color: #06201f;
+    font: 700 0.8125rem var(--font-small);
+    vertical-align: middle;
+}
+.themeGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+.themeTile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    aspect-ratio: 1 / 1.05;
+    padding: 10px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border-radius: 18px;
+    background-size: cover;
+    background-position: center 30%;
+    cursor: pointer;
+    overflow: hidden;
+}
+.themeTile input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.themeTile:has(input:checked) {
+    border: 2.5px solid var(--ring);
+    box-shadow: 0 0 10px var(--ring), 0 0 22px var(--ring);
+}
+.themeTile:has(input:focus-visible) {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+.themeStandard {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #8ff0d6;
+    color: #06201f;
+    font: 700 0.75rem var(--font-small);
+}
+.themeCheck {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #111111;
+    font-weight: 700;
+    line-height: 28px;
+    text-align: center;
+}
+.themeTile:has(input:checked) .themeCheck {
+    display: block;
+}
+.themeName {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #2a2a30;
+    font: 700 0.9375rem var(--font-heading);
+    text-align: center;
+}
+.themeName small {
+    font-size: 0.6875rem;
+    letter-spacing: 0.15em;
+}
+.themeNameLight {
+    color: #ffffff;
+}
+.previewHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+}
+.previewTitle {
+    margin: 0;
+    color: #ffffff;
+    font: 700 1.125rem var(--font-heading);
+}
+.previewName {
+    color: #cfeee6;
+    font: 500 0.875rem var(--font-small);
+}
+.preview {
+    padding: 4px 8px 8px;
+    border: 1.5px solid rgba(191, 248, 232, 0.28);
+    border-radius: 20px;
+    background: rgba(3, 15, 22, 0.6);
+}
+.preview section {
+    margin: 8px 0;
+}
+.preview ul {
+    margin-top: 12px;
+}

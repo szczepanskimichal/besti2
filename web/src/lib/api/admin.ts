@@ -206,3 +206,8 @@ export async function setProposalHandled(token: string, id: string, handled: boo
 export async function setAdminSlug(token: string, id: string, slug: string): Promise<ApiResult> {
     return toResult(await apiFetch(`/api/admin/businesses/${encodeURIComponent(id)}/slug`, { method: "PUT", token, body: { slug } }));
 }
+
+// "Velg bakgrunn for siden" for a firm that asked us (also a page the firm already owns)
+export async function setAdminPageTheme(token: string, id: string, theme: string): Promise<ApiResult> {
+    return toResult(await apiFetch(`/api/admin/businesses/${encodeURIComponent(id)}/theme`, { method: "PUT", token, body: { theme } }));
+}

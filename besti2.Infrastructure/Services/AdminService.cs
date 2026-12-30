@@ -159,7 +159,8 @@ public class AdminService(AppDbContext dbContext, IEmailService? emailService = 
                 ? await dbContext.Businesses.Where(b => b.Id == referrer).Select(b => b.Name)
                     .FirstOrDefaultAsync(cancellationToken)
                 : null,
-            ReferredCount: await dbContext.Businesses.CountAsync(b => b.ReferredByBusinessId == id, cancellationToken));
+            ReferredCount: await dbContext.Businesses.CountAsync(b => b.ReferredByBusinessId == id, cancellationToken),
+            PageTheme: business.PageTheme);
     }
 
     public async Task<string?> SetNoteAsync(Guid id, string? note, CancellationToken cancellationToken = default)

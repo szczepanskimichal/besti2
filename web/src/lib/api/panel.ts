@@ -350,3 +350,8 @@ export async function setCoverImage(token: string, imageId: string): Promise<boo
     const res = await apiFetch(`/api/panel/gallery/${encodeURIComponent(imageId)}/cover`, { method: "POST", token });
     return res.ok;
 }
+
+// "Velg bakgrunn for siden": Rosa, Is, Gronn, Eukalyptus, Salvie, Lin, Fersken, Solv, or "" for BESTI Classic
+export async function setPageTheme(token: string, theme: string): Promise<ApiResult> {
+    return toResult(await apiFetch("/api/panel/theme", { method: "PUT", token, body: { theme } }));
+}

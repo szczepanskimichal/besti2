@@ -218,6 +218,20 @@ public static class AdminEndpoints
             return Results.NoContent();
         });
 
+        // "Velg bakgrunn for siden" on request from the firm: also for pages the firm already owns
+        group.MapPut("/businesses/{id:guid}/theme", async (Guid id, PageThemeRequest request, ClaimsPrincipal principal,
+            IBusinessService businessService, IAdminService adminService, CancellationToken cancellationToken) =>
+        {
+            if (!await businessService.SetPageThemeAsync(id, request.Theme, cancellationToken))
+            {
+                return Results.BadRequest(new { message = "Velg en av bakgrunnene." });
+            }
+
+            await adminService.LogAsync(AdminEmail(principal), $"Endret bakgrunn til {request.Theme ?? "Classic"}", id,
+                cancellationToken);
+            return Results.NoContent();
+        });
+
         group.MapPut("/businesses/{id:guid}/description", async (Guid id, AdminDescriptionRequest request,
             ClaimsPrincipal principal, IBusinessSetupService setupService, IAdminService adminService,
             CancellationToken cancellationToken) =>

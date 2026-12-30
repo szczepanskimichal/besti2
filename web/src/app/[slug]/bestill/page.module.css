@@ -785,3 +785,24 @@
 .nextStep {
     scroll-margin-top: 88px;
 }
+
+/* "Velg bakgrunn for siden": the small neon ticket in the firm's colour (colours from globals.css [data-theme]) */
+.ticket {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin: 0 0 12px;
+    padding: 8px 16px;
+    border: 1.5px solid var(--zone-light);
+    border-radius: 999px;
+    background: rgba(3, 15, 22, 0.7);
+    color: var(--zone-head);
+    box-shadow: 0 0 10px rgba(var(--zone-rgb), 0.6), 0 0 20px rgba(var(--zone-rgb), 0.3);
+    font-family: var(--font-small);
+    font-weight: 600;
+}
+.ticketFirm {
+    font-family: var(--font-heading);
+    font-weight: 700;
+}

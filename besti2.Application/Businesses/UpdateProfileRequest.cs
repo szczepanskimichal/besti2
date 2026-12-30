@@ -17,5 +17,8 @@ public record UpdateProfileRequest(
     // "Google-vurderingslenke": the business's Google review link; empty removes it
     string? GoogleReviewUrl = null
 );
+// "Velg bakgrunn for siden": Classic, Rosa, Is, Gronn, Eukalyptus, Salvie, Lin, Fersken or Solv
+public record PageThemeRequest(string? Theme);
+
 // Admin: a new page address, e.g. "stenseth-studio"
 public record SlugRequest(string? Slug);

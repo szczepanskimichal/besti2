@@ -68,7 +68,9 @@ public record AdminBusinessDetailsDto(
     // "Anbefal BESTI": who recommended this business, and how many it has recommended itself
     Guid? ReferredById = null,
     string? ReferredByName = null,
-    int ReferredCount = 0);
+    int ReferredCount = 0,
+    // "Velg bakgrunn for siden": the background on the firm's page (null = BESTI Classic)
+    string? PageTheme = null);
 
 public record AdminReviewDto(
     Guid Id,
