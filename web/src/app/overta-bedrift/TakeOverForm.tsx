@@ -38,6 +38,13 @@ export default function TakeOverForm({ code, email, needsPhone = false }: { code
             </label>
             <p className={styles.hint}>Minst 6 tegn, stor og liten bokstav, et tall og et spesialtegn.</p>
             <label className={styles.checkbox}>
+                <input type="checkbox" name="businessUse" required defaultChecked={state.values?.businessUse === "on"}/>
+                <span>
+                    Jeg driver næringsvirksomhet og tar over siden som næringsdrivende, ikke som privatperson.
+                    Det gjelder også uten organisasjonsnummer.
+                </span>
+            </label>
+            <label className={styles.checkbox}>
                 <input type="checkbox" name="acceptDataProcessing" required
                        defaultChecked={state.values?.acceptDataProcessing === "on"}/>
                 <span>

@@ -16,7 +16,7 @@ export default function TermsPage() {
     return (
         <main className={styles.main}>
             <h1>Vilkår for bruk</h1>
-            <p className={styles.updated}>Sist oppdatert: 23. desember 2026</p>
+            <p className={styles.updated}>Sist oppdatert: 30. desember 2026</p>
             <section className={styles.section}>
                 <h2><CrystalIcon name="stjerne"/>Om tjenesten</h2>
                 <p>
@@ -105,6 +105,9 @@ export default function TermsPage() {
             <section className={styles.section}>
                 <h2><CrystalIcon name="stjerne"/>For bedrifter</h2>
                 <ul>
+                    <li>BESTI er en tjeneste for næringsdrivende. Når du registrerer eller tar over en bedrift, bekrefter
+                        du at du driver næringsvirksomhet og bruker BESTI som næringsdrivende, ikke som forbruker. Det
+                        gjelder også om bedriften ikke har organisasjonsnummer.</li>
                     <li>Bare den som har rett til å representere bedriften, kan registrere den. Nye bedrifter blir godkjent
                         av BESTI før kundene ser dem. Oppgir du organisasjonsnummer, sjekker vi det i Enhetsregisteret, og
                         siden får merket «Verifisert bedrift». Organisasjonsnummer er ikke påkrevd: uten det får siden ikke
@@ -114,7 +117,8 @@ export default function TermsPage() {
                     <li>Opplysningene om bedriften (navn, organisasjonsnummer hvis du har det, adresse, priser,
                         åpningstider) skal være riktige og oppdaterte.</li>
                     <li>Bedriften får en fast adresse på BESTI (for eksempel bestiapp.no/salong-kari-gjovik), laget av
-                        navn og by. Den endres ikke, slik at QR-koder og lenker du har delt, fortsetter å virke.</li>
+                        navn og by. Ber du oss om en kortere adresse, kan vi endre den. Den gamle adressen sender da videre til
+                        den nye, slik at QR-koder og lenker du har delt, fortsetter å virke.</li>
                     <li>Du kan bruke lenken, QR-koden og plakaten fra panelet («Del og få kunder») i egen markedsføring,
                         for eksempel i lokalet, på Google, Instagram og Facebook.</li>
                     <li>Du gir BESTI rett til å vise opplysningene, logoen og bildene dine på BESTI og når lenken til
