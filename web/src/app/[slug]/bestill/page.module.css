@@ -806,3 +806,24 @@
     font-family: var(--font-heading);
     font-weight: 700;
 }
+
+/* Booking page in the firm's background: the picture behind the page, the text outside the cards dark enough to
+   read on it. The cards, calendar and buttons get the background's colours from globals.css (main.themedBooking) */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--zone-bg) var(--zone-wall) repeat-y top center / 100% auto;
+}
+.themed .back,
+.themed .title,
+.themed .sectionTitle,
+.themed .timesTitle,
+.themed > .muted,
+.themed .together + .muted,
+.themed .sectionTitle ~ .muted,
+.themed .timesTitle ~ .muted {
+    color: var(--zone-txt);
+    text-shadow: none;
+}
