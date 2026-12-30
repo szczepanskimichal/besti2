@@ -233,6 +233,13 @@ export default function RegisterBusinessForm({ action, withLogin, referralCode, 
             </details>
 
             <label className={styles.checkbox}>
+                <input type="checkbox" name="businessUse" required defaultChecked={value("businessUse") === "on"}/>
+                <span>
+                    Jeg driver næringsvirksomhet og registrerer bedriften som næringsdrivende, ikke som privatperson.
+                    Det gjelder også uten organisasjonsnummer.
+                </span>
+            </label>
+            <label className={styles.checkbox}>
                 <input type="checkbox" name="acceptDataProcessing" required
                        defaultChecked={value("acceptDataProcessing") === "on"}/>
                 <span>

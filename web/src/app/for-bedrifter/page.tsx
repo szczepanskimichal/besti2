@@ -92,7 +92,7 @@ const FAQ: { q: string; a: ReactNode }[] = [
     },
     {
         q: "Hvem kan bruke BESTI?",
-        a: <>Alle bedrifter med norsk organisasjonsnummer som jobber med timer: frisør og barber, negler, vipper og
+        a: <>Alle bedrifter i Norge som jobber med timer, med eller uten organisasjonsnummer: frisør og barber, negler, vipper og
             bryn, hudpleie, massasje, tatovering, fotpleie, trening, bilverksted, fotograf og mye mer. Helsetjenester
             som lege, tannlege og psykolog er ikke med ennå.</>,
     },
