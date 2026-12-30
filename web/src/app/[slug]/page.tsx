@@ -166,6 +166,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
 
     return (
         <main className={themed ? `${styles.main} ${styles.themed}` : styles.main} data-theme={theme}>
+            {themed && <div className={styles.backdrop} aria-hidden="true"/>}
             {!business.isDemo && !preview && <JsonLd data={businessJsonLd(business, reviews)}/>}
             <NextLink href="/" className={styles.back}>← Tilbake til alle bedrifter</NextLink>
             {business.isDemo && <DemoBanner slug={business.slug}/>}

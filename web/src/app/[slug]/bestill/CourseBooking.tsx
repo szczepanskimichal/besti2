@@ -8,6 +8,7 @@ import { isInsideFreeCancel } from "@/lib/freeCancel";
 import DemoBanner, { DemoBar } from "@/components/DemoBanner/DemoBanner";
 import BookingForm from "./BookingForm";
 import styles from "./page.module.css";
+import { pageThemeCss } from "@/lib/pageThemes";
 import ThemeTicket from "./ThemeTicket";
 import LoginToBook from "./LoginToBook";
 import kurs from "./CourseBooking.module.css";
@@ -46,8 +47,13 @@ export default async function CourseBooking({ business, service, courseDateId, s
 
     const currentUrl = courseUrl(chosen?.id);
 
+    // "Velg bakgrunn for siden": the booking page follows the firm's background too
+    const theme = pageThemeCss(business.pageTheme);
+    const themed = theme !== "classic";
+
     return (
-        <main className={styles.main}>
+        <main className={themed ? `${styles.main} ${styles.themed} themedBooking` : styles.main} data-theme={themed ? theme : undefined}>
+            {themed && <div className={styles.backdrop} aria-hidden="true"/>}
             <NextLink href={`/${business.slug}`} className={styles.back}>← Tilbake til {business.name}</NextLink>
             {business.isDemo && <DemoBanner slug={business.slug}/>}
 

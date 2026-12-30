@@ -812,3 +812,54 @@
 .zone .price {
     white-space: nowrap;
 }
+
+/* Whole page in the chosen background (michal 30.12): the firm's picture behind the whole page instead of the
+   BESTI aurora, and every card dark with a neon frame in the same colour, like the services. The menu at the top
+   and the BESTI badges stay mint */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--zone-bg) var(--zone-wall) repeat-y top center / 100% auto;
+}
+.themed .zone {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+}
+.themed .back,
+.themed .sectionTitle {
+    color: var(--zone-txt);
+    text-shadow: none;
+}
+.themed .infoCard,
+.themed .employee,
+.themed .review,
+.themed .card,
+.themed .loyalty,
+.themed .emptyBox {
+    background: var(--zone-card);
+    backdrop-filter: none;
+    border: 1.5px solid rgba(var(--zone-rgb), 0.85);
+    box-shadow: 0 0 10px rgba(var(--zone-rgb), 0.45), 0 0 20px rgba(var(--zone-rgb), 0.2);
+}
+.themed .cardTitle,
+.themed .loyaltyTitle {
+    color: var(--zone-head);
+}
+.themed .heroButton {
+    background: var(--zone-btn);
+    border-color: var(--zone-light);
+    color: #1a1a1f;
+    box-shadow: 0 0 10px rgba(var(--zone-rgb), 0.75), 0 0 20px rgba(var(--zone-rgb), 0.35);
+}
+.themed .hero {
+    border: 1.5px solid rgba(var(--zone-rgb), 0.85);
+    box-shadow: 0 0 12px rgba(var(--zone-rgb), 0.45), 0 0 26px rgba(var(--zone-rgb), 0.2);
+}
+.themed .localLink a {
+    color: var(--zone-txt);
+}
