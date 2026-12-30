@@ -199,6 +199,33 @@ public class NotificationTests
         Assert.Equal("/panel/vurderinger", bell.Items.Single().Link);
     }
 
+    // check if the business's first reply to a review rings the customer's bell once (not again on an edit)
+    [Fact]
+    public async Task ReviewReply_NotifiesTheCustomerOnce()
+    {
+        await using var db = await CreateSeededDbAsync();
+        var booking = new Domain.Entities.Booking
+        {
+            Id = Guid.NewGuid(), StartUtc = DateTime.UtcNow.AddDays(-1),
+            EndUtc = DateTime.UtcNow.AddDays(-1).AddMinutes(30),
+            CustomerName = "Kari Nordmann", CustomerPhone = "90000000", CustomerEmail = "kari@test.example",
+            Status = BookingStatus.Bekreftet, CustomerUserId = Kari, EmployeeId = IngridId, ServiceId = HerreklippId
+        };
+        db.Bookings.Add(booking);
+        await db.SaveChangesAsync();
+        var reviews = new ReviewService(db);
+        await reviews.CreateAsync(Kari, new CreateReviewRequest(booking.Id, 5, null));
+        var reviewId = db.Reviews.Single().Id;
+
+        Assert.Null(await reviews.ReplyAsync(KlippOgStil, reviewId, "Tusen takk!"));
+        Assert.Null(await reviews.ReplyAsync(KlippOgStil, reviewId, "Tusen takk, Kari!"));
+
+        var bell = await new NotificationService(db).GetAsync(Kari, null);
+        var item = Assert.Single(bell.Items);
+        Assert.EndsWith("svarte på vurderingen din", item.Text);
+        Assert.Equal("/min-besti/vurderinger", item.Link);
+    }
+
     // check if a saved notification rings that bell's live connection at once, and nobody else's
     [Fact]
     public async Task NewNotification_SignalsOnlyThatBell()
