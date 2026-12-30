@@ -26,6 +26,7 @@ import TipsShare from "@/components/TipsShare/TipsShare";
 import styles from "./page.module.css";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import { groupServices, serviceCategories } from "@/lib/serviceGroups";
+import { pageThemeCss } from "@/lib/pageThemes";
 import JsonLd from "@/components/JsonLd/JsonLd";
 import { businessJsonLd } from "@/lib/structuredData";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
@@ -136,6 +137,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
 
     // The first gallery photo is the big picture at the top, like a cover on Instagram
     const cover = business.gallery[0]?.url;
+    // "Velg bakgrunn for siden": the firm's own background behind «Tjenester» (BESTI Classic = the page as before)
+    const theme = pageThemeCss(business.pageTheme);
+    const themed = theme !== "classic";
     // A background image is found late by the browser: ask for it first, it is the biggest thing on the screen
     if (cover) preload(cover, { as: "image", fetchPriority: "high" });
     const isNew = isNewOnBesti(business.joinedUtc);
@@ -161,7 +165,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
     );
 
     return (
-        <main className={styles.main}>
+        <main className={themed ? `${styles.main} ${styles.themed}` : styles.main} data-theme={theme}>
             {!business.isDemo && !preview && <JsonLd data={businessJsonLd(business, reviews)}/>}
             <NextLink href="/" className={styles.back}>← Tilbake til alle bedrifter</NextLink>
             {business.isDemo && <DemoBanner slug={business.slug}/>}
@@ -234,7 +238,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                             </ul>
                         </section>
                     )}
-                    <section id="tjenester" className={styles.orderServices}>
+                    <section id="tjenester" className={themed ? `${styles.orderServices} ${styles.zone}` : styles.orderServices}>
                         <h2 className={styles.sectionTitle}>Tjenester</h2>
                         {business.description && <p className={styles.description}>{business.description}</p>}
                         {groupServices(business.services).map((group) => (

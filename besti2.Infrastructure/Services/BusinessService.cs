@@ -101,7 +101,8 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
                 includeHidden ? b.SuspendedReason : null,
                 b.ApprovedUtc ?? b.CreatedUtc,
                 b.IsDemo,
-                includeHidden ? b.GoogleReviewUrl : null))
+                includeHidden ? b.GoogleReviewUrl : null,
+                b.PageTheme))
             .FirstOrDefaultAsync(cancellationToken);
 
         return business is null
@@ -413,6 +414,26 @@ public class BusinessService(AppDbContext dbContext, IGeocodingService geocoding
         business.Slug = value;
         await dbContext.SaveChangesAsync(cancellationToken);
         return null;
+    }
+
+    public async Task<bool> SetPageThemeAsync(Guid businessId, string? theme,
+        CancellationToken cancellationToken = default)
+    {
+        var value = string.IsNullOrWhiteSpace(theme) || theme == "Classic" ? null : theme.Trim();
+        if (value is not null && !Business.PageThemes.Contains(value))
+        {
+            return false;
+        }
+
+        var business = await dbContext.Businesses.FirstOrDefaultAsync(b => b.Id == businessId, cancellationToken);
+        if (business is null)
+        {
+            return false;
+        }
+
+        business.PageTheme = value;
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
     }
 
     public async Task<string?> UpdateProfileAsync(Guid businessId, UpdateProfileRequest request,

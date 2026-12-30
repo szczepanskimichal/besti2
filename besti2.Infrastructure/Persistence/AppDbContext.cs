@@ -85,6 +85,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
         modelBuilder.Entity<Business>(e =>
         {
             e.Property(x => x.ReferralCode).HasMaxLength(12);
+            e.Property(x => x.PageTheme).HasMaxLength(20);
             e.HasIndex(x => x.ReferralCode).IsUnique().HasFilter("[ReferralCode] IS NOT NULL");
             e.HasIndex(x => x.ReferredByBusinessId);
             e.Property((x => x.Name)).IsRequired().HasMaxLength(200);

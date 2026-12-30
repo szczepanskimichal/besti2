@@ -3,7 +3,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
-    changeMyPassword, createCalendarFeed, deleteMyBusiness, getMe, login, turnOffCalendarFeed, updateProfile, uploadLogo,
+    changeMyPassword, createCalendarFeed, deleteMyBusiness, getMe, login, setPageTheme, turnOffCalendarFeed, updateProfile,
+    uploadLogo,
 } from "@/lib/api";
 import { getToken, setToken, TOKEN_COOKIE } from "@/lib/auth";
 import type { FormState } from "@/lib/formState";
@@ -111,4 +112,17 @@ export async function calendarFeedAction(formData: FormData) {
         ? await turnOffCalendarFeed(token)
         : await createCalendarFeed(token);
     redirect(`/panel/profil?kalender=${ok ? "lagret" : "feil"}#kalender`);
+}
+
+// "Velg bakgrunn for siden": one of BESTI's backgrounds behind «Tjenester» on the firm's page
+export async function setPageThemeAction(_previous: FormState, formData: FormData): Promise<FormState> {
+    const token = await getToken();
+    if (!token) {
+        redirect("/logg-inn");
+    }
+    const result = await setPageTheme(token, String(formData.get("theme") ?? ""));
+    if (!result.ok) {
+        return { error: result.message };
+    }
+    redirect("/panel/profil?bakgrunn=1#bakgrunn");
 }

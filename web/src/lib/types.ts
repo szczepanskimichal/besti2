@@ -92,6 +92,7 @@ export type BusinessDetails = {
     joinedUtc: string | null; // when the business went live on BESTI ("Ny på Besti" the first week)
     isDemo?: boolean; // BESTI's example page: a banner, and booking is turned off
     googleReviewUrl?: string | null; // only in the panel: the Google review link customers get after a visit
+    pageTheme?: string | null; // "Velg bakgrunn for siden": Rosa, Is, Gronn … (null = BESTI Classic)
 };
 
 // "Forslag for din bransje" in the panel: a ready service the owner can add with one click
@@ -532,6 +533,7 @@ export type AdminBusinessDetails = {
     previewToken: string | null; // "Forslag til {Firma}": the secret part of the preview link (hidden page, no owner)
     referredById: string | null; // "Anbefal BESTI": the business whose link was used
     referredByName: string | null;
+    pageTheme?: string | null; // "Velg bakgrunn for siden" (null = BESTI Classic)
     referredCount: number; // businesses that signed up with this one's link
 };
 

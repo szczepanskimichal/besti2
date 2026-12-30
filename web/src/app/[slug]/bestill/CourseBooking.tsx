@@ -8,6 +8,7 @@ import { isInsideFreeCancel } from "@/lib/freeCancel";
 import DemoBanner, { DemoBar } from "@/components/DemoBanner/DemoBanner";
 import BookingForm from "./BookingForm";
 import styles from "./page.module.css";
+import ThemeTicket from "./ThemeTicket";
 import LoginToBook from "./LoginToBook";
 import kurs from "./CourseBooking.module.css";
 
@@ -50,6 +51,7 @@ export default async function CourseBooking({ business, service, courseDateId, s
             <NextLink href={`/${business.slug}`} className={styles.back}>← Tilbake til {business.name}</NextLink>
             {business.isDemo && <DemoBanner slug={business.slug}/>}
 
+            <ThemeTicket theme={business.pageTheme} businessName={business.name} serviceName={service.name}/>
             <h1 className={styles.title}>Bestill {service.name}</h1>
             <p className={styles.muted}>
                 Kurs · maks {service.maxParticipants} deltakere · {formatPrice(service.priceNok, service.priceType)} per plass

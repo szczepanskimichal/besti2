@@ -12,6 +12,7 @@ import PersonsIcon from "@/components/PersonsIcon/PersonsIcon";
 import MonthCalendar from "./MonthCalendar";
 import WaitlistForm from "./WaitlistForm";
 import styles from "./page.module.css";
+import ThemeTicket from "./ThemeTicket";
 import LoginToBook from "./LoginToBook";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
@@ -175,6 +176,7 @@ export default async function BookingPage({params, searchParams}: Props) {
             <NextLink href={`/${business.slug}`} className={styles.back}>← Tilbake til {business.name}</NextLink>
             {business.isDemo && <DemoBanner slug={business.slug}/>}
 
+            <ThemeTicket theme={business.pageTheme} businessName={business.name} serviceName={service.name}/>
             <h1 className={styles.title}>Bestill {service.name}</h1>
             <p className={styles.muted}>
                 {formatLength(service.durationMinutes)} · {formatPrice(service.priceNok, service.priceType)}

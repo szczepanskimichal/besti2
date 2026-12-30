@@ -53,6 +53,10 @@ public interface IBusinessService
     Task<string?> DeleteEmployeeAsync(Guid businessId, Guid employeeId,
         CancellationToken cancellationToken = default);
 
+    // "Velg bakgrunn for siden": one of Business.PageThemes, or null/""/"Classic" for BESTI Classic.
+    // false = unknown background or no such business. Used by the owner and by the BESTI admin
+    Task<bool> SetPageThemeAsync(Guid businessId, string? theme, CancellationToken cancellationToken = default);
+
     // Owner edits description and contact info; returns null when saved, otherwise an error message
     Task<string?> UpdateProfileAsync(Guid businessId, UpdateProfileRequest request,
         CancellationToken cancellationToken = default);
