@@ -215,6 +215,7 @@ input::placeholder, textarea::placeholder {
   --zone-sub: #f8cfe0;
   --zone-card: #1f1a1d;
   --zone-btn: #f8c8dc;
+  --zone-btn-img: linear-gradient(#f8c8dc,#f8c8dc);
 }
 [data-theme="is"] {
   --zone-bg: #d6eaf8;
@@ -229,6 +230,7 @@ input::placeholder, textarea::placeholder {
   --zone-sub: #b5dcff;
   --zone-card: #191c21;
   --zone-btn: #9fd3ff;
+  --zone-btn-img: linear-gradient(#9fd3ff,#9fd3ff);
 }
 [data-theme="gronn"] {
   --zone-bg: #e2f4d6;
@@ -243,6 +245,7 @@ input::placeholder, textarea::placeholder {
   --zone-sub: #bfe8a8;
   --zone-card: #1a1d18;
   --zone-btn: #b4e49a;
+  --zone-btn-img: linear-gradient(#b4e49a,#b4e49a);
 }
 [data-theme="eukalyptus"] {
   --zone-bg: #d6e6e4;
@@ -257,6 +260,7 @@ input::placeholder, textarea::placeholder {
   --zone-sub: #aed2ce;
   --zone-card: #181d1d;
   --zone-btn: #9cc4c0;
+  --zone-btn-img: linear-gradient(#9cc4c0,#9cc4c0);
 }
 [data-theme="salvie"] {
   --zone-bg: #acbd9e;
@@ -271,6 +275,7 @@ input::placeholder, textarea::placeholder {
   --zone-sub: #b0c2a0;
   --zone-card: #1a1d19;
   --zone-btn: #7f9672;
+  --zone-btn-img: linear-gradient(#7f9672,#7f9672);
 }
 [data-theme="lin"] {
   --zone-bg: #eae4d9;
@@ -285,6 +290,7 @@ input::placeholder, textarea::placeholder {
   --zone-sub: #d8ccb8;
   --zone-card: #211e1b;
   --zone-btn: #d2c6b2;
+  --zone-btn-img: linear-gradient(#d2c6b2,#d2c6b2);
 }
 [data-theme="fersken"] {
   --zone-bg: #f6e0d6;
@@ -299,6 +305,7 @@ input::placeholder, textarea::placeholder {
   --zone-sub: #ecc4b7;
   --zone-card: #201b19;
   --zone-btn: #e8bcae;
+  --zone-btn-img: linear-gradient(#e8bcae,#e8bcae);
 }
 [data-theme="solv"] {
   --zone-bg: #c8ced8;
@@ -313,4 +320,36 @@ input::placeholder, textarea::placeholder {
   --zone-sub: #d9dfe8;
   --zone-card: #16181c;
   --zone-btn: linear-gradient(180deg,#ffffff,#c3cad6);
+  --zone-btn-img: linear-gradient(180deg,#ffffff,#c3cad6);
+}
+
+/* Whole page in a firm's background: the footer under it gets a dark band so its light text stays readable */
+body:has(main[data-theme]:not([data-theme="classic"])) footer {
+  background: rgba(6, 22, 28, 0.88);
+}
+
+/* Booking page in a firm's background (michal 30.12): the BESTI colours inside the page are swapped for the
+   background's colours, so the calendar, the times and the buttons follow it. Only colours change */
+main.themedBooking[data-theme] {
+  --color-surface: var(--zone-card);
+  --color-card-base: var(--zone-card);
+  --color-border: rgba(var(--zone-rgb), 0.7);
+  --color-primary: var(--zone-pri);
+  --color-heading: var(--zone-head);
+  --color-primary-soft: rgba(var(--zone-rgb), 0.14);
+  --color-primary-dark: var(--zone-light);
+  --color-input-border: rgba(var(--zone-rgb), 0.45);
+  --color-on-primary: #1a1a1f;
+  --btn-border: 1.5px solid rgba(var(--zone-rgb), 0.6);
+  --btn-text: var(--zone-head);
+  --btn-glow: 0 0 10px rgba(var(--zone-rgb), 0.3);
+  --btn-on-border: 2px solid var(--zone-light);
+  --btn-on-bg: rgba(var(--zone-rgb), 0.2);
+  --btn-on-text: #ffffff;
+  --btn-on-glow: 0 0 8px rgba(var(--zone-rgb), 0.6), 0 0 18px rgba(var(--zone-rgb), 0.3);
+  --btn-on-text-shadow: none;
+  --btn-main-bg: var(--zone-btn-img) padding-box, linear-gradient(var(--zone-light), var(--zone-light)) border-box;
+  --btn-main-hover-bg: var(--zone-btn-img) padding-box, linear-gradient(#ffffff, #ffffff) border-box;
+  --neon-glow: 0 0 12px rgba(var(--zone-rgb), 0.7), 0 0 26px rgba(var(--zone-rgb), 0.3);
+  --neon-glow-hover: 0 0 16px rgba(var(--zone-rgb), 0.85), 0 0 32px rgba(var(--zone-rgb), 0.4);
 }

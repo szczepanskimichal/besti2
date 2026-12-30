@@ -12,6 +12,7 @@ import PersonsIcon from "@/components/PersonsIcon/PersonsIcon";
 import MonthCalendar from "./MonthCalendar";
 import WaitlistForm from "./WaitlistForm";
 import styles from "./page.module.css";
+import { pageThemeCss } from "@/lib/pageThemes";
 import ThemeTicket from "./ThemeTicket";
 import LoginToBook from "./LoginToBook";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
@@ -171,8 +172,13 @@ export default async function BookingPage({params, searchParams}: Props) {
 
     const currentUrl = bookingUrl(month, selected?.date, chosen?.startUtc);
 
+    // "Velg bakgrunn for siden": the booking page follows the firm's background too
+    const theme = pageThemeCss(business.pageTheme);
+    const themed = theme !== "classic";
+
     return (
-        <main className={styles.main}>
+        <main className={themed ? `${styles.main} ${styles.themed} themedBooking` : styles.main} data-theme={themed ? theme : undefined}>
+            {themed && <div className={styles.backdrop} aria-hidden="true"/>}
             <NextLink href={`/${business.slug}`} className={styles.back}>← Tilbake til {business.name}</NextLink>
             {business.isDemo && <DemoBanner slug={business.slug}/>}
 
