@@ -244,6 +244,21 @@ public class ReviewService(AppDbContext dbContext, IBusinessImageService? images
             return "Fant ikke vurderingen.";
         }
 
+        // The customer's bell only the first time: editing the reply later should not ring again
+        if (review.RepliedUtc is null)
+        {
+            var businessName = await dbContext.Businesses.Where(b => b.Id == businessId).Select(b => b.Name)
+                .FirstAsync(cancellationToken);
+            dbContext.Notifications.Add(new Notification
+            {
+                Id = Guid.NewGuid(),
+                UserId = review.CustomerUserId,
+                Text = $"{businessName} svarte på vurderingen din",
+                Link = "/min-besti/vurderinger",
+                CreatedUtc = DateTime.UtcNow
+            });
+        }
+
         review.BusinessReply = text;
 
         review.RepliedUtc = DateTime.UtcNow;
