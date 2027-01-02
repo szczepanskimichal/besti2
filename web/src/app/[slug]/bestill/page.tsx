@@ -16,6 +16,8 @@ import { pageThemeCss } from "@/lib/pageThemes";
 import ThemeTicket from "./ThemeTicket";
 import LoginToBook from "./LoginToBook";
 import SignupBookForm from "./SignupBookForm";
+import GoogleButton from "@/components/GoogleButton/GoogleButton";
+import { GOOGLE_LOGIN_ENABLED } from "@/lib/site";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
 import { isInsideFreeCancel } from "@/lib/freeCancel";
@@ -442,7 +444,10 @@ export default async function BookingPage({params, searchParams}: Props) {
                                         employeeId={chosen.employeeId} startUtc={chosen.startUtc} units={units}
                                         businessName={business.name} atCustomer={service.atCustomer ?? false}
                                         source={source} tipsCode={tipsCode} extraServiceIds={extraIds}
-                                        next={`${currentUrl}#dine-opplysninger`}/>
+                                        next={`${currentUrl}#dine-opplysninger`}
+                                        google={GOOGLE_LOGIN_ENABLED
+                                            ? <GoogleButton next={`${currentUrl}#dine-opplysninger`} signup event="bestill-google"/>
+                                            : null}/>
                     )}
                     {!me && together && <LoginToBook next={`${currentUrl}#dine-opplysninger`}/>}
                     {me?.isBusiness && (
