@@ -209,38 +209,64 @@ export default async function BookingPage({params, searchParams}: Props) {
                 {service.atCustomer && " · Vi kommer til deg"}
             </p>
 
-            {/* "Legg til en tjeneste til": tap to add or remove; the free times follow the whole visit */}
+            {/* "Legg til en tjeneste til": closed by default (a firm can have 20+ services); the chosen ones
+                stand in a clear "Din time" card with the total. Plain links, so the free times follow the whole visit */}
             {extraChoices.length > 0 && (
-                <section className={styles.extras} aria-labelledby="flere-tjenester">
-                    <h2 id="flere-tjenester" className={styles.extrasTitle}>Vil du ha mer i samme time?</h2>
-                    <ul className={styles.extrasList}>
-                        {extraChoices.map((s) => {
-                            const on = extraIds.includes(s.id);
-                            const next = on ? extraIds.filter((id) => id !== s.id) : [...extraIds, s.id];
-                            const full = !on && extraIds.length >= MAX_EXTRAS;
-                            return (
-                                <li key={s.id}>
-                                    {full ? (
-                                        <span className={`${styles.extra} ${styles.extraFull}`}>
-                                            + {s.name} <small>{formatLength(s.durationMinutes)}</small>
-                                        </span>
-                                    ) : (
-                                        <NextLink href={bookingUrl(month, undefined, undefined, 1, next)} scroll={false}
-                                                  aria-pressed={on}
-                                                  className={on ? `${styles.extra} ${styles.extraOn}` : styles.extra}>
-                                            {on ? "✓" : "+"} {s.name}{" "}
-                                            <small>{formatLength(s.durationMinutes)} · {formatPrice(s.priceNok, s.priceType)}</small>
-                                        </NextLink>
-                                    )}
-                                </li>
-                            );
-                        })}
-                    </ul>
+                <section className={styles.extras} aria-label="Flere tjenester i samme time">
                     {extras.length > 0 && (
-                        <p className={styles.extrasSum}>
-                            {[service, ...extras].map((s) => s.name).join(" + ")} · {formatLength(visitMinutes)}
-                            {totalPrice != null && ` · ${formatPrice(totalPrice, "FastPris")}`}
-                        </p>
+                        <div className={styles.visitCard}>
+                            <p className={styles.visitTitle}>Din time</p>
+                            <ul className={styles.visitList}>
+                                <li>
+                                    <span>{service.name}</span>
+                                    <span className={styles.visitMeta}>{formatLength(service.durationMinutes)}</span>
+                                </li>
+                                {extras.map((s) => (
+                                    <li key={s.id}>
+                                        <span>+ {s.name}</span>
+                                        <span className={styles.visitMeta}>
+                                            {formatLength(s.durationMinutes)}{" "}
+                                            <NextLink href={bookingUrl(month, undefined, undefined, 1, extraIds.filter((id) => id !== s.id))}
+                                                      scroll={false} className={styles.visitRemove}
+                                                      aria-label={`Fjern ${s.name}`}>Fjern</NextLink>
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                            <p className={styles.visitTotal}>
+                                Totalt {formatLength(visitMinutes)}
+                                {totalPrice != null ? ` · ${formatPrice(totalPrice, "FastPris")}` : " · pris etter avtale"}
+                            </p>
+                        </div>
+                    )}
+                    {extras.length < MAX_EXTRAS ? (
+                        <details className={styles.addMore}>
+                            <summary className={styles.addMoreButton}>
+                                + {extras.length > 0 ? "Legg til en tjeneste til" : "Legg til flere tjenester"}
+                            </summary>
+                            <p className={styles.addMoreHint}>Samme ansatt tar dem rett etter hverandre.</p>
+                            {groupByCategory(extraChoices.filter((s) => !extraIds.includes(s.id))).map(([category, list]) => (
+                                <div key={category} className={styles.addGroup}>
+                                    <p className={styles.addGroupTitle}>{category}</p>
+                                    <ul className={styles.addList}>
+                                        {list.map((s) => (
+                                            <li key={s.id}>
+                                                <NextLink href={bookingUrl(month, undefined, undefined, 1, [...extraIds, s.id])}
+                                                          scroll={false} className={styles.addRow}>
+                                                    <span className={styles.addName}>{s.name}</span>
+                                                    <span className={styles.visitMeta}>
+                                                        {formatLength(s.durationMinutes)} · {formatPrice(s.priceNok, s.priceType)}
+                                                    </span>
+                                                    <span className={styles.addPlus} aria-hidden="true">+</span>
+                                                </NextLink>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            ))}
+                        </details>
+                    ) : (
+                        <p className={styles.addMoreHint}>Du kan legge til maks {MAX_EXTRAS} tjenester i én time.</p>
                     )}
                 </section>
             )}
@@ -438,4 +464,16 @@ export default async function BookingPage({params, searchParams}: Props) {
             {business.isDemo && <DemoBar slug={business.slug}/>}
         </main>
     );
+}
+
+// "Legg til en tjeneste til": the firm's own headings (Vipper, Negler ...), without heading last
+function groupByCategory<T extends { category?: string | null }>(list: T[]): [string, T[]][] {
+    const groups = new Map<string, T[]>();
+    for (const item of list) {
+        const key = item.category?.trim() || "";
+        groups.set(key, [...(groups.get(key) ?? []), item]);
+    }
+    return [...groups.entries()]
+        .sort(([a], [b]) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b, "nb")))
+        .map(([key, items]) => [key || (groups.size > 1 ? "Andre tjenester" : "Tjenester"), items]);
 }
