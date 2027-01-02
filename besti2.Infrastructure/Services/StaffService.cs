@@ -168,7 +168,7 @@ public class StaffService(AppDbContext dbContext, IEmailService emailService, st
                 .OrderBy(b => b.StartUtc)
                 .Select(b => new
                 {
-                    b.Id, b.StartUtc, b.EndUtc, b.Status, ServiceName = b.Service.Name, b.CustomerName,
+                    b.Id, b.StartUtc, b.EndUtc, b.Status, ServiceName = (b.ExtraServices == null ? b.Service.Name : b.Service.Name + " + " + b.ExtraServices), b.CustomerName,
                     b.CustomerPhone, b.CustomerNote, b.CustomerUserId, b.VisitAddress
                 })
                 .ToListAsync(cancellationToken);

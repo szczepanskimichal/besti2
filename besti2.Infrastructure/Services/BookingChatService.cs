@@ -96,7 +96,7 @@ public class BookingChatService(
                 .Select(b => new
                 {
                     b.CustomerName, b.CustomerEmail, b.StartUtc, BusinessId = b.Service.BusinessId,
-                    BusinessName = b.Service.Business.Name, ServiceName = b.Service.Name
+                    BusinessName = b.Service.Business.Name, ServiceName = (b.ExtraServices == null ? b.Service.Name : b.Service.Name + " + " + b.ExtraServices)
                 })
                 .FirstAsync(cancellationToken);
             var latest = group.Last();
@@ -260,7 +260,7 @@ public class BookingChatService(
             .Where(b => b.Id == booking.Id)
             .Select(b => new
             {
-                BusinessName = b.Service.Business.Name, b.Service.Business.Slug, ServiceName = b.Service.Name,
+                BusinessName = b.Service.Business.Name, b.Service.Business.Slug, ServiceName = (b.ExtraServices == null ? b.Service.Name : b.Service.Name + " + " + b.ExtraServices),
                 EmployeeName = b.Employee.Name
             })
             .FirstAsync(cancellationToken);

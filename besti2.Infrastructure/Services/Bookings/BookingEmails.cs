@@ -34,7 +34,7 @@ public class BookingEmails(
                 (confirmed
                     ? $"Bestillingen din hos {business.Name} er bekreftet.\n\n"
                     : $"Vi har mottatt bestillingen din hos {business.Name}.\n\n") +
-                $"Tjeneste: {service.Name}\n" +
+                $"Tjeneste: {booking.ServiceLabel(service.Name)}\n" +
                 $"Hos: {employee.Name} {employee.LastName}\n" +
                 $"Tid: {when}\n" +
                 $"Adresse: {business.Address}, {business.PostalCode} {business.City}\n\n" +
@@ -68,7 +68,7 @@ public class BookingEmails(
                     ? "Dere har fått en ny bestilling som venter på bekreftelse.\n\n"
                     : "Dere har fått en ny bestilling. Den er bekreftet automatisk.\n\n") +
                 $"Kunde: {booking.CustomerName}, tlf. {booking.CustomerPhone}\n" +
-                $"Tjeneste: {service.Name}\n" +
+                $"Tjeneste: {booking.ServiceLabel(service.Name)}\n" +
                 $"Hos: {employee.Name} {employee.LastName}\n" +
                 $"Tid: {when}\n" +
                 (booking.VisitAddress is null ? "" : $"Adresse for oppdraget: {booking.VisitAddress}\n") +
@@ -77,7 +77,7 @@ public class BookingEmails(
                     ? $"\nBekreft eller avlys timen her: {webBaseUrl}{panelLink}\n\n"
                     : $"\nSe timen i kalenderen: {webBaseUrl}{panelLink}\n\n") +
                 "Hilsen BESTI";
-            await SendToOwnerAsync(service.BusinessId, $"Ny bestilling: {service.Name}, {when}", body,
+            await SendToOwnerAsync(service.BusinessId, $"Ny bestilling: {booking.ServiceLabel(service.Name)}, {when}", body,
                 cancellationToken);
         }
         catch (Exception ex)
@@ -112,7 +112,7 @@ public class BookingEmails(
                 (answerLink is null ? "Timen din har fått ny tid.\n\n" : "Bedriften ønsker å flytte timen din.\n\n") +
                 $"Ny tid: {OsloTime.Format(booking.StartUtc)}\n" +
                 $"Tidligere tid: {OsloTime.Format(oldStartUtc)}\n" +
-                $"Tjeneste: {service.Name} hos {employee.Name} {employee.LastName}\n" +
+                $"Tjeneste: {booking.ServiceLabel(service.Name)} hos {employee.Name} {employee.LastName}\n" +
                 $"Sted: {business.Name}, {business.Address}, {business.PostalCode} {business.City}\n\n" +
                 (answerLink is null
                     ? "Passer ikke den nye tiden? Ta kontakt med bedriften, eller avbestill i Min BESTI.\n\n"
@@ -158,7 +158,7 @@ public class BookingEmails(
             var body =
                 $"Hei {booking.CustomerName}!\n\n" +
                 $"{message}\n\n" +
-                $"Tjeneste: {service.Name}\n" +
+                $"Tjeneste: {booking.ServiceLabel(service.Name)}\n" +
                 $"Tid: {when}\n" +
                 $"Sted: {business.Name}, {business.Address}, {business.PostalCode} {business.City}\n\n" +
                 "Hilsen BESTI";
@@ -184,7 +184,7 @@ public class BookingEmails(
             var body =
                 $"Hei {booking.CustomerName}!\n\n" +
                 $"{business.Name} har registrert at du ikke møtte til timen din.\n\n" +
-                $"Tjeneste: {service.Name}\n" +
+                $"Tjeneste: {booking.ServiceLabel(service.Name)}\n" +
                 $"Tid: {when}\n\n" +
                 $"Var du der likevel? Kontakt {business.Name} på {business.PhoneNumber}, " +
                 "eller skriv til post@bestiapp.no, så ser vi på det.\n\n" +
@@ -210,7 +210,7 @@ public class BookingEmails(
             var body =
                 $"Hei {booking.CustomerName}!\n\n" +
                 $"{business.Name} har rettet en feil: du er registrert som møtt til timen din.\n\n" +
-                $"Tjeneste: {service.Name}\n" +
+                $"Tjeneste: {booking.ServiceLabel(service.Name)}\n" +
                 $"Tid: {OsloTime.Format(booking.StartUtc)}\n\n" +
                 "Se bort fra e-posten om at du ikke møtte. Du kan gi en vurdering av besøket i Min BESTI.\n\n" +
                 "Hilsen BESTI";
@@ -239,11 +239,11 @@ public class BookingEmails(
                     ? $"{booking.CustomerName} har godtatt den nye tiden." +
                       (booking.Status == BookingStatus.Venter ? " Bekreft timen i kalenderen.\n\n" : "\n\n")
                     : $"{booking.CustomerName} kan ikke komme på den nye tiden. Timen er avlyst, og tiden er ledig igjen.\n\n") +
-                $"Tjeneste: {service.Name}\n" +
+                $"Tjeneste: {booking.ServiceLabel(service.Name)}\n" +
                 $"Tid: {when}\n\n" +
                 "Hilsen BESTI";
             var subject =
-                accept ? $"Ny tid godtatt: {service.Name}, {when}" : $"Ny tid avslått: {service.Name}, {when}";
+                accept ? $"Ny tid godtatt: {booking.ServiceLabel(service.Name)}, {when}" : $"Ny tid avslått: {booking.ServiceLabel(service.Name)}, {when}";
             await SendToOwnerAsync(business.Id, subject, body, cancellationToken);
         }
         catch (Exception ex)
@@ -266,12 +266,12 @@ public class BookingEmails(
             var body =
                 $"Hei {business.Name}!\n\n" +
                 $"{booking.CustomerName} har avbestilt timen.\n\n" +
-                $"Tjeneste: {service.Name}\n" +
+                $"Tjeneste: {booking.ServiceLabel(service.Name)}\n" +
                 $"Tid: {when}\n\n" +
                 (note is null ? "" : $"Melding fra kunden: {note}\n\n") +
                 "Tiden er nå ledig for andre.\n\n" +
                 "Hilsen BESTI";
-            await SendToOwnerAsync(business.Id, $"Avbestilling: {service.Name}, {when}", body, cancellationToken);
+            await SendToOwnerAsync(business.Id, $"Avbestilling: {booking.ServiceLabel(service.Name)}, {when}", body, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -300,11 +300,11 @@ public class BookingEmails(
                 (visits > 1
                     ? $"Du har avbestilt den faste timen din hos {business.Name} ({visits} timer).\n\n"
                     : $"Du har avbestilt timen din hos {business.Name}.\n\n") +
-                $"Tjeneste: {service.Name}\n" +
+                $"Tjeneste: {booking.ServiceLabel(service.Name)}\n" +
                 $"Tid: {when}" + (visits > 1 ? " (den første)" : "") + "\n\n" +
                 $"Vil du bestille en ny tid? {webBaseUrl}/{business.Slug}\n\n" +
                 "Hilsen BESTI";
-            await emailService.SendAsync(booking.CustomerEmail, $"Avbestilt: {service.Name} hos {business.Name}",
+            await emailService.SendAsync(booking.CustomerEmail, $"Avbestilt: {booking.ServiceLabel(service.Name)} hos {business.Name}",
                 body, cancellationToken);
         }
         catch (Exception ex)
@@ -334,11 +334,11 @@ public class BookingEmails(
                 $"{whoCancelled} har avbestilt sin felles time og kommer ikke.\n\n" +
                 "Timen din står fortsatt, så du kan komme som planlagt.\n" +
                 $"Vil du heller avbestille, gjør du det i Min BESTI: {webBaseUrl}/min-besti\n\n" +
-                $"Tjeneste: {service.Name}\n" +
+                $"Tjeneste: {booking.ServiceLabel(service.Name)}\n" +
                 $"Tid: {when}\n" +
                 $"Sted: {business.Name}, {business.Address}, {business.PostalCode} {business.City}\n\n" +
                 "Hilsen BESTI";
-            await emailService.SendAsync(booking.CustomerEmail, $"{whoCancelled} har avbestilt: {service.Name}, {when}",
+            await emailService.SendAsync(booking.CustomerEmail, $"{whoCancelled} har avbestilt: {booking.ServiceLabel(service.Name)}, {when}",
                 body, cancellationToken);
         }
         catch (Exception ex)

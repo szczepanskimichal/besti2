@@ -113,8 +113,12 @@ export async function getCourseDates(serviceId: string): Promise<CourseDate[] | 
     return res.json();
 }
 
-export async function getFreeDays(serviceId: string, employeeId: string | undefined, from: string, units = 1, persons = 1, days = 7): Promise<FreeDay[] | null> {
+// extra = "Legg til en tjeneste til": the extra services make every visit longer
+export async function getFreeDays(serviceId: string, employeeId: string | undefined, from: string, units = 1, persons = 1, days = 7, extra: string[] = []): Promise<FreeDay[] | null> {
     const params = new URLSearchParams({serviceId, from, units: String(units), persons: String(persons), days: String(days)});
+    if (extra.length > 0) {
+        params.set("extra", extra.join(","));
+    }
     if (employeeId) {
         params.set("employeeId", employeeId);
     }

@@ -781,6 +781,90 @@
     color: var(--btn-text);
 }
 
+/* "Legg til en tjeneste til": small toggle chips under the service */
+.extras {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    margin: 14px 0 18px;
+    text-align: center;
+}
+
+.extrasTitle {
+    margin: 0;
+    font: 700 1rem var(--font-heading);
+    color: var(--color-heading, #eef7f4);
+}
+
+.extrasList {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.extra {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    min-height: 40px;
+    padding: 9px 14px;
+    border: var(--btn-border);
+    border-radius: 999px;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    font: 600 0.92rem var(--font-body, inherit);
+    text-decoration: none;
+}
+
+.extra small {
+    font-weight: 400;
+    opacity: 0.8;
+}
+
+.extraOn {
+    background: var(--btn-main-bg);
+    color: var(--color-on-primary);
+    box-shadow: var(--neon-glow);
+}
+
+.extraFull {
+    opacity: 0.45;
+}
+
+.extrasSum {
+    margin: 0;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+/* Not logged in: account and booking in one step, in the same card as "Siste steg" */
+.signupBook {
+    display: grid;
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-card-base);
+}
+
+.signupBook > .loginToBookTitle,
+.signupBook > .muted {
+    text-align: center;
+}
+
+.signupOr {
+    margin: 0;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--color-muted, #9fb3ad);
+}
+
 /* "Dine opplysninger": a chosen time scrolls here; leave room for the sticky header */
 .nextStep {
     scroll-margin-top: 88px;

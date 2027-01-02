@@ -2,7 +2,9 @@ namespace besti2.Application.Accounts;
 
 public interface ICustomerAccountService
 {
-    Task<string?> RegisterAsync(RegisterCustomerRequest request, CancellationToken cancellationToken = default);
+    // forBooking: signed up under a chosen time, so the mail says the time is booked when the link is clicked
+    Task<string?> RegisterAsync(RegisterCustomerRequest request, CancellationToken cancellationToken = default,
+        bool forBooking = false);
 
     // Confirms the email with the code from the mail; returns false when the link is wrong or expired
     Task<bool> ConfirmEmailAsync(ConfirmEmailRequest request);

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import { cookies } from "next/headers";
 import { NEXT_COOKIE } from "@/lib/auth";
-import { confirmEmail } from "@/lib/api";
+import { confirmEmail, type SignupBooking } from "@/lib/api";
+import { formatDateTime } from "@/lib/format";
 import Welcome from "@/components/Welcome/Welcome";
 import welcome from "@/components/Welcome/Welcome.module.css";
 import styles from "../logg-inn/page.module.css";
@@ -39,6 +40,10 @@ export default async function ConfirmEmailPage({ searchParams }: Props) {
             </Welcome>
         );
     }
+    // Signed up right under a chosen time: the click has just booked it (or says why not)
+    if (confirmed.booking) {
+        return <BookedOnConfirm booking={confirmed.booking} firstName={confirmed.firstName}/>;
+    }
     return (
         <Welcome big title={confirmed.firstName ? `Velkommen, ${confirmed.firstName}!` : "Velkommen!"}
                  text="Nå er du en BESTI">
@@ -61,4 +66,27 @@ function continueLabel(next: string | undefined): string {
         return "Se invitasjonen";
     }
     return "Fortsett bestillingen";
+}
+
+function BookedOnConfirm({ booking, firstName }: { booking: SignupBooking; firstName: string | null }) {
+    if (booking.outcome === "Created") {
+        return (
+            <Welcome big title="Timen er bestilt!"
+                     text={`${firstName ? `Velkommen til BESTI, ${firstName}. ` : ""}Timen ${formatDateTime(booking.startUtc)} er sendt til bedriften, og du får bekreftelse på e-post.`}>
+                <NextLink href={`/logg-inn?neste=${encodeURIComponent("/min-besti")}`} className={welcome.go}>
+                    Logg inn og se timen
+                </NextLink>
+            </Welcome>
+        );
+    }
+    // The account is ready, but the time could not be booked (taken meanwhile, too old ...): pick a new one
+    const again = `/${booking.businessSlug}/bestill?${new URLSearchParams({ tjeneste: booking.serviceId })}`;
+    return (
+        <Welcome title={firstName ? `Velkommen, ${firstName}!` : "Velkommen!"}
+                 text={`Kontoen din er klar. ${booking.message ?? "Timen kunne ikke bestilles. Velg en ny tid."}`}>
+            <NextLink href={`/logg-inn?neste=${encodeURIComponent(again)}`} className={welcome.go}>
+                Velg en ny tid
+            </NextLink>
+        </Welcome>
+    );
 }

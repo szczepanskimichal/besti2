@@ -22,7 +22,7 @@ public class AttendanceService(AppDbContext dbContext) : IAttendanceService
         var hash = SecureToken.Hash(token);
         return await dbContext.Bookings.AsNoTracking()
             .Where(b => b.AttendanceTokenHash == hash && b.Status == BookingStatus.Bekreftet && b.StartUtc > nowUtc)
-            .Select(b => new AttendanceDto(b.Service.Business.Name, b.Service.Name,
+            .Select(b => new AttendanceDto(b.Service.Business.Name, (b.ExtraServices == null ? b.Service.Name : b.Service.Name + " + " + b.ExtraServices),
                 b.Employee.Name + " " + b.Employee.LastName, b.StartUtc, b.Service.Business.PhoneNumber,
                 b.AttendanceConfirmedUtc != null))
             .FirstOrDefaultAsync(cancellationToken);

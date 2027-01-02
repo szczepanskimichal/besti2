@@ -80,4 +80,12 @@ public class Booking
     public Employee Employee { get; set; } = null!;
     public Guid ServiceId { get; set; }
     public Service Service { get; set; } = null!;
+
+    // "Legg til en tjeneste til": the names of the extra services done right after the main one,
+    // e.g. "Farge bryn + Farge vipper" (shown as "Brynsforming + Farge bryn + Farge vipper"). null = only one
+    public string? ExtraServices { get; set; }
+
+    // "Brynsforming + Farge vipper" for mails and notices (database queries write the same inline)
+    public string ServiceLabel(string serviceName) =>
+        ExtraServices is null ? serviceName : $"{serviceName} + {ExtraServices}";
 }

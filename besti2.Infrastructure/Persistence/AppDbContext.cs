@@ -79,6 +79,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
         modelBuilder.Entity<AppUser>(e =>
         {
             e.Property(x => x.TipsCode).HasMaxLength(12);
+            e.Property(x => x.PendingBookingJson).HasMaxLength(4000);
             e.HasIndex(x => x.TipsCode).IsUnique().HasFilter("[TipsCode] IS NOT NULL");
         });
 
@@ -264,6 +265,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         modelBuilder.Entity<Booking>(e =>
         {
+            e.Property(x => x.ExtraServices).HasMaxLength(400);
             e.Property(x => x.Source).HasMaxLength(20);
             e.Property(x => x.VisitAddress).HasMaxLength(besti2.Application.Bookings.BookingRules.MaxVisitAddressLength);
             // One active booking per employee and start time; cancelled ones and places on a kurs do not count
