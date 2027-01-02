@@ -162,7 +162,7 @@ public class SignupBookingTests
         Assert.Null(await s.Users.FindByEmailAsync("kari@test.example"));
     }
 
-    // check if an e-mail that already has a confirmed account gets the normal "in use" message
+    // check if a customer who already has a confirmed account is told to log in (no business-account text)
     [Fact]
     public async Task RegisterAndHold_ExistingAccount_Refused()
     {
@@ -172,7 +172,43 @@ public class SignupBookingTests
 
         var error = await s.Signup.RegisterAndHoldAsync(Kari());
 
+        Assert.Equal(SignupBookingService.ExistingAccountMessage, error);
+        Assert.Null((await s.Users.FindByEmailAsync("kari@test.example"))!.PendingBookingJson);
+    }
+
+    // check if a business owner's e-mail still gets the normal "in use" message
+    [Fact]
+    public async Task RegisterAndHold_BusinessEmail_InUse()
+    {
+        var s = await CreateAsync();
+        await s.Users.CreateAsync(new AppUser
+        {
+            UserName = "kari@test.example", Email = "kari@test.example", EmailConfirmed = true,
+            BusinessId = new Guid("11111111-1111-1111-1111-111111111111")
+        }, "Test123!");
+
+        var error = await s.Signup.RegisterAndHoldAsync(Kari());
+
         Assert.NotNull(error);
         Assert.Contains("allerede i bruk", error);
+    }
+
+    // check if "Velg en ny tid" gets the extra services back when the time was taken meanwhile
+    [Fact]
+    public async Task Complete_SlotTaken_KeepsExtraServices()
+    {
+        var s = await CreateAsync();
+        var extra = new Guid("a1111111-0000-0000-0000-000000000001");
+        await s.Signup.RegisterAndHoldAsync(Kari() with { ExtraServiceIds = [extra] });
+        var link = LinkFrom(s.Email);
+        var bookings = new BookingService(s.Db, new FakeEmailService(), NullLogger<BookingService>.Instance);
+        await bookings.CreateAsync(new(Service, Employee, FutureMondayAt10, "Ola", "+4790000000", "ola@test.example",
+            false), "someone-else");
+
+        await s.Accounts.ConfirmEmailAsync(link);
+        var result = await s.Signup.CompleteAsync(link.UserId);
+
+        Assert.Equal("SlotTaken", result?.Outcome);
+        Assert.Equal([extra], result?.ExtraServiceIds);
     }
 }

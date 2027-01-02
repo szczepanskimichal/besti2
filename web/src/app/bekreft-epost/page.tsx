@@ -80,7 +80,11 @@ function BookedOnConfirm({ booking, firstName }: { booking: SignupBooking; first
         );
     }
     // The account is ready, but the time could not be booked (taken meanwhile, too old ...): pick a new one
-    const again = `/${booking.businessSlug}/bestill?${new URLSearchParams({ tjeneste: booking.serviceId })}`;
+    const query = new URLSearchParams({ tjeneste: booking.serviceId });
+    if (booking.extraServiceIds && booking.extraServiceIds.length > 0) {
+        query.set("ekstra", booking.extraServiceIds.join(","));
+    }
+    const again = `/${booking.businessSlug}/bestill?${query}`;
     return (
         <Welcome title={firstName ? `Velkommen, ${firstName}!` : "Velkommen!"}
                  text={`Kontoen din er klar. ${booking.message ?? "Timen kunne ikke bestilles. Velg en ny tid."}`}>

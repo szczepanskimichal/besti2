@@ -43,6 +43,14 @@ public partial class SignupBookingService(
             return "Kommentaren kan ha maks 500 tegn.";
         }
 
+        // A returning customer who types the e-mail again: point to "Logg inn" (it comes back to this time),
+        // not the general "in use" text that talks about business accounts
+        var existing = await userManager.FindByEmailAsync((request.Email ?? "").Trim().ToLowerInvariant());
+        if (existing is { EmailConfirmed: true, BusinessId: null })
+        {
+            return ExistingAccountMessage;
+        }
+
         var error = await accountService.RegisterAsync(
             new RegisterCustomerRequest(request.FullName, request.Email, request.Password), cancellationToken,
             forBooking: true);
@@ -115,9 +123,13 @@ public partial class SignupBookingService(
         };
     }
 
+    // The extra services go back too, so "Velg en ny tid" keeps the same visit (e.g. lashes + brows)
     private static SignupBookingResult Result(PendingBooking pending, string outcome, string? message = null) =>
         new(outcome, pending.BusinessSlug, pending.Request.ServiceId, pending.Request.EmployeeId,
-            pending.Request.StartUtc, message);
+            pending.Request.StartUtc, message, pending.Request.ExtraServiceIds);
+
+    public const string ExistingAccountMessage =
+        "Du har allerede en BESTI-konto med denne e-posten. Trykk «Har du konto? Logg inn» under skjemaet, så kommer du tilbake til tiden du valgte.";
 
     private record PendingBooking(string BusinessSlug, CreateBookingRequest Request);
 
