@@ -1,8 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import NextLink from "next/link";
-import GoogleButton from "@/components/GoogleButton/GoogleButton";
-import { GOOGLE_LOGIN_ENABLED } from "@/lib/site";
+import type { ReactNode } from "react";
 import SubmitButton from "@/components/SubmitButton/SubmitButton";
 import type { FormState } from "@/lib/formState";
 import { registerAndBookAction } from "./actions";
@@ -19,12 +18,15 @@ type Props = {
     source?: string;
     tipsCode?: string;
     extraServiceIds?: string[]; // "Legg til en tjeneste til"
-    next: string; // back to this time after Google or "Logg inn"
+    next: string; // back to this time after "Logg inn"
+    // "Fortsett med Google", made on the server: the Google keys are server settings, so a client component
+    // cannot tell if Google login is set up (it would always hide the button)
+    google?: ReactNode;
 };
 
 // Not logged in after picking a time: name, phone, e-mail and password right here, no trip to another page.
 // The click in the e-mail books the time, so nobody has to find it again (Google and "Logg inn" still work)
-export default function SignupBookForm({ businessSlug, serviceId, employeeId, startUtc, units, businessName, atCustomer, source, tipsCode, extraServiceIds, next }: Props) {
+export default function SignupBookForm({ businessSlug, serviceId, employeeId, startUtc, units, businessName, atCustomer, source, tipsCode, extraServiceIds, next, google }: Props) {
     const [state, formAction] = useActionState<FormState, FormData>(registerAndBookAction, {});
     const value = (field: string) => state.values?.[field] ?? "";
     const back = encodeURIComponent(next);
@@ -36,12 +38,8 @@ export default function SignupBookForm({ businessSlug, serviceId, employeeId, st
                 Du får en gratis BESTI-konto med bekreftelse, påminnelse og avbestilling. Vi sender deg en e-post:
                 klikk på lenken, så er timen bestilt.
             </p>
-            {GOOGLE_LOGIN_ENABLED && (
-                <>
-                    <GoogleButton next={next} signup event="bestill-google"/>
-                    <p className={styles.signupOr}>eller</p>
-                </>
-            )}
+            {/* The Google button brings its own "eller med e-post" line */}
+            {google}
             <form action={formAction} className={styles.form}>
                 {state.error && <p className={styles.error} role="alert">{state.error}</p>}
                 <input type="hidden" name="businessSlug" value={businessSlug}/>

@@ -942,13 +942,6 @@
     text-align: center;
 }
 
-.signupOr {
-    margin: 0;
-    text-align: center;
-    font-size: 0.9rem;
-    color: var(--color-muted, #9fb3ad);
-}
-
 /* "Dine opplysninger": a chosen time scrolls here; leave room for the sticky header */
 .nextStep {
     scroll-margin-top: 88px;
