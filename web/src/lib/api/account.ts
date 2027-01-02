@@ -59,6 +59,7 @@ export type SignupBooking = {
     employeeId: string;
     startUtc: string;
     message: string | null;
+    extraServiceIds?: string[] | null; // "Legg til en tjeneste til": kept for "Velg en ny tid"
 };
 
 export type ConfirmedEmail = { firstName: string | null; isBusiness: boolean; booking: SignupBooking | null };

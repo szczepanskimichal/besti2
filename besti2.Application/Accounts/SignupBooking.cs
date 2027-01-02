@@ -28,7 +28,8 @@ public record SignupBookingResult(
     Guid ServiceId,
     Guid EmployeeId,
     DateTime StartUtc,
-    string? Message = null);
+    string? Message = null,
+    IReadOnlyList<Guid>? ExtraServiceIds = null);
 
 public interface ISignupBookingService
 {
