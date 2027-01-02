@@ -15,7 +15,8 @@ public class AvailabilityService(AppDbContext dbContext) : IAvailabilityService
     public const int MaxDays = 42;
 
     public async Task<IReadOnlyList<DateTime>?> GetFreeSlotsAsync(
-        Guid serviceId, Guid employeeId, DateOnly date, int units = 1, CancellationToken cancellationToken = default)
+        Guid serviceId, Guid employeeId, DateOnly date, int units = 1, CancellationToken cancellationToken = default,
+        IReadOnlyList<Guid>? extraServiceIds = null)
     {
         var service = await dbContext.Services
             .AsNoTracking()
@@ -33,6 +34,14 @@ public class AvailabilityService(AppDbContext dbContext) : IAvailabilityService
         {
             return null;
         }
+
+        // "Legg til en tjeneste til": the extra services make the visit longer
+        if (await LoadExtrasAsync(dbContext, service, units, extraServiceIds, cancellationToken) is not { } extras)
+        {
+            return null;
+        }
+
+        minutes += extras.Sum(e => e.DurationMinutes);
 
         // A kurs is booked on its course dates, never on free times
         if (service.MaxParticipants > 1)
@@ -96,9 +105,10 @@ public class AvailabilityService(AppDbContext dbContext) : IAvailabilityService
 
     public async Task<IReadOnlyList<FreeDayDto>?> GetFreeDaysAsync(
         Guid serviceId, Guid? employeeId, DateOnly from, int days, int units = 1, int persons = 1,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, IReadOnlyList<Guid>? extraServiceIds = null)
     {
-        var free = await FreeTimesAsync(serviceId, employeeId, from, days, units, persons, cancellationToken);
+        var free = await FreeTimesAsync(serviceId, employeeId, from, days, units, persons, cancellationToken,
+            extraServiceIds);
         // One button per time; the chosen employee (or the first free one) gets the booking
         return free?.Select(day => new FreeDayDto(day.Date,
                 day.Times.Select(t => new FreeTimeDto(t.StartUtc, employeeId ?? t.EmployeeIds[0])).ToList()))
@@ -133,7 +143,7 @@ public class AvailabilityService(AppDbContext dbContext) : IAvailabilityService
     // Free start times day by day, each with every employee free then (at least `persons` of them)
     private async Task<List<(DateOnly Date, IReadOnlyList<(DateTime StartUtc, IReadOnlyList<Guid> EmployeeIds)> Times)>?>
         FreeTimesAsync(Guid serviceId, Guid? employeeId, DateOnly from, int days, int units, int persons,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken, IReadOnlyList<Guid>? extraServiceIds = null)
     {
         if (persons < 1 || persons > InviteRules.MaxPersons)
         {
@@ -152,6 +162,19 @@ public class AvailabilityService(AppDbContext dbContext) : IAvailabilityService
         {
             return null;
         }
+
+        // Extra services only for one person (BESTI sammen books the same service for everyone)
+        if (extraServiceIds is { Count: > 0 } && persons > 1)
+        {
+            return null;
+        }
+
+        if (await LoadExtrasAsync(dbContext, service, units, extraServiceIds, cancellationToken) is not { } extras)
+        {
+            return null;
+        }
+
+        minutes += extras.Sum(e => e.DurationMinutes);
 
         // Outside any sensible booking range (also avoids a DateTime overflow for 9999-12-31)
         if (from.Year is < 2000 or > 2100)
@@ -262,6 +285,40 @@ public class AvailabilityService(AppDbContext dbContext) : IAvailabilityService
         return dates.SelectMany(c => CourseRules.DayStretches(c.StartUtc, c.EndUtc, c.Days)
                 .Select(d => (c.EmployeeId, d.StartUtc, d.EndUtc)))
             .ToList();
+    }
+
+    // "Legg til en tjeneste til" (e.g. brows and lashes in one visit): the extra services, done by the same
+    // employee right after the main one. Empty = none; null = not allowed (another business, a kurs,
+    // "Per time", "Vi kommer til deg", more than MaxExtraServices, or longer than a working day)
+    public const int MaxExtraServices = 3;
+
+    public static async Task<List<Service>?> LoadExtrasAsync(AppDbContext dbContext, Service service, int units,
+        IReadOnlyList<Guid>? extraServiceIds, CancellationToken cancellationToken)
+    {
+        if (extraServiceIds is null || extraServiceIds.Count == 0)
+        {
+            return [];
+        }
+
+        var ids = extraServiceIds.Distinct().ToList();
+        if (ids.Count > MaxExtraServices || ids.Contains(service.Id) || units != 1 || service.MaxParticipants > 1
+            || service.AtCustomer || service.PriceType == PriceType.PerTime)
+        {
+            return null;
+        }
+
+        var extras = await dbContext.Services.AsNoTracking()
+            .Where(s => ids.Contains(s.Id) && s.BusinessId == service.BusinessId && !s.IsDeleted)
+            .ToListAsync(cancellationToken);
+        if (extras.Count != ids.Count
+            || extras.Any(e => e.MaxParticipants > 1 || e.AtCustomer || e.PriceType == PriceType.PerTime)
+            || service.DurationMinutes + extras.Sum(e => e.DurationMinutes) > BookingRules.MaxVisitMinutes)
+        {
+            return null;
+        }
+
+        // In the order the customer picked them
+        return ids.Select(id => extras.First(e => e.Id == id)).ToList();
     }
 
     // How long the visit is: "Per time" services may be booked several times in a row,

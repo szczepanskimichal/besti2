@@ -51,7 +51,26 @@ export async function registerCustomer(input: { fullName: string; email: string;
     return toResult(await apiFetch("/api/account/register", { method: "POST", body: input, forwardIp: true }));
 }
 
-export type ConfirmedEmail = { firstName: string | null; isBusiness: boolean };
+// Signed up under a chosen time: what happened to that time when the e-mail link was clicked
+export type SignupBooking = {
+    outcome: "Created" | "SlotTaken" | "CustomerBusy" | "Invalid" | "NotFound" | "Expired";
+    businessSlug: string;
+    serviceId: string;
+    employeeId: string;
+    startUtc: string;
+    message: string | null;
+};
+
+export type ConfirmedEmail = { firstName: string | null; isBusiness: boolean; booking: SignupBooking | null };
+
+// Booking page, not logged in: the account is made and the chosen time waits for the e-mail link
+export async function registerAndBook(input: {
+    fullName: string; email: string; password: string; phone: string; businessSlug: string;
+    serviceId: string; employeeId: string; startUtc: string; units: number; note?: string;
+    source?: string; tipsCode?: string; visitAddress?: string; marketingConsent: boolean; extraServiceIds?: string[];
+}): Promise<ApiResult> {
+    return toResult(await apiFetch("/api/account/register-and-book", { method: "POST", body: input, forwardIp: true }));
+}
 
 // null = the link is wrong or too old
 export async function confirmEmail(userId: string, code: string): Promise<ConfirmedEmail | null> {

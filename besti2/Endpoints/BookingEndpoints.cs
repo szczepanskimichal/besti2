@@ -14,9 +14,16 @@ public static class BookingEndpoints
 
         // Get availability for a service and employee on a specific date
         group.MapGet("/availability", async (Guid serviceId, Guid employeeId, DateOnly date,
-            IAvailabilityService availability, CancellationToken cancellationToken, int units = 1) =>
+            IAvailabilityService availability, CancellationToken cancellationToken, int units = 1,
+            string? extra = null) =>
         {
-            var slots = await availability.GetFreeSlotsAsync(serviceId, employeeId, date, units, cancellationToken);
+            if (ParseExtras(extra) is not { } extras)
+            {
+                return Results.NotFound();
+            }
+
+            var slots = await availability.GetFreeSlotsAsync(serviceId, employeeId, date, units, cancellationToken,
+                extras);
             return slots is null ? Results.NotFound() : Results.Ok(slots);
         }).RequireRateLimiting("search");
 
@@ -24,10 +31,16 @@ public static class BookingEndpoints
         // without employeeId = anyone free; persons=2 = BESTI sammen (two employees free at the same time)
         group.MapGet("/availability/days", async (Guid serviceId, Guid? employeeId, DateOnly from,
             IAvailabilityService availability, CancellationToken cancellationToken, int units = 1, int persons = 1,
-            int days = 7) =>
+            int days = 7, string? extra = null) =>
         {
+            // extra = "Legg til en tjeneste til": ids of extra services, comma separated
+            if (ParseExtras(extra) is not { } extras)
+            {
+                return Results.NotFound();
+            }
+
             var freeDays = await availability.GetFreeDaysAsync(serviceId, employeeId, from, days, units, persons,
-                cancellationToken);
+                cancellationToken, extras);
             return freeDays is null ? Results.NotFound() : Results.Ok(freeDays);
         }).RequireRateLimiting("search");
         // Kurs: the coming course dates with places left (the booking page shows them instead of free times)
@@ -181,4 +194,27 @@ public static class BookingEndpoints
         NewTimeOutcome.TooLate => Results.BadRequest(new { message = "Timen har allerede startet." }),
         _ => Results.NotFound(new { message = "Lenken er ikke gyldig lenger. Kanskje du allerede har svart?" })
     };
+
+    // "id1,id2" from the address; null = something that is not a list of ids
+    private static List<Guid>? ParseExtras(string? extra)
+    {
+        if (string.IsNullOrWhiteSpace(extra))
+        {
+            return [];
+        }
+
+        var ids = new List<Guid>();
+        foreach (var part in extra.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                     .Take(10))
+        {
+            if (!Guid.TryParse(part, out var id))
+            {
+                return null;
+            }
+
+            ids.Add(id);
+        }
+
+        return ids;
+    }
 }

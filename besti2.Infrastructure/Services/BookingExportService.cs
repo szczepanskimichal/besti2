@@ -28,7 +28,7 @@ public class BookingExportService(AppDbContext dbContext) : IBookingExportServic
             .OrderBy(b => b.StartUtc)
             .Select(b => new
             {
-                b.StartUtc, b.EndUtc, ServiceName = b.Service.Name,
+                b.StartUtc, b.EndUtc, ServiceName = (b.ExtraServices == null ? b.Service.Name : b.Service.Name + " + " + b.ExtraServices),
                 EmployeeName = b.Employee.Name + " " + b.Employee.LastName, b.CustomerName, b.CustomerPhone,
                 b.CustomerEmail, b.Status, b.PriceNok, Online = b.CustomerUserId != null
             })

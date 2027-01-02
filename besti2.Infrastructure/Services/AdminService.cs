@@ -399,7 +399,7 @@ public class AdminService(AppDbContext dbContext, IEmailService? emailService = 
                 .Where(b => b.CustomerUserId == user.Id && b.StartUtc > nowUtc)
                 .OrderBy(b => b.StartUtc)
                 .Take(10)
-                .Select(b => new AdminCustomerBookingDto(b.Id, b.Service.Business.Name, b.Service.Name, b.StartUtc,
+                .Select(b => new AdminCustomerBookingDto(b.Id, b.Service.Business.Name, (b.ExtraServices == null ? b.Service.Name : b.Service.Name + " + " + b.ExtraServices), b.StartUtc,
                     b.Status.ToString()))
                 .ToListAsync(cancellationToken);
             var mails = await MailsAsync(dbContext.OutboxEmails.Where(m => m.To == user.Email), cancellationToken);

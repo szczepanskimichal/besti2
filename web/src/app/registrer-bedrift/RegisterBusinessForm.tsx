@@ -97,7 +97,9 @@ export default function RegisterBusinessForm({ action, withLogin, referralCode, 
         }
     }
 
-    const showFields = registry === "manual";
+    // Name and address are always visible until Brønnøysund has filled them in, so nothing required is hidden
+    // (before, without an org number they stayed hidden until «Registrer uten» and the form could not be sent)
+    const showFields = registry === "manual" || registry === "idle";
 
     return (
         <form action={formAction} className={styles.form} onFocus={start}>

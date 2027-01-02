@@ -36,10 +36,14 @@ public class BusinessRegistrationService(
         // 1. Check the input
         if (string.IsNullOrWhiteSpace(request.Email)
             || !request.Email.Contains('@')
-            || string.IsNullOrWhiteSpace(request.Password)
             || request.Email.Length > 250)
         {
-            return new RegisterBusinessResult(false, "Fyll ut alle feltene.");
+            return new RegisterBusinessResult(false, "Skriv inn en gyldig e-postadresse for innlogging.");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Password))
+        {
+            return new RegisterBusinessResult(false, "Velg et passord.");
         }
 
         var checkedInput = await CheckBusinessAsync(request, cancellationToken);
@@ -221,19 +225,29 @@ public class BusinessRegistrationService(
         string? ContactEmail = null,
         string? OrgNumber = null);
 
+    // "adresse, postnummer og by"
+    private static string JoinNorwegian(IReadOnlyList<string> parts) =>
+        parts.Count == 1 ? parts[0] : $"{string.Join(", ", parts.Take(parts.Count - 1))} og {parts[^1]}";
+
     // The business part of the sign-up form, the same with a password or with Google
     private async Task<CheckedBusiness> CheckBusinessAsync(RegisterBusinessRequest request,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.BusinessName)
-            || string.IsNullOrWhiteSpace(request.Address)
-            || string.IsNullOrWhiteSpace(request.PostalCode)
-            || string.IsNullOrWhiteSpace(request.City)
-            || string.IsNullOrWhiteSpace(request.Phone)
-            || request.BusinessName.Length > 200
-            || request.Address.Length > 200)
+        // Name exactly what is missing, so the owner knows which field to fill in
+        var missing = new List<string>();
+        if (string.IsNullOrWhiteSpace(request.BusinessName)) missing.Add("navn på siden");
+        if (string.IsNullOrWhiteSpace(request.Address)) missing.Add("adresse");
+        if (string.IsNullOrWhiteSpace(request.PostalCode)) missing.Add("postnummer");
+        if (string.IsNullOrWhiteSpace(request.City)) missing.Add("by");
+        if (string.IsNullOrWhiteSpace(request.Phone)) missing.Add("telefon");
+        if (missing.Count > 0)
         {
-            return new CheckedBusiness("Fyll ut alle feltene.");
+            return new CheckedBusiness($"Fyll ut {JoinNorwegian(missing)}.");
+        }
+
+        if (request.BusinessName.Length > 200 || request.Address.Length > 200)
+        {
+            return new CheckedBusiness("Navn og adresse kan ha maks 200 tegn.");
         }
 
         if (!PhoneNumber.IsValid(request.Phone))

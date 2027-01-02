@@ -134,6 +134,7 @@ export type CreateBookingInput = {
     tipsCode?: string; // "Tips en venn": the code from a friend's share link
     visitAddress?: string; // "Vi kommer til deg": where the job is done
     courseDateId?: string; // kurs: a place on this course date
+    extraServiceIds?: string[]; // "Legg til en tjeneste til": done right after, same employee
 };
 
 export type PanelBooking = {

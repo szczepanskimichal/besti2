@@ -20,11 +20,12 @@ type BookingFormProps = {
     offersOn: boolean; // the customer already gets offers from this business
     source?: string; // "Hvor kommer kundene fra?"
     tipsCode?: string; // "Tips en venn": the code from a friend's share link
+    extraServiceIds?: string[]; // "Legg til en tjeneste til": done right after, same employee
     atCustomer: boolean; // "Vi kommer til deg": ask where the job is done
     courseDateId?: string; // kurs: the place is booked on this course date
 };
 // The booking form: on an error (e.g. the time was just taken) the phone, note and consent stay
-export default function BookingForm({ businessSlug, serviceId, employeeId, startUtc, date, units, fullName, email, phone, businessName, offersOn, source, tipsCode, atCustomer, courseDateId }: BookingFormProps) {
+export default function BookingForm({ businessSlug, serviceId, employeeId, startUtc, date, units, fullName, email, phone, businessName, offersOn, source, tipsCode, atCustomer, courseDateId, extraServiceIds }: BookingFormProps) {
     const [state, formAction] = useActionState<FormState, FormData>(createBookingAction, {});
     const value = (field: string, fallback = "") => state.values?.[field] ?? fallback;
 
@@ -44,6 +45,7 @@ export default function BookingForm({ businessSlug, serviceId, employeeId, start
             <input type="hidden" name="units" value={units}/>
             {source && <input type="hidden" name="source" value={source}/>}
             {tipsCode && <input type="hidden" name="tipsCode" value={tipsCode}/>}
+                {extraServiceIds && extraServiceIds.length > 0 && <input type="hidden" name="extraServiceIds" value={extraServiceIds.join(",")}/>}
             {courseDateId && <input type="hidden" name="courseDateId" value={courseDateId}/>}
             <label className={styles.field}>
                 Telefon

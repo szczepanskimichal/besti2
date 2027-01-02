@@ -121,6 +121,10 @@ public static class DependencyInjection
             provider.GetRequiredService<IEmailService>(),
             webBaseUrl,
             provider.GetRequiredService<MailLimiter>()));
+        services.AddScoped<ISignupBookingService>(provider => new SignupBookingService(
+            provider.GetRequiredService<UserManager<AppUser>>(),
+            provider.GetRequiredService<ICustomerAccountService>(),
+            provider.GetRequiredService<IBookingService>()));
         services.AddHttpClient<IBusinessRegistry, BrregBusinessRegistry>(client =>
         {
             client.BaseAddress = new Uri("https://data.brreg.no/enhetsregisteret/api/");

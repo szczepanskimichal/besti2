@@ -11,7 +11,7 @@ import styles from "./page.module.css";
 
 type Props = {
     params: Promise<{ slug: string }>;
-    searchParams: Promise<{ tjeneste?: string; ansatt?: string; tid?: string }>;
+    searchParams: Promise<{ tjeneste?: string; ansatt?: string; tid?: string; ekstra?: string }>;
 };
 
 // Twelve sparks fly out around the crystal in Besti colours
@@ -20,11 +20,14 @@ const SPARKS = Array.from({ length: 12 }, (_, k) => SPARK_COLORS[k % 5]);
 
 export default async function BookingConfirmedPage({ params, searchParams }: Props) {
     const { slug } = await params;
-    const { tjeneste, ansatt, tid } = await searchParams;
+    const { tjeneste, ansatt, tid, ekstra } = await searchParams;
 
     const [business, pushKey] = await Promise.all([getBusinessBySlug(slug), getPushPublicKey()]);
     const service = business?.services.find((s) => s.id === tjeneste);
     const employee = business?.employees.find((e) => e.id === ansatt);
+    // "Legg til en tjeneste til": the extra services booked in the same visit
+    const extraNames = (ekstra ?? "").split(",").map((id) => business?.services.find((s) => s.id === id)?.name)
+        .filter((name): name is string => !!name).slice(0, 3);
 
     // A cut-off or edited link (e.g. tid=abc) shows "not found" instead of crashing
     if (!business || !service || !employee || !tid || Number.isNaN(Date.parse(tid))) {
@@ -66,7 +69,7 @@ export default async function BookingConfirmedPage({ params, searchParams }: Pro
                     <dt>Bedrift</dt>
                     <dd>{business.name}</dd>
                     <dt>Tjeneste</dt>
-                    <dd>{service.name}</dd>
+                    <dd>{[service.name, ...extraNames].join(" + ")}</dd>
                     <dt>Hos</dt>
                     <dd>{employee.name} {employee.lastName}</dd>
                     <dt>Dato</dt>
