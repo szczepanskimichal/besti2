@@ -52,7 +52,7 @@ public class ProfileService(
             .Where(b => b.CustomerUserId == userId)
             .OrderBy(b => b.StartUtc)
             .Select(b => new ExportBooking(b.StartUtc, b.EndUtc, b.Status.ToString(), b.Service.Business.Name,
-                b.Service.Name, b.Employee.Name + " " + b.Employee.LastName, b.CustomerName, b.CustomerPhone,
+                (b.ExtraServices == null ? b.Service.Name : b.Service.Name + " + " + b.ExtraServices), b.Employee.Name + " " + b.Employee.LastName, b.CustomerName, b.CustomerPhone,
                 b.CustomerEmail, b.CustomerNote, b.MarketingConsent, b.MarketingConsentUtc, b.VisitAddress))
             .ToListAsync(cancellationToken);
         var reviews = await dbContext.Reviews.AsNoTracking()

@@ -16,7 +16,7 @@ public class CustomerAccountService(
     private readonly MailLimiter limiter = mailLimiter ?? new MailLimiter();
 
     public async Task<string?> RegisterAsync(RegisterCustomerRequest request,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, bool forBooking = false)
     {
         if (string.IsNullOrWhiteSpace(request.FullName)
             || string.IsNullOrWhiteSpace(request.Email)
@@ -57,7 +57,7 @@ public class CustomerAccountService(
                 return "Kunne ikke opprette kontoen. Prøv igjen.";
             }
 
-            await TrySendConfirmationAsync(existing, cancellationToken);
+            await TrySendConfirmationAsync(existing, cancellationToken, forBooking);
             return null;
         }
 
@@ -85,7 +85,7 @@ public class CustomerAccountService(
         }
 
         // The account is kept even if the mail fails; signing up again sends a new link
-        await TrySendConfirmationAsync(user, cancellationToken);
+        await TrySendConfirmationAsync(user, cancellationToken, forBooking);
         return null;
     }
 
@@ -143,19 +143,26 @@ public class CustomerAccountService(
     }
 
     // Builds the confirmation link and mails it; a mail error must not break sign-up
-    private async Task<bool> TrySendConfirmationAsync(AppUser user, CancellationToken cancellationToken)
+    private async Task<bool> TrySendConfirmationAsync(AppUser user, CancellationToken cancellationToken,
+        bool forBooking = false)
     {
         var code = await userManager.GenerateEmailConfirmationTokenAsync(user);
         var link = $"{webBaseUrl}/bekreft-epost?id={Uri.EscapeDataString(user.Id)}&kode={Uri.EscapeDataString(code)}";
-        var body =
+        var body = forBooking
+            // Signed up under a chosen time: the click books it (no business name from the form either)
+            ? "Hei!\n\n" +
+              "Du er nesten ferdig. Klikk på lenken for å bekrefte e-postadressen din, så blir timen du valgte bestilt:\n" +
+              $"{link}\n\n" +
+              "Har du ikke bestilt noe hos BESTI, kan du se bort fra denne e-posten."
             // No name from the form in the mail: it goes to an address nobody has confirmed yet
-            "Hei!\n\n" +
-            "Takk for at du opprettet en konto hos BESTI.\n" +
-            $"Klikk på lenken for å bekrefte e-postadressen din:\n{link}\n\n" +
-            "Har du ikke opprettet en konto, kan du se bort fra denne e-posten.";
+            : "Hei!\n\n" +
+              "Takk for at du opprettet en konto hos BESTI.\n" +
+              $"Klikk på lenken for å bekrefte e-postadressen din:\n{link}\n\n" +
+              "Har du ikke opprettet en konto, kan du se bort fra denne e-posten.";
+        var subject = forBooking ? "Bekreft e-posten for å fullføre bestillingen" : "Bekreft e-postadressen din hos BESTI";
         try
         {
-            await emailService.SendAsync(user.Email!, "Bekreft e-postadressen din hos BESTI", body, cancellationToken);
+            await emailService.SendAsync(user.Email!, subject, body, cancellationToken);
             return true;
         }
         catch (Exception)

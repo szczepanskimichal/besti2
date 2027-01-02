@@ -15,6 +15,7 @@ import styles from "./page.module.css";
 import { pageThemeCss } from "@/lib/pageThemes";
 import ThemeTicket from "./ThemeTicket";
 import LoginToBook from "./LoginToBook";
+import SignupBookForm from "./SignupBookForm";
 import CrystalIcon from "@/components/CrystalIcon/CrystalIcon";
 import FreeCancelPill from "@/components/FreeCancelPill/FreeCancelPill";
 import { isInsideFreeCancel } from "@/lib/freeCancel";
@@ -23,6 +24,8 @@ import CourseBooking from "./CourseBooking";
 
 // The biggest group the API takes (InviteRules.MaxPersons)
 const MAX_PERSONS = 8;
+// "Legg til en tjeneste til": at most this many extra services (AvailabilityService.MaxExtraServices)
+const MAX_EXTRAS = 3;
 // How far ahead the month calendar goes
 const MONTHS_AHEAD = 12;
 // Venteliste only for the next 60 days (WaitlistService.MaxDaysAhead)
@@ -30,13 +33,13 @@ const WAITLIST_DAYS = 60;
 
 type Props = {
     params: Promise<{ slug: string }>;
-    searchParams: Promise<{ tjeneste?: string; ansatt?: string; maned?: string; fra?: string; dato?: string; tid?: string; antall?: string; sammen?: string; selv?: string; kilde?: string; tips?: string; kurs?: string; }>;
+    searchParams: Promise<{ tjeneste?: string; ansatt?: string; maned?: string; fra?: string; dato?: string; tid?: string; antall?: string; sammen?: string; selv?: string; kilde?: string; tips?: string; kurs?: string; ekstra?: string; }>;
 };
 
 export default async function BookingPage({params, searchParams}: Props) {
     const {slug} = await params;
     const query = await searchParams;
-    const {tjeneste, ansatt, maned, fra, dato, tid, antall, sammen, selv, kilde, tips, kurs} = query;
+    const {tjeneste, ansatt, maned, fra, dato, tid, antall, sammen, selv, kilde, tips, kurs, ekstra} = query;
     // "Tips en venn": the friend's code from the share link, kept like kilde (only letters and digits)
     const tipsCode = tips && /^[A-Za-z0-9]{5,12}$/.test(tips) ? tips.toUpperCase() : undefined;
     // "Hvor kommer kundene fra?": from the business page's link, kept in every link on this page
@@ -82,6 +85,19 @@ export default async function BookingPage({params, searchParams}: Props) {
     // "Per time" services: the customer picks how many times the service length in a row, max 8 hours
     const maxUnits = service.priceType === "PerTime" ? Math.floor(480 / service.durationMinutes) : 1;
     const units = Math.min(Math.max(Math.floor(Number(antall)) || 1, 1), maxUnits);
+    // "Legg til en tjeneste til" (e.g. brows and lashes in one visit): the same employee does them right after.
+    // Only alone, and not for "Per time", kurs or "Vi kommer til deg" (the API has the same rules)
+    const canAddExtras = !together && maxUnits === 1 && !service.atCustomer;
+    const extraChoices = canAddExtras
+        ? business.services.filter((s) => s.id !== service.id && (s.maxParticipants ?? 1) <= 1
+            && s.priceType !== "PerTime" && !s.atCustomer)
+        : [];
+    const extras = (ekstra ?? "").split(",").map((id) => extraChoices.find((s) => s.id === id))
+        .filter((s, i, all): s is NonNullable<typeof s> => !!s && all.indexOf(s) === i).slice(0, MAX_EXTRAS);
+    const extraIds = extras.map((s) => s.id);
+    const visitMinutes = units * service.durationMinutes + extras.reduce((sum, s) => sum + s.durationMinutes, 0);
+    const allFixed = [service, ...extras].every((s) => s.priceType === "FastPris" && s.priceNok != null);
+    const totalPrice = allFixed ? [service, ...extras].reduce((sum, s) => sum + (s.priceNok ?? 0), 0) : null;
     const today = todayInOslo();
     const chosenDay = isIsoDate(dato) && dato >= today ? dato : undefined;
 
@@ -89,7 +105,7 @@ export default async function BookingPage({params, searchParams}: Props) {
     async function loadMonth(inMonth: string) {
         const {gridStart, gridEnd} = monthGrid(inMonth);
         const from = gridStart < today ? today : gridStart;
-        const days = await getFreeDays(service!.id, employeeId, from, units, persons, daysBetween(from, gridEnd) + 1);
+        const days = await getFreeDays(service!.id, employeeId, from, units, persons, daysBetween(from, gridEnd) + 1, extraIds);
         return {gridStart, gridEnd, days};
     }
 
@@ -129,7 +145,7 @@ export default async function BookingPage({params, searchParams}: Props) {
     const visitDays = new Set(myVisits.map((b) => osloDay(b.startUtc)));
     const waitingDays = new Set(myVisits.filter((b) => b.status === "Venter" || b.status === "VenterKunde").map((b) => osloDay(b.startUtc)));
     const visitsOnSelected = myVisits.filter((b) => osloDay(b.startUtc) === selected?.date);
-    const visitMs = units * service.durationMinutes * 60_000;
+    const visitMs = visitMinutes * 60_000;
     function isMine(startUtc: string) {
         const end = new Date(Date.parse(startUtc) + visitMs).toISOString();
         return visitsOnSelected.some((b) => b.startUtc < end && b.endUtc > startUtc);
@@ -141,8 +157,12 @@ export default async function BookingPage({params, searchParams}: Props) {
     const waitlistDays = monthDays.map((d) => d.date).filter((d) => d <= shiftDay(today, WAITLIST_DAYS));
 
     // Link to this page with another month, day or time (the employee choice and the group size stay)
-    function bookingUrl(inMonth: string, day?: string, time?: string, group = persons) {
+    function bookingUrl(inMonth: string, day?: string, time?: string, group = persons, extra = extraIds) {
         const query = new URLSearchParams({tjeneste: service!.id, maned: inMonth});
+        // Extras only when booking alone
+        if (group === 1 && extra.length > 0) {
+            query.set("ekstra", extra.join(","));
+        }
         if (group > 1) {
             query.set("sammen", String(group));
             if (!organizerJoins) {
@@ -189,6 +209,68 @@ export default async function BookingPage({params, searchParams}: Props) {
                 {service.atCustomer && " · Vi kommer til deg"}
             </p>
 
+            {/* "Legg til en tjeneste til": closed by default (a firm can have 20+ services); the chosen ones
+                stand in a clear "Din time" card with the total. Plain links, so the free times follow the whole visit */}
+            {extraChoices.length > 0 && (
+                <section className={styles.extras} aria-label="Flere tjenester i samme time">
+                    {extras.length > 0 && (
+                        <div className={styles.visitCard}>
+                            <p className={styles.visitTitle}>Din time</p>
+                            <ul className={styles.visitList}>
+                                <li>
+                                    <span>{service.name}</span>
+                                    <span className={styles.visitMeta}>{formatLength(service.durationMinutes)}</span>
+                                </li>
+                                {extras.map((s) => (
+                                    <li key={s.id}>
+                                        <span>+ {s.name}</span>
+                                        <span className={styles.visitMeta}>
+                                            {formatLength(s.durationMinutes)}{" "}
+                                            <NextLink href={bookingUrl(month, undefined, undefined, 1, extraIds.filter((id) => id !== s.id))}
+                                                      scroll={false} className={styles.visitRemove}
+                                                      aria-label={`Fjern ${s.name}`}>Fjern</NextLink>
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                            <p className={styles.visitTotal}>
+                                Totalt {formatLength(visitMinutes)}
+                                {totalPrice != null ? ` · ${formatPrice(totalPrice, "FastPris")}` : " · pris etter avtale"}
+                            </p>
+                        </div>
+                    )}
+                    {extras.length < MAX_EXTRAS ? (
+                        <details className={styles.addMore}>
+                            <summary className={styles.addMoreButton}>
+                                + {extras.length > 0 ? "Legg til en tjeneste til" : "Legg til flere tjenester"}
+                            </summary>
+                            <p className={styles.addMoreHint}>Samme ansatt tar dem rett etter hverandre.</p>
+                            {groupByCategory(extraChoices.filter((s) => !extraIds.includes(s.id))).map(([category, list]) => (
+                                <div key={category} className={styles.addGroup}>
+                                    <p className={styles.addGroupTitle}>{category}</p>
+                                    <ul className={styles.addList}>
+                                        {list.map((s) => (
+                                            <li key={s.id}>
+                                                <NextLink href={bookingUrl(month, undefined, undefined, 1, [...extraIds, s.id])}
+                                                          scroll={false} className={styles.addRow}>
+                                                    <span className={styles.addName}>{s.name}</span>
+                                                    <span className={styles.visitMeta}>
+                                                        {formatLength(s.durationMinutes)} · {formatPrice(s.priceNok, s.priceType)}
+                                                    </span>
+                                                    <span className={styles.addPlus} aria-hidden="true">+</span>
+                                                </NextLink>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            ))}
+                        </details>
+                    ) : (
+                        <p className={styles.addMoreHint}>Du kan legge til maks {MAX_EXTRAS} tjenester i én time.</p>
+                    )}
+                </section>
+            )}
+
             {/* BESTI sammen: book alone or invite friends to the same time (the chosen day stays) */}
             {maxPersons >= 2 && (
                 <nav className={styles.together} aria-label="Hvem bestiller du for?">
@@ -215,6 +297,7 @@ export default async function BookingPage({params, searchParams}: Props) {
                 <input type="hidden" name="tjeneste" value={service.id}/>
                 <input type="hidden" name="maned" value={month}/>
                 {selected && <input type="hidden" name="dato" value={selected.date}/>}
+                {!together && extraIds.length > 0 && <input type="hidden" name="ekstra" value={extraIds.join(",")}/>}
 
                 {together && (
                     <>
@@ -347,13 +430,21 @@ export default async function BookingPage({params, searchParams}: Props) {
                         {/* Together: the others get other employees, so only a chosen employee is named */}
                         {chosenEmployee && (!together || employeeId) && ` hos ${chosenEmployee.name}`}
                         {together && (organizerJoins ? ` · ${persons} personer, du inkludert` : ` · ${persons} personer, uten deg`)}
-                        {` · ${formatLength(units * service.durationMinutes)}`}
+                        {` · ${formatLength(visitMinutes)}`}
                     </p>
                     <div className={styles.cancelRow}>
                         <FreeCancelPill hours={business.freeCancelHours}
                                         tooLate={isInsideFreeCancel(chosen.startUtc, business.freeCancelHours)}/>
                     </div>
-                    {!me && <LoginToBook next={`${currentUrl}#dine-opplysninger`}/>}
+                    {/* Alone: account and booking in one step. BESTI sammen still goes through the login */}
+                    {!me && !together && (
+                        <SignupBookForm businessSlug={business.slug} serviceId={service.id}
+                                        employeeId={chosen.employeeId} startUtc={chosen.startUtc} units={units}
+                                        businessName={business.name} atCustomer={service.atCustomer ?? false}
+                                        source={source} tipsCode={tipsCode} extraServiceIds={extraIds}
+                                        next={`${currentUrl}#dine-opplysninger`}/>
+                    )}
+                    {!me && together && <LoginToBook next={`${currentUrl}#dine-opplysninger`}/>}
                     {me?.isBusiness && (
                         <p className={styles.muted}>Du er logget inn som bedrift. Logg inn med en kundekonto for å
                             bestille.</p>
@@ -366,11 +457,23 @@ export default async function BookingPage({params, searchParams}: Props) {
                         <BookingForm businessSlug={business.slug} serviceId={service.id} employeeId={chosen.employeeId}
                                      startUtc={chosen.startUtc} date={selected.date} units={units} fullName={me.fullName}
                                      email={me.email} phone={me.phone} businessName={business.name}
-                                     offersOn={offersOn} source={source} tipsCode={tipsCode}
+                                     offersOn={offersOn} source={source} tipsCode={tipsCode} extraServiceIds={extraIds}
                                      atCustomer={service.atCustomer ?? false}/>)}
                 </section>
             )}
             {business.isDemo && <DemoBar slug={business.slug}/>}
         </main>
     );
+}
+
+// "Legg til en tjeneste til": the firm's own headings (Vipper, Negler ...), without heading last
+function groupByCategory<T extends { category?: string | null }>(list: T[]): [string, T[]][] {
+    const groups = new Map<string, T[]>();
+    for (const item of list) {
+        const key = item.category?.trim() || "";
+        groups.set(key, [...(groups.get(key) ?? []), item]);
+    }
+    return [...groups.entries()]
+        .sort(([a], [b]) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b, "nb")))
+        .map(([key, items]) => [key || (groups.size > 1 ? "Andre tjenester" : "Tjenester"), items]);
 }

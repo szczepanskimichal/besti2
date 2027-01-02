@@ -18,4 +18,9 @@ public class AppUser : IdentityUser
 
     // "Tips en venn": the customer's own code in the share link (/{slug}?tips=CODE); made the first time
     public string? TipsCode { get; set; }
+
+    // Signed up right under a chosen time: the booking waits here (as JSON) until the e-mail link is clicked,
+    // then it is made and these are emptied. Old ones are ignored after 48 hours
+    public string? PendingBookingJson { get; set; }
+    public DateTime? PendingBookingUtc { get; set; }
 }

@@ -57,7 +57,7 @@ public class CalendarFeedService(AppDbContext dbContext) : ICalendarFeedService
             .Select(b => new
             {
                 b.Id, b.StartUtc, b.EndUtc, b.Status, b.CustomerName, b.CustomerPhone, b.CustomerNote, b.VisitAddress,
-                ServiceName = b.Service.Name, EmployeeName = b.Employee.Name
+                ServiceName = (b.ExtraServices == null ? b.Service.Name : b.Service.Name + " + " + b.ExtraServices), EmployeeName = b.Employee.Name
             })
             .ToListAsync(cancellationToken);
 

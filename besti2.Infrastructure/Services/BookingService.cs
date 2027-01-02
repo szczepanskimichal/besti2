@@ -98,6 +98,19 @@ public class BookingService(
             return new CreateBookingResult(CreateBookingOutcome.Invalid, Error: "Velg en gyldig varighet.");
         }
 
+        // "Legg til en tjeneste til": extra services right after, by the same employee (never on a kurs)
+        var extras = courseDate is null
+            ? await AvailabilityService.LoadExtrasAsync(dbContext, service, request.Units, request.ExtraServiceIds,
+                cancellationToken)
+            : request.ExtraServiceIds is { Count: > 0 } ? null : [];
+        if (extras is null)
+        {
+            return new CreateBookingResult(CreateBookingOutcome.Invalid,
+                Error: "Disse tjenestene kan ikke bestilles sammen. Velg dem på nytt.");
+        }
+
+        minutes += extras.Sum(e => e.DurationMinutes);
+
         var visitEndUtc = courseDate?.EndUtc ?? request.StartUtc.AddMinutes(minutes);
 
         // The day in Oslo, not in UTC (00:30 on Tuesday in Oslo is still Monday in UTC)
@@ -128,7 +141,7 @@ public class BookingService(
         else
         {
             var freeSlots = await availability.GetFreeSlotsAsync(request.ServiceId, request.EmployeeId, date,
-                request.Units, cancellationToken);
+                request.Units, cancellationToken, extras.Select(e => e.Id).ToList());
             if (freeSlots is null)
             {
                 return new CreateBookingResult(CreateBookingOutcome.NotFound);
@@ -195,7 +208,8 @@ public class BookingService(
             CustomerUserId = customerUserId,
             Status = autoConfirm ? BookingStatus.Bekreftet : BookingStatus.Venter,
             CreatedUtc = DateTime.UtcNow,
-            PriceNok = BookingRules.PriceFor(service, request.Units)
+            PriceNok = TotalPrice(service, request.Units, extras),
+            ExtraServices = extras.Count > 0 ? string.Join(" + ", extras.Select(e => e.Name)) : null
         };
 
         dbContext.Bookings.Add(booking);
@@ -411,7 +425,7 @@ public class BookingService(
                 b.StartUtc,
                 b.EndUtc,
                 b.Status.ToString(),
-                b.Service.Name,
+                (b.ExtraServices == null ? b.Service.Name : b.Service.Name + " + " + b.ExtraServices),
                 b.Employee.Name + " " + b.Employee.LastName,
                 b.CustomerName,
                 b.CustomerPhone,
@@ -568,7 +582,7 @@ public class BookingService(
                 b.StartUtc,
                 b.EndUtc,
                 b.Status.ToString(),
-                b.Service.Name,
+                (b.ExtraServices == null ? b.Service.Name : b.Service.Name + " + " + b.ExtraServices),
                 b.Employee.Name + " " + b.Employee.LastName,
                 b.Service.BusinessId,
                 b.Service.Business.Name,
@@ -871,7 +885,7 @@ public class BookingService(
         var hash = SecureToken.Hash(token);
         return await dbContext.Bookings.AsNoTracking()
             .Where(b => b.NewTimeTokenHash == hash && b.Status == BookingStatus.VenterKunde)
-            .Select(b => new NewTimeDto(b.Service.Business.Name, b.Service.Name,
+            .Select(b => new NewTimeDto(b.Service.Business.Name, (b.ExtraServices == null ? b.Service.Name : b.Service.Name + " + " + b.ExtraServices),
                 b.Employee.Name + " " + b.Employee.LastName, b.StartUtc, b.PreviousStartUtc, b.Status.ToString()))
             .FirstOrDefaultAsync(cancellationToken);
     }
@@ -992,6 +1006,14 @@ public class BookingService(
     // An optional message when cancelling: trimmed, empty = none, at most 300 characters
     private static string? ShortNote(string? message) =>
         string.IsNullOrWhiteSpace(message) ? null : message.Trim()[..Math.Min(message.Trim().Length, 300)];
+
+    // The price of the whole visit; unknown ("etter avtale") when any of the services has no fixed price
+    private static decimal? TotalPrice(Service service, int units, IReadOnlyList<Service> extras)
+    {
+        var prices = extras.Select(e => BookingRules.PriceFor(e, 1)).Prepend(BookingRules.PriceFor(service, units))
+            .ToList();
+        return prices.Any(p => p is null) ? null : prices.Sum();
+    }
 
     // Validate the booking request
     private static string? Validate(CreateBookingRequest request)

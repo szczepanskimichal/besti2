@@ -196,7 +196,7 @@ public class CustomerCardService(AppDbContext dbContext) : ICustomerCardService
 
         return await bookings
             .Select(b => new Visit(b.Id, b.CustomerUserId, b.CustomerName, b.CustomerPhone, b.CustomerEmail,
-                b.StartUtc, b.EndUtc, b.Status, b.Service.Name, b.Employee.Name + " " + b.Employee.LastName,
+                b.StartUtc, b.EndUtc, b.Status, (b.ExtraServices == null ? b.Service.Name : b.Service.Name + " + " + b.ExtraServices), b.Employee.Name + " " + b.Employee.LastName,
                 b.PriceNok, b.CustomerNote))
             .ToListAsync(cancellationToken);
     }

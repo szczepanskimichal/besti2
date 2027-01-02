@@ -23,11 +23,22 @@ public static class AccountEndpoints
             return error is null ? Results.Created() : Results.BadRequest(new { message = error });
         }).RequireRateLimiting("signup");
 
+        // Sign-up right under a chosen time on the booking page: the account is made and the time waits
+        // until the e-mail link is clicked (see confirm-email below)
+        group.MapPost("/account/register-and-book", async (RegisterAndBookRequest request,
+            ISignupBookingService signupBookings, CancellationToken cancellationToken) =>
+        {
+            var error = await signupBookings.RegisterAndHoldAsync(request, cancellationToken);
+            return error is null ? Results.Created() : Results.BadRequest(new { message = error });
+        }).RequireRateLimiting("signup");
+
         // Customer clicks the link in the mail; the web page sends the id and code here.
-        // Answers with the first name, so the page can say "Velkommen, Ida!"
+        // Answers with the first name, so the page can say "Velkommen, Ida!", and with the booking
+        // when the customer signed up under a chosen time
         group.MapPost("/account/confirm-email", async (ConfirmEmailRequest request,
             ICustomerAccountService accountService, IBusinessRegistrationService registrationService,
-            UserManager<AppUser> userManager) =>
+            ISignupBookingService signupBookings, UserManager<AppUser> userManager,
+            CancellationToken cancellationToken) =>
         {
             var confirmed = await accountService.ConfirmEmailAsync(request);
             if (!confirmed)
@@ -39,7 +50,8 @@ public static class AccountEndpoints
             await registrationService.ShowBusinessOfOwnerAsync(request.UserId);
             var user = await userManager.FindByIdAsync(request.UserId);
             var firstName = user?.FullName?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
-            return Results.Ok(new { FirstName = firstName, IsBusiness = user?.BusinessId is not null });
+            var booking = await signupBookings.CompleteAsync(request.UserId, cancellationToken);
+            return Results.Ok(new { FirstName = firstName, IsBusiness = user?.BusinessId is not null, Booking = booking });
         }).RequireRateLimiting("signup");
 
         // Who is logged in: the web uses isBusiness to choose between /panel and the customer pages,

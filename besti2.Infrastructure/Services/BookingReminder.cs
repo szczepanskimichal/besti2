@@ -74,7 +74,7 @@ public class BookingReminder(
                         Id = Guid.NewGuid(),
                         UserId = booking.CustomerUserId,
                         BookingId = booking.Id,
-                        Text = $"{AttendanceService.AskText} {booking.Service.Name} hos {booking.Service.Business.Name} " +
+                        Text = $"{AttendanceService.AskText} {booking.ServiceLabel(booking.Service.Name)} hos {booking.Service.Business.Name} " +
                                $"{Day(booking, nowUtc)} kl. {start:HH:mm}. Trykk «Ja, jeg kommer» i Min BESTI.",
                         Link = $"/min-besti#time-{booking.Id}",
                         CreatedUtc = nowUtc
@@ -127,7 +127,7 @@ public class BookingReminder(
                 Id = Guid.NewGuid(),
                 UserId = booking.CustomerUserId,
                 BookingId = booking.Id,
-                Text = $"Snart tid! {booking.Service.Name} hos {booking.Service.Business.Name} kl. {start:HH:mm}",
+                Text = $"Snart tid! {booking.ServiceLabel(booking.Service.Name)} hos {booking.Service.Business.Name} kl. {start:HH:mm}",
                 Link = "/min-besti",
                 CreatedUtc = nowUtc
             });
@@ -211,7 +211,7 @@ public class BookingReminder(
                 {
                     var count = group.Count();
                     var lines = group.Select(b =>
-                        $"- {OsloTime.Format(b.StartUtc)}: {b.Service.Name}, {b.CustomerName} " +
+                        $"- {OsloTime.Format(b.StartUtc)}: {b.ServiceLabel(b.Service.Name)}, {b.CustomerName} " +
                         $"(hos {b.Employee.Name} {b.Employee.LastName})");
                     var body =
                         "Hei!\n\n" +
@@ -270,7 +270,7 @@ public class BookingReminder(
         return
             $"Hei {booking.CustomerName}!\n\n" +
             $"Husk timen din hos {business.Name}.\n\n" +
-            $"Tjeneste: {booking.Service.Name}\n" +
+            $"Tjeneste: {booking.ServiceLabel(booking.Service.Name)}\n" +
             $"Hos: {booking.Employee.Name} {booking.Employee.LastName}\n" +
             $"Tid: {OsloTime.Format(booking.StartUtc)}\n" +
             $"Adresse: {business.Address}, {business.PostalCode} {business.City}\n\n" +

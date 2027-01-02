@@ -60,7 +60,18 @@ public class BusinessRegistrationServiceTests
         var result = await service.RegisterAsync(TestFrisor() with { BusinessName = "" });
 
         Assert.False(result.Success);
-        Assert.Equal("Fyll ut alle feltene.", result.Error);
+        Assert.Equal("Fyll ut navn på siden.", result.Error);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_SeveralFieldsMissing_NamesThemAll()
+    {
+        var (service, _, _) = CreateService();
+
+        var result = await service.RegisterAsync(TestFrisor() with { Address = "", PostalCode = "", City = "" });
+
+        Assert.False(result.Success);
+        Assert.Equal("Fyll ut adresse, postnummer og by.", result.Error);
     }
     // check if the removed health categories are refused (bookings there can reveal health information)
     [Theory]
